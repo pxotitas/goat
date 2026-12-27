@@ -4,6 +4,7 @@ import { TICK_RATE } from '../sim/config';
 import type { PlayerState } from '../sim/types';
 import type { Track, TrackSpot } from '../sim/track';
 import { boxesOf } from './boxes';
+import { TRICKS } from './tricks';
 import { drawItem, ITEMS, type ItemId } from './items';
 import { RACE_PHASE, type HitView, type RaceView, type RacerView } from './raceView';
 import { Things } from './things';
@@ -170,6 +171,21 @@ export class Race {
         break;
       case 'bombona':
         this.things.lob(racer, way, tick);
+        break;
+      case 'berrante':
+      case 'laco':
+      case 'tosquia':
+      case 'lama':
+      case 'coice':
+        TRICKS[item]({
+          self: racer,
+          racers,
+          ahead,
+          behind: ranking.slice(ranking.indexOf(id) + 1),
+          held: (other) => this.records.get(other),
+          strike: (victim) => this.strike(id, victim, ITEMS.findIndex((one) => one.id === item), racers, tick),
+          turbo: EFFECT.pimenta,
+        });
         break;
       case 'trovao':
         for (const victim of ahead) this.strike(id, victim, ITEMS.findIndex((one) => one.id === item), racers, tick);

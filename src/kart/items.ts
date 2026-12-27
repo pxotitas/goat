@@ -7,6 +7,11 @@ export const ITEMS = [
   { id: 'bombona', name: 'bombona', about: 'joga pra frente e explode' },
   { id: 'guarana', name: 'guaraná turbinado', about: 'invencível por uns segundos. bata em todo mundo' },
   { id: 'trovao', name: 'trovão', about: 'todo mundo na sua frente roda' },
+  { id: 'berrante', name: 'berrante', about: 'quem tá perto roda' },
+  { id: 'laco', name: 'laço', about: 'laça quem tá na frente e se puxa' },
+  { id: 'tosquia', name: 'tesoura de tosquia', about: 'rouba o item de quem tá na frente' },
+  { id: 'lama', name: 'balde de lama', about: 'quem tá na frente perde velocidade' },
+  { id: 'coice', name: 'ferradura', about: 'coice em quem vem atrás e um empurrão' },
 ] as const;
 export type ItemId = (typeof ITEMS)[number]['id'];
 export const itemIndex = (id: ItemId) => ITEMS.findIndex((item) => item.id === id);
@@ -20,6 +25,11 @@ const WEIGHTS: Record<ItemId, (late: number) => number> = {
   bombona: (late) => 0.25 + 0.2 * late,
   guarana: (late) => 0.6 * late * late,
   trovao: (late) => 0.4 * late ** 3,
+  berrante: () => 0.45,
+  laco: (late) => (late === 0 ? 0 : 0.6),
+  tosquia: (late) => 0.5 * late,
+  lama: (late) => 0.4 * late * late,
+  coice: (late) => 0.5 - 0.3 * late,
 };
 
 export function drawItem(late: number, random: number): number {
