@@ -1,3 +1,4 @@
+import { sideOf } from '../sim/sides';
 import type { HitEvent, HurtEvent, KillEvent, ShotEvent } from '../combat/events';
 import { Arena } from '../combat/arena';
 import type { Point } from '../combat/blast';
@@ -60,7 +61,7 @@ const FISH_WEAPON = weaponIndex('peixada');
 /** O que um bot recebe da partida a cada tick. Enxergar através da parede é por conta dele não fazer. */
 export interface Surroundings {
   id: number;
-  team: Team;
+  team: Team | number;
   yaw: number;
   body: PlayerState;
   combat: CombatState;
@@ -406,8 +407,8 @@ export class HostSession implements Session {
     if (!midRound) return pickSpawn(this.map, team, bodies(alive), this.world.parked);
     const spawn = pickRespawn(this.map, team, {
       world: this.world,
-      enemies: bodies(alive.filter(({ member }) => member.team !== team)),
-      friends: bodies(alive.filter(({ member }) => member.team === team)),
+      enemies: bodies(alive.filter(({ member }) => sideOf(this.rules?.mode, member) !== sideOf(this.rules?.mode, { ...seat.member, team }))),
+      friends: bodies(alive.filter(({ member }) => sideOf(this.rules?.mode, member) === sideOf(this.rules?.mode, { ...seat.member, team }))),
       recent: this.recentSpawns,
       // Com bandeira pra defender, cada time volta na sua metade.
       wholeMap: this.rules?.mode !== 'rouba-bandeira',
@@ -477,7 +478,7 @@ export class HostSession implements Session {
     seat.seen = this.tickCount;
     seat.queue.push({
       seq: this.tickCount,
-      ...brain(this.tickCount, { id, team, yaw, body, combat, map: this.map, world: this.world, snacksTaken: this.snacksTaken, fighters: this.handlers() }),
+      ...brain(this.tickCount, { id, team: sideOf(this.rules?.mode, { id, team }), yaw, body, combat, map: this.map, world: this.world, snacksTaken: this.snacksTaken, fighters: this.handlers() }),
     });
   }
 
@@ -624,7 +625,7 @@ export class HostSession implements Session {
   }
 
   private fighterOf({ member, combat, history, shieldUntil, state }: Seat): Fighter {
-    return { id: member.id, team: member.team, combat, history, shieldUntil, body: state ?? undefined, armor: this.casual?.armorOf(member.id) };
+    return { id: member.id, team: sideOf(this.rules?.mode, member), combat, history, shieldUntil, body: state ?? undefined, armor: this.casual?.armorOf(member.id) };
   }
 
   private fighters(): Fighter[] {

@@ -12,7 +12,7 @@ import { traceShot, type Target } from './trace';
 
 export interface Fighter {
   id: number;
-  team: Team;
+  team: Team | number;
   combat: CombatState;
   history: History;
   /** O corpo, pra empurrar. */

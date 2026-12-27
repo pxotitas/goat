@@ -1,3 +1,5 @@
+import { FREE_FOR_ALL } from '../sim/sides';
+import { MODES } from './match';
 import { traceShot, type Target } from '../combat/trace';
 import { unpackCars } from '../combat/garage';
 import { RACE_PHASE } from '../kart/raceView';
@@ -143,7 +145,8 @@ export class ClientSession implements Session {
     }
     const own = this.members.find((m) => m.id === this.selfId)?.team;
     const targets = this.others().flatMap((view): Target[] => {
-      const enemy = this.members.find((m) => m.id === view.id)?.team !== own;
+      const other = this.members.find((m) => m.id === view.id);
+      const enemy = (this.match && MODES[this.match[1]] === FREE_FOR_ALL) || other?.team !== own;
       return enemy && !view.dead ? [{ ...view, height: view.crouched ? PLAYER.crouchHeight : PLAYER.height }] : [];
     });
     const { range } = WEAPONS[shot.weapon];

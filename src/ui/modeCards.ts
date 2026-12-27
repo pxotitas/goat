@@ -33,6 +33,11 @@ export const MODE_INFO: Record<MatchMode, ModeInfo> = {
     death: 'renasce em 3 segundos',
     icon: ['M2 22v-6h5v-5h5V6h5V2h5v20z'],
   },
+  'cada um por si': {
+    win: 'sem time: todo mundo é inimigo. o placar do tab mostra quem matou mais.',
+    death: 'renasce em 3 segundos',
+    icon: ['M4 4h6v6H4z', 'M14 4h6v6h-6z', 'M4 14h6v6H4z', 'M14 14h6v6h-6z'],
+  },
   kart: {
     win: 'corrida com item, turbo e galinha teleguiada. são dez pistas só dele.',
     death: 'caiu? volta pra pista',

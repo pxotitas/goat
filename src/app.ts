@@ -1,3 +1,4 @@
+import { sideOf } from './sim/sides';
 import { Vector3 } from 'three';
 import type { GameAudio } from './audio/audio';
 import { isTouch } from './browser/device';
@@ -318,7 +319,10 @@ export async function createApp(settings: Settings, menu: Menu, audio: GameAudio
     return { yaw: Math.atan2(Math.sin(turn), Math.cos(turn)), pitch: Math.asin(to.y) - Math.asin(way.y) };
   }
 
-  const enemies = () => others.filter(({ id }) => session.members.find((member) => member.id === id)?.team !== ownTeam());
+  const enemies = () => others.filter(({ id }) => {
+    const member = session.members.find((one) => one.id === id);
+    return !member || sideOf(modeName(), member) !== sideOf(modeName(), { id: session.selfId, team: ownTeam() });
+  });
 
   /** Inimigos que a câmera de fora mostraria mas os olhos do boneco não alcançam. */
   function outOfSight(eye: Vector3, way: Vector3): Set<number> {
@@ -404,7 +408,7 @@ export async function createApp(settings: Settings, menu: Menu, audio: GameAudio
     });
     if (settings.radar) {
       const team = ownTeam();
-      const allies = new Set(session.members.filter((member) => member.team === team).map((member) => member.id));
+      const allies = new Set(session.members.filter((member) => sideOf(modeName(), member) === sideOf(modeName(), { id: session.selfId, team })).map((member) => member.id));
       const friends = others.filter((other) => allies.has(other.id) && !other.dead).map(({ x, z }) => ({ x, z, kind: 'ally' as const }));
       radar.update(player, controls.look.yaw, [...friends, ...objective.marks(session)]);
     }
