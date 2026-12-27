@@ -14,7 +14,7 @@ export const sitio = circuit({
     jumps: [],
   },
   look: { road: 'dirt', shoulder: 'cobblestone', curbs: ['plastic_yellow', 'plastic_blue'], wall: 'oak_planks', wallHeight: 0.9, skirt: 'oak_planks' },
-  ground: 'dirt',
+  ground: 'grass_top',
   air: AIR.quente,
   boxes: [0.15, 0.4, 0.65, 0.88],
   scatter: [

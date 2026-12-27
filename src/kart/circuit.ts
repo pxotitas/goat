@@ -1,3 +1,4 @@
+import { dressingOf, horizonOf } from './scenery';
 import type { Atmosphere, GameMap, Spawn } from '../map/types';
 import type { Piece } from '../pieces';
 import { seeded } from '../pieces/geometry';
@@ -95,7 +96,8 @@ export function circuit({ id, name, about, track: flat, look, ground, air, scatt
   const track = new Track(plan);
   const reach = (axis: 'x' | 'z') => Math.ceil(Math.max(...track.spots.map((spot) => Math.abs(spot[axis]))) + MARGIN);
   BOX_ROWS.set(id, boxes);
-  const details = ground === 'grass_top' && !indoor ? [...scatter, ...MEADOW] : scatter;
+  const base = ground === 'grass_top' && !indoor ? [...scatter, ...MEADOW] : scatter;
+  const details = indoor ? base : [...base, ...dressingOf(ground)];
   const around = [...pieces.map(spaced), ...details.flatMap((one, i) => sprinkle(track, { ...one, count: Math.round(one.count * STRETCH.crowd) }, i + 1))].map((piece) => ({ ...piece, steady: true }));
   return {
     id,
@@ -103,7 +105,7 @@ export function circuit({ id, name, about, track: flat, look, ground, air, scatt
     about,
     track: plan,
     pieces: [{ kind: 'track', at: [0, 0, 0], plan, look }, ...around],
-    scenery: [],
+    scenery: indoor ? [] : horizonOf(ground, [reach('x'), reach('z')]),
     posterSpots: [],
     snacks: [],
     spawns: gridOf(track),
