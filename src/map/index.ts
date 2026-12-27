@@ -9,6 +9,8 @@ import { deserto } from './deserto';
 import { egito } from './egito';
 import { estadio } from './estadio';
 import { favela } from './favela';
+import { fazendinha } from './fazendinha';
+import { lua } from './lua';
 import { labirinto } from './labirinto';
 import { navio } from './navio';
 import { neve } from './neve';
@@ -22,7 +24,7 @@ import { vila } from './vila';
 import { vizinhanca } from './vizinhanca';
 
 export const MAPS: readonly GameMap[] = [
-  vila, vizinhanca, favela, construcao, egito, backrooms, deserto, castelo, cidade, navio, praia, neve, cemiterio, biblioteca, estadio, labirinto, telhados, torres, rampas, pista,
+  vila, vizinhanca, favela, construcao, egito, backrooms, deserto, castelo, cidade, navio, praia, neve, cemiterio, biblioteca, estadio, labirinto, telhados, torres, rampas, pista, fazendinha, lua,
 ];
 
 /** Cada modo tem os seus mapas: kart só corre em pista, e o resto não passa nela. */

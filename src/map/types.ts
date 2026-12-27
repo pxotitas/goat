@@ -56,4 +56,6 @@ export interface GameMap {
   patrol?: readonly (readonly [x: number, z: number])[];
   /** Pista do modo kart. Nela, o chão é o traçado, e não as caixas. */
   track?: TrackPlan;
+  /** Fração da gravidade normal. */
+  gravity?: number;
 }

@@ -96,6 +96,7 @@ export interface World {
   surf: readonly Collider[];
   /** Onde dá pra sentar. */
   spots?: SitSpot[];
+  gravity?: number;
   /** Os carros do mapa, e as caixas dos que estão parados. Mexa por setCars. */
   cars?: Car[];
   parked?: readonly Collider[];

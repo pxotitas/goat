@@ -187,7 +187,7 @@ export function stepPlayer(p: PlayerState, input: PlayerInput, world: World, dt:
       if (isSurfing(near.surf, p)) accelerate(p, dirX, dirZ, MOVE.airWishSpeed, MOVE.surfAccel * MOVE.runSpeed * dt);
       else moveInAir(p, dirX, dirZ, dt);
     }
-    p.vy -= MOVE.gravity * dt;
+    p.vy -= MOVE.gravity * (world.gravity ?? 1) * dt;
     slideOnSurf(near.surf, p);
   }
   limitSpeed(p);

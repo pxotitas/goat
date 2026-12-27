@@ -68,7 +68,8 @@ function findPosterSpots(pieces: readonly Piece[], x: number, z: number, extra: 
   });
 }
 
-export const AIR: Record<'limpo' | 'quente' | 'frio' | 'sombrio' | 'cidade' | 'mar', Atmosphere> = {
+export const AIR: Record<'limpo' | 'quente' | 'frio' | 'sombrio' | 'cidade' | 'mar' | 'lua', Atmosphere> = {
+  lua: { horizon: '#1b1d2b', zenith: '#05060c', sun: '#ffffff', sunPower: 2.4, ambient: '#aab2cc', bounce: '#55586a', fog: [70, 220] },
   limpo: { horizon: '#cfe6ee', zenith: '#5fa6dc', sun: '#ffe9c4', sunPower: 2.6, ambient: '#d4ebff', bounce: '#8c7a5c', fog: [60, 170] },
   quente: { horizon: '#f3d9b0', zenith: '#6fa8d0', sun: '#ffd79a', sunPower: 2.7, ambient: '#efe2d0', bounce: '#a87a52', fog: [55, 160] },
   frio: { horizon: '#e4eef6', zenith: '#9dbdd8', sun: '#fff4e0', sunPower: 2.2, ambient: '#dcebff', bounce: '#b4c4d8', fog: [35, 120] },
