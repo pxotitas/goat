@@ -137,6 +137,8 @@ ideias que ficaram de fora: passar o host pra outra pessoa quando ele sai.
 - [ ] jogar os três modos novos em grupo e acertar os tempos. números em `BOMB`, `FLAGS` e `PETS`, em `src/sim/config.ts`, e a ordem das armas em `src/session/ladder.ts`
 - [ ] conferir os lugares de plantar e as bases de cada mapa jogando. ficam em `src/map/sites.ts`
 
+- [ ] mapa na lua, com gravidade baixa e tudo que vem junto
+
 ## fase 6: celular e tablet
 
 - [x] controles na tela (`src/input/touchPad.ts`)
