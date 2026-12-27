@@ -1,6 +1,8 @@
 import type { GameAudio } from '../audio/audio';
 import { BOMB_STATE, type BombView } from '../combat/bomb';
 import type { Team } from '../map/types';
+import { leaderOf } from '../session/ffa';
+import { FREE_FOR_ALL } from '../sim/sides';
 import { LADDER } from '../session/ladder';
 import { MODES, PHASE, REASONS, WINNERS, type Reason, type MatchMode, type MatchView } from '../session/match';
 import { FLAGS } from '../sim/config';
@@ -45,7 +47,7 @@ export class MatchHud {
     this.round = 0;
   }
 
-  update(match: MatchView | null, team: Team, bomb: BombView | null): void {
+  update(match: MatchView | null, team: Team, bomb: BombView | null, members: readonly { id: number; name: string; kills: number }[] = [], selfId = 0): void {
     this.bar.hidden = match === null;
     if (!match) {
       this.banner.hidden = true;
@@ -53,7 +55,10 @@ export class MatchHud {
       return;
     }
     const armed = bomb?.[0] === BOMB_STATE.armed;
-    const key = `${match.join()}${armed ? bomb[6] : ''}`;
+    const solo = MODES[match[1]] === FREE_FOR_ALL;
+    const leader = solo ? leaderOf(members) : null;
+    const own = members.find((one) => one.id === selfId)?.kills ?? 0;
+    const key = `${match.join()}${armed ? bomb[6] : ''}${solo ? `${own}|${leader?.name}|${leader?.kills}` : ''}`;
     if (key === this.shown) return;
     this.shown = key;
     const [phase, mode, round, rounds, seconds, blueWins, redWins, bluePoints, redPoints, winner, reason] = match;
@@ -65,8 +70,25 @@ export class MatchHud {
     const middle = document.createElement('span');
     middle.append(Object.assign(document.createElement('time'), { textContent: phase === PHASE.freeze ? clock(seconds) : phase !== PHASE.playing ? 'intervalo' : armed ? `estoura em ${bomb[6]}` : clock(seconds) }), `round ${round} de ${rounds}`);
     this.bar.replaceChildren(side('blue-name', blueWins, bluePoints), middle, side('red-name', redWins, redPoints));
+    if (solo) {
+      const score = (value: number, caption: string) => {
+        const element = document.createElement('span');
+        element.append(Object.assign(document.createElement('b'), { textContent: String(value) }), caption);
+        return element;
+      };
+      this.bar.replaceChildren(score(own, 'seus abates'), middle, score(leader?.kills ?? 0, leader ? `líder: ${leader.name}` : 'sem líder'));
+    }
     this.bar.classList.toggle('ending', phase === PHASE.playing && (armed || seconds <= 10));
     this.changePhase(phase, round, rounds, winner, team, seconds, MODES[mode] === 'casual', reason, bomb);
+    if (solo) this.soloBanner(phase, leader, selfId);
+  }
+
+  private soloBanner(phase: number, leader: { id: number; name: string } | null, selfId: number): void {
+    this.tag.hidden = true;
+    this.banner.dataset.team = '';
+    if (phase === PHASE.pause) this.title.textContent = 'fim do round';
+    if (phase !== PHASE.over) return;
+    this.title.textContent = !leader ? 'empate!' : leader.id === selfId ? 'você venceu!' : `${leader.name} venceu!`;
   }
 
   private changePhase(phase: number, round: number, rounds: number, winner: number, team: Team, seconds: number, sides: boolean, reason: number, bomb: BombView | null): void {

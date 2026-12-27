@@ -421,7 +421,7 @@ export async function createApp(settings: Settings, menu: Menu, audio: GameAudio
     if (settings.resolution === 'auto' && autoScale.track(dt * 1000)) stage.setResolution(resolution(), settings.crisp);
     drawFrame(dt);
     presenter.update(combat, spectator.watching ? stage.camera.rotation.y : controls.look.yaw, waitsRound(), spectator.watching);
-    matchHud.update(session.match, ownTeam(), session.bomb);
+    matchHud.update(session.match, ownTeam(), session.bomb, session.members, session.selfId);
     debug.update(dt, performance.now() - begin, player, stage, describeNetwork());
     if (settings.fps !== 'vsync') stage.markFrame();
   }, () => stage.gpuReady());
