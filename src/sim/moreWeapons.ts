@@ -66,5 +66,5 @@ export const MORE_WEAPONS: readonly WeaponSpec[] = [
   { id: 'feijoada', name: 'feijoada', about: 'cura tudo, mas pesa', kind: 'bugiganga', damage: 0, rpm: 30, mag: 1, reload: 1, reserve: 0, draw: 1.6, speed: 0.75, heal: 100 },
   { id: 'desentupidor', name: 'desentupidor', about: 'um pulo só, bem mais alto que o da mola', kind: 'bugiganga', damage: 0, rpm: 60, mag: 1, reload: 0.5, reserve: 0, projectile: { effect: 'spring', speed: 20, gravity: 12, bounce: 0, fuse: 4, radius: 4, push: 19 } },
   { id: 'extintor', name: 'extintor', about: 'fumaça na hora, no pé de quem precisar', kind: 'bugiganga', damage: 0, rpm: 60, mag: 1, reload: 0.5, reserve: 1, projectile: { effect: 'smoke', speed: 9, gravity: 18, bounce: 0.1, fuse: 0.45, radius: 3.6, push: 0 } },
-  { id: 'cama-elastica', name: 'cama elástica', about: 'três pulinhos de bolso', kind: 'bugiganga', damage: 0, rpm: 80, mag: 1, reload: 0.4, reserve: 3, projectile: { effect: 'spring', speed: 22, gravity: 12, bounce: 0, fuse: 4, radius: 3, push: 9 } },
+  { id: 'cama-elastica', name: 'cama elástica', about: 'quatro pulinhos de bolso', kind: 'bugiganga', damage: 0, rpm: 80, mag: 1, reload: 0.4, reserve: 3, projectile: { effect: 'spring', speed: 22, gravity: 12, bounce: 0, fuse: 4, radius: 3, push: 9 } },
 ];
