@@ -12,8 +12,9 @@ import type { GameMap } from '../src/map/types';
 import { vila } from '../src/map/vila';
 import { createWorld } from '../src/map/world';
 import { cleanRules, DEFAULT_RULES, Match, PHASE } from '../src/session/match';
+import { isFree } from '../src/sim/collision';
 import { createCombat } from '../src/sim/combat';
-import { BARREL, COMBAT, TICK, TICK_RATE } from '../src/sim/config';
+import { BARREL, COMBAT, PLAYER, TICK, TICK_RATE } from '../src/sim/config';
 import { aimRay } from '../src/sim/hitscan';
 import { createPlayer, stepPlayer } from '../src/sim/player';
 import { IDLE_INPUT } from '../src/sim/types';
@@ -71,6 +72,20 @@ describe('projéteis', () => {
     launch(self, 'rojao', 0, -0.03);
     expect(run(1, [self, enemy, friend]).kills).toEqual([{ killer: 1, victim: 2, weapon: weaponIndex('rojao'), head: false }]);
     expect(friend.combat.health).toBe(COMBAT.health);
+  });
+
+  it('rojão no aliado não explode: leva ele até a parede', () => {
+    const { arena, world, fighter, run, launch } = setup();
+    const self = fighter(1, 'blue', 0, 0);
+    const friend = fighter(2, 'blue', 0, -6);
+    launch(self, 'rojao', 0, -0.05);
+    run(0.5, [self, friend]);
+    expect(friend.body.z).toBeLessThan(-9);
+    run(5, [self, friend]);
+    expect(arena.pack().flying).toHaveLength(0);
+    expect(arena.pack().blasts).toHaveLength(0);
+    expect(friend.combat.health).toBe(COMBAT.health);
+    expect(isFree([...world.solid, ...world.surf], friend.body.x, friend.body.y, friend.body.z, PLAYER.height)).toBe(true);
   });
 
   it('abacate quica no chão antes de explodir', () => {

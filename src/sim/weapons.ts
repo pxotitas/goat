@@ -36,6 +36,8 @@ export interface Projectile {
   radius: number;
   /** Empurrão no centro da explosão, em metros por segundo. Negativo puxa. */
   push: number;
+  /** Acertando um aliado, leva ele até bater em algo, sem explodir. */
+  carries?: boolean;
 }
 
 export interface Weapon {
@@ -133,7 +135,7 @@ export const WEAPONS: readonly Weapon[] = [
   weapon({ id: 'canivete', name: 'canivete', about: 'golpe rápido, dano baixo', kind: 'faca', damage: 30, rpm: 110, mag: 0, reload: 0, pitch: 1.25 }),
   weapon({ id: 'peixeira', name: 'peixeira', about: 'a faca de sempre', kind: 'faca', damage: 40, rpm: 85, mag: 0, reload: 0 }),
   weapon({ id: 'cutelo', name: 'cutelo', about: 'lento e pesado', kind: 'faca', damage: 58, rpm: 60, mag: 0, reload: 0, speed: 0.98, pitch: 0.8 }),
-  weapon({ id: 'rojao', name: 'rojão', about: 'atire no chão e pule: ele te joga longe', kind: 'lançador', damage: 105, rpm: 70, mag: 4, reload: 3.2, reserve: 12, sound: 'rocket', projectile: { effect: 'blast', speed: 24, gravity: 0, bounce: 0, fuse: 5, radius: 3.8, push: 10.5 } }),
+  weapon({ id: 'rojao', name: 'rojão', about: 'atire no chão e pule: ele te joga longe', kind: 'lançador', damage: 105, rpm: 70, mag: 4, reload: 3.2, reserve: 12, sound: 'rocket', projectile: { effect: 'blast', speed: 24, gravity: 0, bounce: 0, fuse: 5, radius: 3.8, push: 10.5, carries: true } }),
   weapon({ id: 'pasteleira', name: 'pasteleira', about: 'arremessa pastel quente que quica e explode', kind: 'lançador', damage: 88, rpm: 100, mag: 5, reload: 3.4, reserve: 15, speed: 0.8, projectile: { effect: 'blast', speed: 19, gravity: 15, bounce: 0.45, fuse: 1.6, radius: 3.4, push: 8 } }),
   weapon({ id: 'arco', name: 'arco torto', about: 'segure pra puxar. flecha cheia na cabeça é tchau', kind: 'arco', damage: 88, rpm: 120, mag: 1, reload: 0.35, reserve: 24, charge: 0.9, projectile: { effect: 'arrow', speed: 46, gravity: 10, bounce: 0, fuse: 6, radius: 0, push: 0 } }),
   weapon({ id: 'gemeas', name: 'gêmeas', about: 'duas adagas. ninguém corre mais que você', kind: 'faca', damage: 24, rpm: 160, mag: 0, reload: 0, speed: 1.08, range: 1.7, pitch: 1.4 }),

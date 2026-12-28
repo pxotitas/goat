@@ -11,6 +11,7 @@ import { tossAt, tossFrom, tossLands, type Toss } from '../sim/toss';
 import type { Collider, World } from '../sim/types';
 import { WEAPONS, weaponIndex, type BlastEffect } from '../sim/weapons';
 import { blast, type Point } from './blast';
+import { canRide, drag, levelOff, stillAboard, type Rider } from './carry';
 import { DROPS, Drops } from './drops';
 import type { ShotEnd } from './events';
 import { fly, fuseTicks, throwFrom, type Airborne } from './flight';
@@ -27,6 +28,7 @@ interface Flying extends Airborne {
   owner: number;
   power: number;
   endsAt: number;
+  rider?: Rider;
 }
 
 interface Blast extends Point {
@@ -180,20 +182,43 @@ export class Arena {
   private fly(thing: Flying, tick: number, fighters: readonly Fighter[], outcome: Outcome): boolean {
     const spec = WEAPONS[thing.weapon].projectile!;
     if (thing.y < this.map.voidY) return false;
+    if (thing.rider) return this.carry(thing, thing.rider, tick, fighters);
     if (tick >= thing.endsAt) return this.burst(thing, tick, fighters, outcome);
     const owner = fighters.find(({ id }) => id === thing.owner);
-    const targets = fighters.flatMap(({ id, team, body, combat }): Target[] =>
-      body && combat.health > 0 && id !== thing.owner && team !== owner?.team ? [{ id, x: body.x, y: body.y, z: body.z, height: heightOf(body) }] : [],
-    );
+    const taken = this.flying.flatMap(({ rider }) => (rider ? [rider] : []));
+    const targets = fighters.flatMap((fighter): Target[] => {
+      const { id, team, body, combat } = fighter;
+      if (!body || combat.health <= 0 || id === thing.owner) return [];
+      if (team === owner?.team && !(spec.carries && canRide(fighter, taken))) return [];
+      return [{ id, x: body.x, y: body.y, z: body.z, height: heightOf(body) }];
+    });
     const found = fly(this.world, thing, spec, targets);
     if (!found) return true;
     const { hit } = found;
+    const struck = hit && fighters.find(({ id }) => id === hit.id);
+    if (spec.carries && struck && struck.team === owner?.team) return this.board(thing, struck, tick);
     if (isDirect(spec.effect) && hit) {
       const victim = fighters.find(({ id }) => id === hit.id)!;
       const scale = hit.part === 'head' ? BLAST.headArrow : hit.part === 'legs' ? 0.75 : 1;
       this.referee.hurt(outcome, thing.owner, victim, WEAPONS[thing.weapon].damage * thing.power * scale, thing.weapon, hit.part === 'head', tick);
     }
     return this.burst(thing, tick, fighters, outcome);
+  }
+
+  private board(thing: Flying, { id, body }: Fighter, tick: number): true {
+    const spec = WEAPONS[thing.weapon].projectile!;
+    thing.rider = { id, body: body! };
+    thing.endsAt = tick + fuseTicks(spec);
+    levelOff(thing, spec.speed);
+    return true;
+  }
+
+  /** Com alguém em cima não explode: só some quando bate, e larga a pessoa ali. */
+  private carry(thing: Flying, rider: Rider, tick: number, fighters: readonly Fighter[]): boolean {
+    if (tick >= thing.endsAt || !stillAboard(rider, fighters)) return false;
+    const { x, y, z } = thing;
+    const hitWall = fly(this.world, thing, WEAPONS[thing.weapon].projectile!, []) !== null;
+    return drag(this.world, rider, thing.x - x, thing.y - y, thing.z - z) && !hitWall;
   }
 
   private burst(thing: Flying, tick: number, fighters: readonly Fighter[], outcome: Outcome): false {
