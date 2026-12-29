@@ -12,6 +12,7 @@ export interface Floor extends Placement {
 
 export const floor: PieceKind<Floor> = {
   colliders: () => [],
+  water: ({ size: [w, d], material }) => (material === 'water' ? { x: 0, z: 0, top: 0.1, halfX: w / 2, halfZ: d / 2, bank: 0.75 } : null),
   build: ({ at, size: [w, d], material, layer = 1 }) => {
     const random = seeded(at[0], at[2], w, d);
     const top = 0.012 * layer;

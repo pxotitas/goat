@@ -43,7 +43,7 @@ export const neve = plan({
     ...crates([-9.6, 18.6, 1.1], [20.4, 18.2, 1.2], [-3.4, 6.4, 1.2]),
   ],
   // Lago congelado.
-  center: [{ kind: 'floor', at: [0, 0, 0], size: [15, 9], material: 'water' }, { kind: 'rock', at: [0, 0, 0], size: [2.6, 1.7, 2.6] }],
+  center: [{ kind: 'floor', at: [0, 0, 0], size: [15, 9], material: 'ice' }, { kind: 'rock', at: [0, 0, 0], size: [2.6, 1.7, 2.6] }],
   snacks: [
     { kind: 'queijo', at: [-13.4, 0.06, 21.6] },
     { kind: 'café', at: [14, 0.06, 11] },

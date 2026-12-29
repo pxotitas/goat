@@ -1,3 +1,4 @@
+import type { WaterArea } from '../sim/water';
 import type { Collider } from '../sim/types';
 import { awning, type Awning } from './awning';
 import { barrel, type Barrel } from './barrel';
@@ -201,6 +202,14 @@ export function collidersOf(piece: Piece): Collider[] {
   return kindOf(piece)
     .colliders(piece)
     .map((c) => placeCollider(c, piece));
+}
+
+export function waterOf(piece: Piece): WaterArea | null {
+  const area = kindOf(piece).water?.(piece);
+  if (!area) return null;
+  const [x, y, z] = piece.at;
+  const sideways = (piece.turn ?? 0) % 2 === 1;
+  return { ...area, x, z, top: y + area.top, halfX: sideways ? area.halfZ : area.halfX, halfZ: sideways ? area.halfX : area.halfZ };
 }
 
 export function partsOf(piece: Piece): Part[] {

@@ -1,6 +1,7 @@
 import type { Car } from './cars';
 import type { Shell } from './shell';
 import type { Track } from './track';
+import type { WaterArea } from './water';
 
 export type Uphill = 'north' | 'west' | 'south' | 'east';
 
@@ -74,6 +75,10 @@ export interface PlayerState {
   carried: boolean;
   /** A tecla de usar estava apertada no tick anterior: sentar e levantar só valem no aperto. */
   usedLast: boolean;
+  /** Dentro d’água, e onde pisou nela. */
+  wet: boolean;
+  entryX: number;
+  entryZ: number;
   /** Em qual carro está (posição em World.cars), KART, ou ON_FOOT. */
   ride: number;
   /** Qual banco do carro. 0 dirige. */
@@ -98,6 +103,7 @@ export interface World {
   surf: readonly Collider[];
   /** Onde dá pra sentar. */
   spots?: SitSpot[];
+  water?: readonly WaterArea[];
   gravity?: number;
   /** Os carros do mapa, e as caixas dos que estão parados. Mexa por setCars. */
   cars?: Car[];
