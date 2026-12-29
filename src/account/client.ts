@@ -192,65 +192,37 @@ export class AccountClient {
   }
 
   async claimSession(onConflict: () => void): Promise<(() => Promise<void>) | null> {
-    const { data } = await this.supabase.auth.getSession();
-    const userId = data.session?.user.id;
-    if (!userId) return async () => {};
-    const key = crypto.randomUUID();
-    const channel = this.supabase.channel(`account-session:${userId}`, {
-      config: { private: true, presence: { key } },
-    });
-    return new Promise((resolve, reject) => {
-      let settled = false;
-      let blocked = false;
-      let readyAt = 0;
-      let timeout: ReturnType<typeof setTimeout> | undefined;
-      const remove = async () => {
-        await this.supabase.removeChannel(channel);
-      };
-      const fail = () => {
-        if (settled) return;
-        settled = true;
-        if (timeout) clearTimeout(timeout);
-        void remove();
-        reject(new AccountError('não consegui conferir se a conta já está aberta em outro lugar. tenta de novo.'));
-      };
-      const check = () => {
-        const sessions = Object.values(channel.presenceState()).flat() as { key?: string; startedAt?: number }[];
-        if (!sessions.some((session) => session.key === key)) return;
-        if (!readyAt) {
-          readyAt = Date.now() + 400;
-          setTimeout(check, 400);
+    const token = crypto.randomUUID();
+    if (!(await this.call<boolean>('claim_account_session', { session_token: token }))) return null;
+    let released = false;
+    let checking = false;
+    let failures = 0;
+    const release = async () => {
+      if (released) return;
+      released = true;
+      clearInterval(heartbeat);
+      await this.call<void>('release_account_session', { session_token: token }).catch(() => undefined);
+    };
+    const heartbeat = setInterval(async () => {
+      if (released || checking) return;
+      checking = true;
+      try {
+        if (await this.call<boolean>('heartbeat_account_session', { session_token: token })) {
+          failures = 0;
           return;
         }
-        if (Date.now() < readyAt) return;
-        const first = [...sessions].sort((a, b) => (a.startedAt ?? 0) - (b.startedAt ?? 0) || String(a.key).localeCompare(String(b.key)))[0];
-        if (first.key !== key) {
-          if (!settled) {
-            settled = true;
-            if (timeout) clearTimeout(timeout);
-            void remove();
-            resolve(null);
-          } else if (!blocked) {
-            blocked = true;
-            onConflict();
-            void remove();
-          }
-          return;
-        }
-        if (!settled) {
-          settled = true;
-          if (timeout) clearTimeout(timeout);
-          resolve(remove);
-        }
-      };
-      channel.on('presence', { event: 'sync' }, check);
-      channel.subscribe(async (status) => {
-        if (status === 'SUBSCRIBED') {
-          if (await channel.track({ key, startedAt: Date.now() }) !== 'ok') fail();
-        } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') fail();
-      });
-      timeout = setTimeout(fail, 8000);
-    });
+      } catch {
+        // Duas falhas seguidas liberam o bloqueio em vez de manter uma sessão fantasma.
+      } finally {
+        checking = false;
+      }
+      if (++failures >= 2) {
+        onConflict();
+        await release();
+      }
+    }, 6000);
+    window.addEventListener('pagehide', () => void release(), { once: true });
+    return release;
   }
 
   private async call<T>(name: string, args: Record<string, unknown> = {}): Promise<T> {
