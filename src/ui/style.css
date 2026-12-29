@@ -3696,6 +3696,13 @@ body:not(.playing) #dread {
   gap: 24px;
 }
 
+#tag-admin[hidden],
+#profile-role[hidden],
+#profile-role-menu[hidden],
+#custom-resolution-row[hidden] {
+  display: none;
+}
+
 #tag-admin-list {
   display: grid;
   gap: 6px;
