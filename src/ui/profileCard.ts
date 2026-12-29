@@ -24,7 +24,10 @@ export class ProfileCard {
   private profileName: string | null = null;
   private roleTags: Tag[] = [];
 
-  constructor(private readonly account: Account, run: (progress: string, action: () => Promise<string | void>) => void) {
+  constructor(
+    private readonly account: Account,
+    private readonly run: (progress: string, action: () => Promise<string | void>) => void,
+  ) {
     find('#pick-photo').addEventListener('click', () => this.file.click());
     this.file.addEventListener('change', () => {
       const [file] = this.file.files ?? [];
