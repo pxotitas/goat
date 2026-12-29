@@ -180,7 +180,7 @@ export class AccountClient {
   updateTag = (id: number, name: string, color: string, icon: string) => this.call<void>('update_tag', { tag_id: id, tag_name: name, tag_color: color, tag_icon: icon });
   deleteTag = (id: number) => this.call<void>('delete_tag', { tag_id: id });
   isTagAdmin = () => this.call<boolean>('is_tag_admin');
-  profileTagIds = (name: string) => this.call<number[]>('profile_tag_ids', { profile_name: name });
+  profileTagIds = async (name: string): Promise<number[]> => (await this.call<(number | string)[]>('profile_tag_ids', { profile_name: name })).map(Number);
   assignProfileTags = (name: string, ids: number[]) => this.call<void>('assign_profile_tags', { profile_name: name, tag_ids: ids });
 
   async myRoomBadge(): Promise<RoomBadge> {
