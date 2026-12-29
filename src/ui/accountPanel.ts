@@ -70,7 +70,7 @@ export class AccountPanel {
     this.onSubmit('#tag-create', 'criando tag', async () => {
       const input = find<HTMLInputElement>('#tag-name');
       const name = input.value.trim();
-      if (!name) return;
+      if (!name) return 'escreva uma tag.';
       await (await account.client()).createTag(name);
       input.value = '';
       await this.refreshTags();
