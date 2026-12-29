@@ -579,7 +579,7 @@ export class HostSession implements Session {
     const { result, attackers } = this.rounds;
     if (going && result) {
       const loser = this.casual?.finish({ ...result, attackers, planted: this.objective!.hands.planter >= 0 }, this.handlers());
-      if (loser) for (const seat of this.seats.values()) if (seat.member.team === loser) seat.combat = this.casual!.resetWeapons(seat.loadout[MELEE]);
+      if (loser) for (const seat of this.seats.values()) if (seat.member.team === loser) seat.combat = this.casual!.resetWeapons(seat.loadout[MELEE], seat.combat);
     }
     if (!event) return;
     if (event === 'finish') {
