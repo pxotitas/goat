@@ -79,14 +79,14 @@ export class ProfileCard {
   }
 
   openFriend(name: string, showcase: Showcase | undefined): void {
-    this.openMember(name, showcase?.photo ?? null, []);
+    this.openMember(name, showcase?.photo ?? null, [], true);
     const known = new Set(ACHIEVEMENTS.map(({ id }) => id));
     const done = new Set((showcase?.achievements ?? []).filter((id) => known.has(id)));
     find('#friend-count').textContent = done.size > 0 ? `${done.size} de ${ACHIEVEMENTS.length} conquistas` : 'nenhuma conquista ainda.';
     find('#friend-trophies').replaceChildren(...trophyShelf(done, this.icons, null).slice(0, done.size));
   }
 
-  openMember(name: string, photo: string | null, tags: readonly TagBadge[]): void {
+  openMember(name: string, photo: string | null, tags: readonly TagBadge[], verified = false): void {
     this.profileName = name;
     find('#friend-portrait').replaceChildren(portrait(name, photo));
     find('#friend-title').textContent = name;
@@ -98,7 +98,7 @@ export class ProfileCard {
     this.roleOptions.replaceChildren();
     if (this.friend.open) this.friend.close();
     this.friend.showModal();
-    void this.prepareRoles(name);
+    if (verified) void this.prepareRoles(name);
   }
 
   private async prepareRoles(name: string): Promise<void> {

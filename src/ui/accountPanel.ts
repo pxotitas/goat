@@ -55,8 +55,8 @@ export class AccountPanel {
     this.signIn = new SignIn(account);
     this.card = new ProfileCard(account, (progress, action) => this.run(progress, action));
     document.addEventListener('goat:profile', (event) => {
-      const detail = (event as CustomEvent<{ name: string; photo: string | null; tags: TagBadge[] }>).detail;
-      if (detail) this.card.openMember(detail.name, detail.photo, detail.tags);
+      const detail = (event as CustomEvent<{ name: string; photo: string | null; tags: TagBadge[]; verified: boolean }>).detail;
+      if (detail) this.card.openMember(detail.name, detail.photo, detail.tags, detail.verified);
     });
     find('#sign-out').addEventListener('click', () => this.run('saindo', () => account.signOut()));
     find('#tab-portrait').addEventListener('change', (event) => {

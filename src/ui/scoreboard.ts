@@ -75,11 +75,11 @@ export class Scoreboard {
     const rich = list.some(({ id }) => money.has(id));
     for (const title of rich ? [...COLUMNS, 'dinheiro'] : COLUMNS) head.append(Object.assign(document.createElement('th'), { textContent: title, scope: 'col' }));
     const body = table.createTBody();
-    for (const { id, name, character, kills, deaths, ping, tags, photo } of list) {
+    for (const { id, name, character, kills, deaths, ping, tags, photo, verified } of list) {
       const row = body.insertRow();
       row.tabIndex = 0;
       row.className = 'profile-row';
-      const openProfile = () => document.dispatchEvent(new CustomEvent('goat:profile', { detail: { name, photo: photo ?? null, tags: tags ?? [] } }));
+      const openProfile = () => document.dispatchEvent(new CustomEvent('goat:profile', { detail: { name, photo: photo ?? null, tags: tags ?? [], verified } }));
       row.addEventListener('click', openProfile);
       row.addEventListener('keydown', (event) => {
         if (event.key === 'Enter' || event.key === ' ') {
@@ -93,7 +93,7 @@ export class Scoreboard {
       const label = document.createElement('span');
       label.className = 'score-name';
       label.append(name);
-      const shownTags = this.tagOverrides.get(name.toLowerCase()) ?? tags ?? [];
+      const shownTags = (verified ? this.tagOverrides.get(name.toLowerCase()) : undefined) ?? tags ?? [];
       if (shownTags.length) {
         const badges = document.createElement('span');
         badges.className = 'score-tags';
