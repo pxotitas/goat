@@ -74,6 +74,8 @@ começou inspirado no counter-strike, mas a gente **não quer fazer um cs**. é 
 | as imagens que passeiam não sabem desviar | andam por pontos marcados no mapa e correm em linha reta até onde viram a pessoa. é barato, e dobrar uma esquina funciona pra fugir |
 | o pátio da vizinhança é um lugar inventado | a vila da tv tem dono: mapa, nomes e gravação da música não podiam entrar. a melodia é de beethoven, de 1809, e o arranjo é nosso |
 | contas no supabase, só com nome e senha | é grátis e não tem servidor nosso. sem e-mail não tem o que vazar, mas também não tem como recuperar senha |
+| cargos e tags são administrados no supabase | qualquer pessoa escolhe tags comuns; só pxotitas e boruto podem criar, editar, apagar ou atribuir tags a outras contas. owner e sub-owner são protegidas |
+| resolução personalizada fica nas opções locais | largura e altura são salvas junto das opções, sem substituir os tamanhos prontos |
 
 ## o que a gente descartou
 

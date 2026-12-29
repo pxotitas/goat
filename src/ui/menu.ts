@@ -3,9 +3,9 @@ import { find } from './dom';
 
 /** home: tela inicial. paused: por cima do jogo parado. closed: jogando. */
 export type MenuState = 'home' | 'paused' | 'closed';
-export type Page = 'play-page' | 'create' | 'join-page' | 'arsenal' | 'wardrobe' | 'account' | 'options' | 'aim' | 'keys' | 'credits';
+export type Page = 'play-page' | 'create' | 'join-page' | 'arsenal' | 'wardrobe' | 'account' | 'options' | 'aim' | 'keys' | 'credits' | 'tag-admin';
 
-export const CONFIG_PAGES: readonly Page[] = ['options', 'aim', 'keys', 'account', 'credits'];
+export const CONFIG_PAGES: readonly Page[] = ['options', 'aim', 'keys', 'account', 'credits', 'tag-admin'];
 
 export class Menu {
   private readonly root = find<HTMLElement>('#menu');

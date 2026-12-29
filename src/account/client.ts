@@ -1,4 +1,5 @@
 import { isPhoto } from './photo';
+import type { TagBadge } from '../net/protocol';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 /**
@@ -25,6 +26,19 @@ export interface Showcase {
   achievements: string[];
 }
 
+export interface Tag extends TagBadge {
+  protected: boolean;
+}
+
+export interface RoomBadge {
+  tags: TagBadge[];
+  photo: string | null;
+}
+
+export interface VerifiedAccount extends RoomBadge {
+  name: string;
+}
+
 export interface OpenRoom {
   code: string;
   host: string;
@@ -39,6 +53,24 @@ export type AddFriendResult = 'sent' | 'accepted' | 'friends' | 'missing' | 'sel
 export class AccountError extends Error {}
 
 const OFFLINE = 'sem conexão com o servidor de contas. tenta de novo.';
+
+const TAG_ICONS = ['none', 'star', 'crown', 'shield', 'bolt', 'heart', 'diamond'];
+
+function cleanTagBadges(value: unknown): TagBadge[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((tag): TagBadge[] => {
+    if (!tag || typeof tag !== 'object') return [];
+    const row = tag as Record<string, unknown>;
+    const name = typeof row.name === 'string' ? row.name.trim() : '';
+    if (!Number.isInteger(row.id) || !/^[a-z0-9][a-z0-9 _-]{0,19}$/i.test(name)) return [];
+    return [{
+      id: Number(row.id),
+      name,
+      color: typeof row.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(row.color) ? row.color : '#ffe21a',
+      icon: typeof row.icon === 'string' && TAG_ICONS.includes(row.icon) ? row.icon : 'none',
+    }];
+  }).slice(0, 20);
+}
 
 /** Conversa com o servidor de contas. Só é baixado quando alguém usa conta. */
 export class AccountClient {
@@ -131,6 +163,40 @@ export class AccountClient {
     if (error) throw new AccountError(OFFLINE);
   }
 
+  async listTags(): Promise<Tag[]> {
+    const { data, error } = await this.supabase.from('tags').select('id, name, protected, color, icon').order('name');
+    if (error) throw new AccountError(OFFLINE);
+    return (data ?? []).map((tag) => ({
+      id: Number(tag.id),
+      name: String(tag.name),
+      protected: tag.protected === true,
+      color: typeof tag.color === 'string' ? tag.color : '#ffe21a',
+      icon: typeof tag.icon === 'string' ? tag.icon : 'none',
+    }));
+  }
+
+  async myTagIds(): Promise<number[]> {
+    const { data, error } = await this.supabase.from('profile_tags').select('tag_id');
+    if (error) throw new AccountError(OFFLINE);
+    return data.map(({ tag_id }) => Number(tag_id));
+  }
+
+  setMyTags = (ids: number[]) => this.call<void>('set_my_tags', { tag_ids: ids });
+  createTag = (name: string, color: string, icon: string) => this.call<void>('create_tag', { tag_name: name, tag_color: color, tag_icon: icon });
+  updateTag = (id: number, name: string, color: string, icon: string) => this.call<void>('update_tag', { tag_id: id, tag_name: name, tag_color: color, tag_icon: icon });
+  deleteTag = (id: number) => this.call<void>('delete_tag', { tag_id: id });
+  isTagAdmin = () => this.call<boolean>('is_tag_admin');
+  profileTagIds = async (name: string): Promise<number[]> => (await this.call<(number | string)[]>('profile_tag_ids', { profile_name: name })).map(Number);
+  assignProfileTags = (name: string, ids: number[]) => this.call<void>('assign_profile_tags', { profile_name: name, tag_ids: ids });
+
+  async myRoomBadge(): Promise<RoomBadge> {
+    const row = (await this.call<RoomBadge[]>('my_room_badge'))[0];
+    return {
+      tags: cleanTagBadges(row?.tags),
+      photo: isPhoto(row?.photo) ? row.photo : null,
+    };
+  }
+
   listFriends = () => this.call<Friend[]>('list_friends');
   addFriend = (name: string) => this.call<AddFriendResult>('add_friend', { friend_name: name });
   acceptFriend = (id: string) => this.call<void>('accept_friend', { other: id });
@@ -144,14 +210,58 @@ export class AccountClient {
   /** Bilhete que prova pro host quem está entrando. null se a sala não está publicada. */
   requestTicket = (code: string) => this.call<string | null>('request_ticket', { room_code: code });
 
-  async redeemTicket(ticket: string): Promise<string | null> {
-    const rows = await this.call<{ name: string }[]>('redeem_ticket', { ticket });
-    return rows[0]?.name ?? null;
+  async redeemTicket(ticket: string): Promise<VerifiedAccount | null> {
+    const row = (await this.call<VerifiedAccount[]>('redeem_ticket_profile', { ticket }))[0];
+    return row ? {
+      name: row.name,
+      tags: cleanTagBadges(row.tags),
+      photo: isPhoto(row.photo) ? row.photo : null,
+    } : null;
+  }
+
+  async claimSession(onConflict: () => void): Promise<(() => Promise<void>) | null> {
+    const token = crypto.randomUUID();
+    if (!(await this.call<boolean>('claim_account_session', { session_token: token }))) return null;
+    let released = false;
+    let checking = false;
+    let failures = 0;
+    const pulse = async () => {
+      if (released || checking) return;
+      checking = true;
+      try {
+        if (await this.call<boolean>('heartbeat_account_session', { session_token: token })) {
+          failures = 0;
+          return;
+        }
+      } catch {
+        // Duas falhas seguidas liberam o bloqueio em vez de manter uma sessão fantasma.
+      } finally {
+        checking = false;
+      }
+      if (++failures >= 2) {
+        onConflict();
+        await release();
+      }
+    };
+    const heartbeat = setInterval(() => void pulse(), 15000);
+    const onVisibility = () => void pulse();
+    const onPageHide = () => void release();
+    const release = async () => {
+      if (released) return;
+      released = true;
+      clearInterval(heartbeat);
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('pagehide', onPageHide);
+      await this.call<void>('release_account_session', { session_token: token }).catch(() => undefined);
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('pagehide', onPageHide);
+    return release;
   }
 
   private async call<T>(name: string, args: Record<string, unknown> = {}): Promise<T> {
     const { data, error } = await this.supabase.rpc(name, args);
-    if (error) throw new AccountError(error.code === 'P0001' ? error.message : OFFLINE);
+    if (error) throw new AccountError(error.code === 'P0001' ? error.message : error.code === '23505' ? 'essa tag já existe.' : OFFLINE);
     return data as T;
   }
 }

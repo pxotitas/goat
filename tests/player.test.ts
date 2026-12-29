@@ -107,6 +107,12 @@ describe('movimento', () => {
     expect(speedOf(player)).toBeCloseTo(MOVE.runSpeed, 1);
   });
 
+  it('bhop limita a velocidade a 500 unidades', () => {
+    const player = { ...createPlayer(0, 0, 0), grounded: true, groundTicks: 1, vz: -MOVE.hopMaxSpeed * 1.2 };
+    stepPlayer(player, { ...idle, forward: 1, jump: true }, splitColliders([ground]), TICK);
+    expect(speedOf(player)).toBeCloseTo(MOVE.hopMaxSpeed, 1);
+  });
+
   it('corrida: anda mais rápido, gasta o fôlego e só volta depois de recuperar', () => {
     const { player } = run([ground], { forward: 1, sprint: true }, 2);
     expect(speedOf(player)).toBeCloseTo(SPRINT.speed, 1);

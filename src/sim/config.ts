@@ -33,7 +33,7 @@ export const MOVE = {
   /** Pulo emendado em até este número de ticks no chão conta como bhop. */
   hopWindow: 6,
   hopGain: units(15),
-  hopMaxSpeed: units(360),
+  hopMaxSpeed: units(500),
   /** Encostado numa rampa de surf o controle é mais forte, senão ninguém sobe. Alto demais vira tranco. */
   surfAccel: 24,
   gravity: 17,

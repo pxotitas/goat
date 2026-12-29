@@ -16,6 +16,7 @@ import {
   type ClientEvent,
   type HostEvent,
   type Member,
+  type TagBadge,
 } from '../net/protocol';
 import { cleanCharacter } from '../sim/characters';
 import { cleanLoadout } from '../sim/weapons';
@@ -47,6 +48,15 @@ export interface Identity {
   ticket?: string | null;
 }
 
+export interface RoomBadge {
+  tags: TagBadge[];
+  photo: string | null;
+}
+
+export interface VerifiedAccount extends RoomBadge {
+  name: string;
+}
+
 const identityOf = ({ name, character, ticket = null }: Identity) => ({
   name: cleanName(name),
   character: cleanCharacter(character),
@@ -57,8 +67,10 @@ const identityOf = ({ name, character, ticket = null }: Identity) => ({
 export interface Gate {
   /** Só entra quem o servidor de contas liberou. */
   membersOnly: boolean;
-  /** Troca o bilhete pelo nome da conta, ou null se ele não vale. */
-  verify(ticket: string): Promise<string | null>;
+  /** Troca o bilhete pelos dados públicos da conta, ou null se ele não vale. */
+  verify(ticket: string): Promise<VerifiedAccount | null>;
+  /** Dados do próprio host para o placar. */
+  self?(): Promise<RoomBadge | null>;
   open(describe: () => { code: string; map: string; players: number }): void;
   /** Mudou o mapa ou a quantidade de gente. */
   changed(): void;
@@ -99,6 +111,7 @@ class HostRoom implements Room {
   /** Já mandaram oi e esperam a resposta do servidor de contas. */
   private readonly waiting = new Set<Guest>();
   private readonly ids = new Map<Guest, { id: number; heardAt: number; switchedAt: number; second: number; received: number; said: number[] }>();
+  private readonly sentProfiles = new Map<Guest, Set<number>>();
   private readonly timer = setInterval(() => this.housekeeping(), MEMBERS_EVERY_MS);
 
   constructor(
@@ -118,6 +131,8 @@ class HostRoom implements Room {
   }
 
   async open(): Promise<void> {
+    const profile = this.gate.self ? await this.gate.self().catch(() => null) : null;
+    if (profile) this.session.setProfile(this.session.selfId, profile.tags, profile.photo);
     this.transport = await HostTransport.open({
       onMessage: (guest, channel, data) => {
         if (channel === 'events') this.listen(guest, data);
@@ -226,9 +241,10 @@ class HostRoom implements Room {
       setTimeout(() => guest.close(), 1000);
       return;
     }
-    const { id } = this.session.addMember(account ?? hello.name, hello.character, account !== null);
+    const { id } = this.session.addMember(account?.name ?? hello.name, hello.character, account !== null, account?.tags ?? [], account?.photo ?? null);
     this.ids.set(guest, { id, heardAt: Date.now(), switchedAt: 0, second: 0, received: 0, said: [] });
     const { epoch, map, seed, members } = this.session;
+    this.sentProfiles.set(guest, new Set(members.map((member) => member.id)));
     this.tell(guest, { type: 'welcome', id, epoch, map: map.id, seed, members });
     this.shareMembers();
     this.gate.changed();
@@ -253,6 +269,7 @@ class HostRoom implements Room {
     const entry = this.ids.get(guest);
     if (!entry) return;
     this.ids.delete(guest);
+    this.sentProfiles.delete(guest);
     this.session.removeMember(entry.id);
     this.shareMembers();
     this.gate.changed();
@@ -260,7 +277,20 @@ class HostRoom implements Room {
 
   private shareMembers(): void {
     const { members } = this.session;
-    for (const guest of this.ids.keys()) this.tell(guest, { type: 'members', members });
+    for (const guest of this.ids.keys()) {
+      const sent = this.sentProfiles.get(guest) ?? new Set<number>();
+      const update = members.map((member) => {
+        if (!sent.has(member.id)) {
+          sent.add(member.id);
+          return member;
+        }
+        const update = { ...member };
+        delete update.photo;
+        return update;
+      });
+      this.sentProfiles.set(guest, sent);
+      this.tell(guest, { type: 'members', members: update });
+    }
     this.events.onMembers(members);
   }
 
@@ -368,10 +398,13 @@ class ClientRoom implements Room {
           case 'kill':
             this.hooks.onKill(event);
             break;
-          case 'members':
-            this.members = event.members;
-            if (this.session) this.session.members = event.members;
-            this.events.onMembers(event.members);
+          case 'members': {
+            const previous = new Map(this.members.map((member) => [member.id, member.photo]));
+            this.members = event.members.map((member) => member.photo === undefined ? { ...member, photo: previous.get(member.id) ?? null } : member);
+            if (this.session) this.session.members = this.members;
+            this.events.onMembers(this.members);
+            break;
+          }
         }
       },
       onClose: () => {

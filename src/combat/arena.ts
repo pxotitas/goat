@@ -191,10 +191,10 @@ export class Arena {
     const owner = fighters.find(({ id }) => id === thing.owner);
     const taken = this.ridersNow();
     const targets = fighters.flatMap((fighter): Target[] => {
-      const { id, team, body, combat } = fighter;
+      const { id, team, body, combat, history } = fighter;
       if (!body || combat.health <= 0 || id === thing.owner) return [];
       if (team === owner?.team && !(spec.carries && canRide(fighter, taken))) return [];
-      return [{ id, x: body.x, y: body.y, z: body.z, height: heightOf(body) }];
+      return [{ id, x: body.x, y: body.y, z: body.z, height: heightOf(body), groundY: history.at(tick)?.groundY ?? body.y }];
     });
     const found = fly(this.world, thing, spec, targets);
     if (!found) return true;

@@ -35,6 +35,14 @@ function room(mode: MatchMode) {
   return { host, blue, red, keys, run, kill, put };
 }
 
+describe('proteção de spawn', () => {
+  it('usa os segundos configurados na sala', () => {
+    const host = new HostSession(vila, 1, { name: 'azul', character: 0 }, { read: () => ({ pitch: 0, input: IDLE_INPUT }) }, hooks, undefined, false, { ...DEFAULT_RULES, spawnShield: 5 });
+    host.enter();
+    expect(host['seats'].get(0)!.shieldUntil).toBe(5 * TICK_RATE);
+  });
+});
+
 describe('rouba-bandeira', () => {
   const bases = basesOf(vila);
   const states = (view: number[] | null) => readFlags(view!).map(({ state }) => state);

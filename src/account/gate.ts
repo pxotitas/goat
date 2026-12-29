@@ -12,8 +12,12 @@ export function createGate(account: Account, visibility: Visibility): Gate {
   return {
     membersOnly: visibility === 'friends',
     async verify(ticket) {
-      if (!account.name) return null;
+      if (!account.name || account.sessionBlocked) return null;
       return (await account.client()).redeemTicket(ticket).catch(() => null);
+    },
+    async self() {
+      if (!account.name || account.sessionBlocked) return null;
+      return (await account.client()).myRoomBadge().catch(() => null);
     },
     open(describe) {
       if (visibility === 'private') return;

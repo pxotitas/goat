@@ -49,11 +49,14 @@ async function start(): Promise<void> {
   bindUiSounds(document.body, audio);
   fillCredits();
   let app: App | null = null;
+  let accountBlocked = false;
   let wanted = findMap(mapFromLink() ?? MAPS[0].id);
   let pending: ReturnType<typeof setTimeout>;
 
   const menu = new Menu(
-    () => void app?.play(),
+    () => {
+      if (!accountBlocked) void app?.play();
+    },
     () => app?.leave(),
   );
 
@@ -94,6 +97,10 @@ async function start(): Promise<void> {
     copyInvite: shareLink,
   });
   async function join(code: string): Promise<void> {
+    if (accountBlocked) {
+      joining.say(account.sessionMessage);
+      return;
+    }
     const name = panel.nameOrAsk();
     if (!name) {
       menu.openPage('play-page');
@@ -122,6 +129,10 @@ async function start(): Promise<void> {
   let inRoom = false;
   match.onBack = () => menu.openPage('play-page');
   match.onSubmit = async ({ map, rules, visibility }) => {
+    if (accountBlocked) {
+      match.say(account.sessionMessage);
+      return;
+    }
     const name = panel.nameOrAsk();
     if (!name) {
       menu.openPage('play-page');
@@ -157,11 +168,18 @@ async function start(): Promise<void> {
     },
   });
   account.onChange = () => {
+    accountBlocked = account.sessionBlocked;
     panel.setAccount(account.name);
     joining.setAccount(account.name);
     match.setAccount(account.name);
     accountPanel.show();
     app?.reloadChoices();
+    if (accountBlocked) {
+      app?.leaveRoom();
+      app?.leave();
+      menu.openPage('account');
+      accountPanel.say(account.sessionMessage);
+    }
   };
   account.onSettings = () => {
     form.reload(loadSettings());

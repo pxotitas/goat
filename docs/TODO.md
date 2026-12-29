@@ -134,7 +134,8 @@ ideias que ficaram de fora: passar o host pra outra pessoa quando ele sai.
 - [x] rouba-bandeira e escadinha
 - [x] peixes de tênis soltos no mapa
 - [x] descanso entre golpes de faca, e cabuloso mais fraco
-- [ ] jogar os três modos novos em grupo e acertar os tempos. números em `BOMB`, `FLAGS` e `PETS`, em `src/sim/config.ts`, e a ordem das armas em `src/session/ladder.ts`
+- [ ] criar batata quente, pega-pega e esconde-esconde. falta fechar as regras com a dona e testar os tempos em grupo.
+- [ ] finalizar e testar as mudanças desta branch: tags, resolução personalizada, proteção de spawn em botões e bhop 500. falta `npm run check` e teste manual em sala.
 - [ ] conferir os lugares de plantar e as bases de cada mapa jogando. ficam em `src/map/sites.ts`
 
 - [ ] mapa na lua, com gravidade baixa e tudo que vem junto

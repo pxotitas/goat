@@ -50,13 +50,16 @@ export class Casual {
     return this.attackers === ATTACK_SIDE ? team : other(team);
   }
 
-  /** Começou um round. Na troca de lado e na partida nova, o dinheiro também recomeça. */
-  open(attackers: Team, tick: number, fromZero: boolean): void {
+  /** Começou um round. O caixa continua entre rounds, lados e mapas. */
+  open(attackers: Team, tick: number): void {
     this.attackers = attackers;
     this.shutsAt = tick + SHOP.freezeTicks + SHOP.openTicks;
     this.guns.clear();
-    if (fromZero) this.economy.reset();
-    else this.economy.closeTill();
+    this.economy.closeTill();
+  }
+
+  adopt(previous: Casual): void {
+    this.economy.adopt(previous.economy);
   }
 
   /** Com o que a pessoa nasce: quem sobreviveu fica com tudo, e quem morreu volta de pistola. */

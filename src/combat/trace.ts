@@ -8,6 +8,7 @@ export interface Target {
   y: number;
   z: number;
   height: number;
+  groundY?: number;
 }
 
 export interface TraceResult {
@@ -22,7 +23,9 @@ export function traceShot(world: World, ray: Ray, range: number, targets: readon
   let distance = wall;
   let hit: TraceResult['hit'] = null;
   for (const target of targets) {
-    const found = tracePlayer(ray, target, target.height);
+    const body = tracePlayer(ray, target, target.height);
+    const ground = target.groundY === undefined ? null : tracePlayer(ray, { ...target, y: target.groundY }, target.height);
+    const found = !body ? ground : !ground || body.distance <= ground.distance ? body : ground;
     if (found && found.distance < distance) {
       distance = found.distance;
       hit = { id: target.id, part: found.part };

@@ -81,7 +81,7 @@ function jump(p: PlayerState, dirX: number, dirZ: number): void {
   p.grounded = false;
   const speed = Math.hypot(p.vx, p.vz);
   const forward = p.vx * dirX + p.vz * dirZ;
-  if (p.groundTicks <= MOVE.hopWindow && forward > speed * 0.5 && speed < MOVE.hopMaxSpeed) {
+  if (p.groundTicks <= MOVE.hopWindow && forward > speed * 0.5) {
     setSpeed(p, Math.min(MOVE.hopMaxSpeed, speed + MOVE.hopGain));
   }
 }

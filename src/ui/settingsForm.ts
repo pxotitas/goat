@@ -103,7 +103,39 @@ export function bindSettings(settings: Settings, audio: GameAudio): SettingsForm
       commit();
     });
   };
-  bindChoice('resolution', RESOLUTIONS, RESOLUTION_LABELS);
+  const resolution = find<HTMLSelectElement>('#resolution');
+  const customRow = find<HTMLElement>('#custom-resolution-row');
+  const customWidth = find<HTMLInputElement>('#custom-width');
+  const customHeight = find<HTMLInputElement>('#custom-height');
+  resolution.append(...RESOLUTIONS.map((value) => new Option(RESOLUTION_LABELS[value] ?? value.replace('x', ' × '), value)), new Option('personalizada', 'custom'));
+  const showResolution = () => {
+    const custom = !RESOLUTIONS.some((value) => value === settings.resolution);
+    resolution.value = custom ? 'custom' : settings.resolution;
+    customRow.hidden = !custom;
+    if (custom) {
+      const [width, height] = settings.resolution.split('x').map(Number);
+      customWidth.value = String(width);
+      customHeight.value = String(height);
+    }
+  };
+  fillers.push(showResolution);
+  resolution.addEventListener('change', () => {
+    if (resolution.value === 'custom') {
+      if (RESOLUTIONS.some((value) => value === settings.resolution)) settings.resolution = '1365x768';
+    } else settings.resolution = resolution.value as Settings['resolution'];
+    fill();
+    syncStretch();
+    commit();
+  });
+  const setCustomResolution = () => {
+    const width = customWidth.valueAsNumber;
+    const height = customHeight.valueAsNumber;
+    if (!Number.isInteger(width) || !Number.isInteger(height) || width < 320 || width > 4096 || height < 200 || height > 4096) return;
+    settings.resolution = `${width}x${height}` as Settings['resolution'];
+    commit();
+  };
+  customWidth.addEventListener('change', setCustomResolution);
+  customHeight.addEventListener('change', setCustomResolution);
   bindChoice('fps', FRAME_LIMITS, FPS_LABELS);
   bindChoice('bots', BOT_LEVELS, BOT_LABELS);
   bindChoice('graphics', GRAPHICS, GRAPHICS_LABELS, (level) => Object.assign(settings, PRESETS[level]));

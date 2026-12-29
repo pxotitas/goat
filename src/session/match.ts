@@ -14,12 +14,14 @@ export interface MatchRules {
   minutes: number;
   /** Troca de mapa quando a partida acaba. */
   changeMap: boolean;
+  /** Segundos sem levar dano depois de nascer. */
+  spawnShield: number;
   /** Ids dos mapas que entram na troca. Vazio: todos. */
   maps: readonly string[];
 }
 
 /** No kart, rounds é a quantidade de voltas, e o tempo não conta. */
-export const DEFAULT_RULES: MatchRules = { mode: 'mata-mata', rounds: 3, minutes: 5, changeMap: true, maps: [] };
+export const DEFAULT_RULES: MatchRules = { mode: 'mata-mata', rounds: 3, minutes: 5, changeMap: true, spawnShield: 2, maps: [] };
 const MAX_MAPS = 40;
 const LIMITS = { rounds: [1, 24], minutes: [1, 20] } as const;
 
@@ -34,6 +36,7 @@ export function cleanRules(data: unknown): MatchRules {
     rounds: limit('rounds'),
     minutes: limit('minutes'),
     changeMap: saved.changeMap !== false,
+    spawnShield: Number.isFinite(Number(saved.spawnShield)) ? Math.min(10, Math.max(0, Math.round(Number(saved.spawnShield)))) : DEFAULT_RULES.spawnShield,
     maps: Array.isArray(saved.maps) ? saved.maps.filter((id) => typeof id === 'string').slice(0, MAX_MAPS) : [],
   };
 }

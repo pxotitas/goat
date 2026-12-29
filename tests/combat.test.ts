@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { History } from '../src/combat/history';
 import { Referee, type Fighter } from '../src/combat/referee';
+import { shove } from '../src/combat/blast';
+import { traceShot } from '../src/combat/trace';
 import { box } from '../src/pieces/geometry';
 import { carrySpeed, createCombat, spreadOf, stepCombat, type CombatState } from '../src/sim/combat';
 import { COMBAT, TICK, TICK_RATE } from '../src/sim/config';
@@ -182,6 +184,31 @@ describe('raio', () => {
     const at = (y: number) => tracePlayer(aimRay(0, y, 0, 0, 0), target, 1.8)?.part;
     expect([at(1.65), at(1.1), at(0.4), at(1.9)]).toEqual(['head', 'chest', 'legs', undefined]);
     expect(tracePlayer(aimRay(0, 1.15, 0, 0, 0), target, 1.3)?.part).toBe('head');
+  });
+
+  it('mantém a altura do chão enquanto o alvo está no ar', () => {
+    const history = new History();
+    const body = createPlayer(0, 0, 0);
+    const floor = body.y;
+    body.grounded = true;
+    history.record(1, body);
+    body.grounded = false;
+    body.y += 3;
+    history.record(2, body);
+    expect(history.at(2)?.groundY).toBe(floor);
+  });
+
+  it('acerta também a hitbox ancorada no chão durante um pulo', () => {
+    const world = splitColliders([]);
+    const target = { id: 2, x: 0, y: 3, z: -10, height: 1.8, groundY: 0 };
+    expect(traceShot(world, aimRay(0, 1.2, 0, 0, 0), 100, [target]).hit?.id).toBe(2);
+    expect(traceShot(world, aimRay(0, 4.5, 0, 0, 0), 100, [target]).hit?.id).toBe(2);
+  });
+
+  it('mantém a força original dos impulsos', () => {
+    const body = createPlayer(0, 0, 0);
+    shove(body, { x: 1, y: 0, z: 0 }, 15);
+    expect(body.vx).toBe(15);
   });
 });
 

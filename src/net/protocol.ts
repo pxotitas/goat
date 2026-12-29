@@ -25,6 +25,13 @@ export const NAME_LENGTH = 16;
 export const FEW_GUESTS = 4;
 export const CHAT_LENGTH = 120;
 
+export interface TagBadge {
+  id: number;
+  name: string;
+  color: string;
+  icon: string;
+}
+
 export interface Member {
   id: number;
   name: string;
@@ -37,6 +44,8 @@ export interface Member {
   ping: number;
   kills: number;
   deaths: number;
+  tags?: TagBadge[];
+  photo?: string | null;
 }
 
 /** Teclas e mira de um tick. */
@@ -319,6 +328,23 @@ function cleanTicket(ticket: unknown): string | null {
 
 const count = (value: unknown) => (Number.isFinite(value) ? Math.max(0, Math.round(value as number)) : 0);
 
+const TAG_ICONS = ['none', 'star', 'crown', 'shield', 'bolt', 'heart', 'diamond'];
+
+function readTagBadges(data: unknown): TagBadge[] {
+  if (!Array.isArray(data)) return [];
+  return data.flatMap((value): TagBadge[] => {
+    if (!isRecord(value) || !Number.isInteger(value.id)) return [];
+    const name = cleanText(value.name, 20);
+    if (!/^[a-z0-9][a-z0-9 _-]{0,19}$/i.test(name)) return [];
+    return [{
+      id: count(value.id),
+      name,
+      color: typeof value.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(value.color) ? value.color : '#ffe21a',
+      icon: typeof value.icon === 'string' && TAG_ICONS.includes(value.icon) ? value.icon : 'none',
+    }];
+  }).slice(0, 20);
+}
+
 function readMembers(data: unknown): Member[] | null {
   if (!Array.isArray(data) || data.length > MAX_PLAYERS || !data.every(isRecord)) return null;
   return data.map((m) => ({
@@ -331,6 +357,8 @@ function readMembers(data: unknown): Member[] | null {
     ping: count(m.ping),
     kills: count(m.kills),
     deaths: count(m.deaths),
+    tags: readTagBadges(m.tags),
+    ...(typeof m.photo === 'string' && m.photo.length <= 20000 && /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/]+=*$/.test(m.photo) ? { photo: m.photo } : {}),
   }));
 }
 

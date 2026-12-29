@@ -59,6 +59,7 @@ export class MatchForm {
       this.show();
     }, visibility)));
     find('#create-change-map').addEventListener('change', (e) => this.change({ changeMap: (e.target as HTMLInputElement).checked }));
+    find('#create-spawn-shield').append(...Array.from({ length: 11 }, (_, seconds) => this.chip('spawn-shield', `${seconds}s`, () => this.change({ spawnShield: seconds }), String(seconds))));
     this.submit.addEventListener('click', () => this.onSubmit({ map: this.map, rules: this.rules, visibility: this.visibility }));
     find('#create-back').addEventListener('click', () => this.onBack());
     this.show();
@@ -154,7 +155,7 @@ export class MatchForm {
   private show(): void {
     this.offerMaps();
     this.offerRounds();
-    const { mode, rounds, minutes, changeMap, maps } = this.rules;
+    const { mode, rounds, minutes, changeMap, spawnShield, maps } = this.rules;
     const racing = mode === 'kart';
     const check = (name: string, value: string) => {
       for (const input of this.root.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`)) input.checked = input.value === value;
@@ -165,6 +166,8 @@ export class MatchForm {
     check('create-minutes', String(minutes));
     check('create-visibility', this.visibility);
     find<HTMLInputElement>('#create-change-map').checked = changeMap;
+    check('create-spawn-shield', String(spawnShield));
+    find<HTMLElement>('#create-shield-row').hidden = racing;
     this.rotation.hidden = !changeMap || racing;
     find('#create-rounds-title').textContent = racing ? 'voltas' : 'rounds';
     find<HTMLElement>('#create-minutes').parentElement!.hidden = racing;

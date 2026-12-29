@@ -1245,6 +1245,83 @@ ul {
   margin: 0;
 }
 
+#tab-portrait {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  border: 0;
+  padding: 0;
+}
+
+#tab-portrait legend {
+  margin-bottom: 6px;
+}
+
+#tab-portrait label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#account-tags {
+  display: grid;
+  gap: 8px;
+}
+
+#account-tags h3 {
+  margin: 0;
+}
+
+#profile-tags {
+  display: inline-flex;
+  gap: 5px;
+  margin-left: 8px;
+  vertical-align: middle;
+}
+
+#profile-tags small {
+  padding: 1px 6px;
+  border: 1px solid currentColor;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 400;
+}
+
+#tag-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border: 0;
+  padding: 0;
+}
+
+#tag-choices label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 1px solid currentColor;
+  border-radius: 18px;
+}
+
+#tag-choices input {
+  margin: 0;
+}
+
+#create-shield-row[hidden] {
+  display: none;
+}
+
+#custom-resolution-row {
+  grid-template-columns: 1fr 84px auto 84px;
+}
+
+#custom-resolution-row input {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+}
+
 .warning {
   padding-left: 10px;
   border-left: 4px solid var(--ember);
@@ -3463,6 +3540,26 @@ body:not(.playing) #dread {
   vertical-align: middle;
 }
 
+#scoreboard .score-name,
+#scoreboard .score-tags {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+#scoreboard .score-name {
+  flex-wrap: wrap;
+}
+
+#scoreboard .score-tags small {
+  padding: 1px 5px;
+  border: 1px solid currentColor;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
 #scoreboard .self td {
   color: var(--accent);
   font-weight: 700;
@@ -3540,5 +3637,183 @@ body:not(.playing) #dread {
 @media (max-width: 1000px) {
   #lobby {
     max-height: none;
+  }
+}
+
+
+.tag-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border: 1px solid var(--tag-color);
+  background: var(--tag-color);
+  color: var(--tag-text);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+  clip-path: var(--notch);
+}
+
+#profile-tags,
+#friend-tags,
+.score-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+#profile-tags {
+  margin: 5px 0 0;
+}
+
+#profile-tags .tag-badge,
+#friend-tags .tag-badge {
+  padding: 3px 9px;
+  font-size: 13px;
+}
+
+.score-tags .tag-badge {
+  padding: 1px 6px;
+  font-size: 11px;
+}
+
+.profile-row {
+  cursor: pointer;
+}
+
+.profile-row:hover,
+.profile-row:focus-visible {
+  background: var(--raised);
+}
+
+#tag-admin {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(260px, 1fr);
+  align-content: start;
+  gap: 24px;
+}
+
+#tag-admin[hidden],
+#profile-role[hidden],
+#profile-role-menu[hidden],
+#custom-resolution-row[hidden] {
+  display: none;
+}
+
+#tag-admin-list {
+  display: grid;
+  gap: 6px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+#tag-admin-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px;
+  background: var(--raised);
+}
+
+#tag-admin-list li > div {
+  display: flex;
+  gap: 4px;
+}
+
+#tag-admin-form {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+
+#tag-admin-form .row {
+  justify-content: space-between;
+}
+
+#tag-admin-icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+#tag-admin-icons label {
+  min-width: 42px;
+  padding: 6px 8px;
+  background: var(--raised);
+  text-align: center;
+  cursor: pointer;
+}
+
+#tag-admin-icons label:has(:checked) {
+  background: var(--accent);
+  color: var(--ground);
+}
+
+#tag-admin-icons input {
+  position: absolute;
+  opacity: 0;
+}
+
+#tag-admin-status,
+#profile-role-status {
+  color: var(--accent);
+}
+
+#friend-tags {
+  margin-top: 6px;
+}
+
+#profile-role {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+#profile-role-add {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-size: 28px;
+  line-height: 1;
+}
+
+#profile-role-menu {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  background: var(--raised);
+}
+
+#profile-role-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+#profile-role-options label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+
+@media (max-width: 720px) {
+  #tag-admin {
+    grid-template-columns: 1fr;
   }
 }
