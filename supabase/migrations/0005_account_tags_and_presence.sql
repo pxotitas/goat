@@ -1,4 +1,4 @@
--- Tags de conta, retrato opcional no TAB e presença temporária pra limitar uma sessão por conta.
+-- Tags de conta, retrato opcional no TAB e um bloqueio temporário de sessão por conta.
 
 create table public.tags (
   id bigint generated always as identity primary key,
@@ -34,7 +34,16 @@ insert into public.profile_tags (user_id, tag_id)
 select 'c8aed883-1923-4d31-8461-72da4f4cb6b3'::uuid, id
 from public.tags where name = 'sub-owner';
 
-create function public.create_tag(tag_name text) returns void
+create table private.account_sessions (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  token uuid not null,
+  expires_at timestamptz not null
+);
+alter table private.account_sessions enable row level security;
+revoke all on private.account_sessions from public, anon, authenticated;
+grant usage on schema private to authenticated;
+
+create function private.create_tag(tag_name text) returns void
 language plpgsql security definer set search_path = '' as $$
 declare
   me uuid := private.require_user();
@@ -43,7 +52,7 @@ begin
   if me <> 'd66a3a3e-4081-4330-8830-837c7403d49c'::uuid then
     raise exception 'só a conta owner pode criar tags.' using errcode = 'P0001';
   end if;
-  if clean !~ '^[a-z0-9][a-z0-9 _-]{0,19}$' then
+  if clean is null or clean !~ '^[a-z0-9][a-z0-9 _-]{0,19}$' then
     raise exception 'use de 1 a 20 caracteres: letras, números, espaço, hífen ou _.'
       using errcode = 'P0001';
   end if;
@@ -51,7 +60,7 @@ begin
 end;
 $$;
 
-create function public.set_my_tags(tag_ids bigint[]) returns void
+create function private.set_my_tags(tag_ids bigint[]) returns void
 language plpgsql security definer set search_path = '' as $$
 declare me uuid := private.require_user();
 begin
@@ -69,7 +78,7 @@ begin
 end;
 $$;
 
-create function public.my_room_badge()
+create function private.my_room_badge()
 returns table (tags text[], photo text)
 language plpgsql stable security definer set search_path = '' as $$
 declare me uuid := private.require_user();
@@ -88,8 +97,7 @@ begin
 end;
 $$;
 
-drop function public.redeem_ticket(text);
-create function public.redeem_ticket(ticket text)
+create function private.redeem_ticket(ticket text)
 returns table (id uuid, name text, tags text[], photo text)
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -116,13 +124,83 @@ begin
 end;
 $$;
 
-revoke all on function public.create_tag(text), public.set_my_tags(bigint[]), public.my_room_badge(), public.redeem_ticket(text) from public, anon, authenticated;
-grant execute on function public.create_tag(text), public.set_my_tags(bigint[]), public.my_room_badge(), public.redeem_ticket(text) to authenticated;
+create function private.claim_account_session(session_token uuid) returns boolean
+language plpgsql security definer set search_path = '' as $$
+declare
+  me uuid := private.require_user();
+  claimed boolean;
+begin
+  insert into private.account_sessions as current (user_id, token, expires_at)
+  values (me, session_token, now() + interval '20 seconds')
+  on conflict (user_id) do update
+    set token = excluded.token, expires_at = excluded.expires_at
+    where current.expires_at <= now()
+  returning true into claimed;
+  return coalesce(claimed, false);
+end;
+$$;
 
-alter table realtime.messages enable row level security;
-create policy "cada conta le sua propria presenca" on realtime.messages for select to authenticated
-  using (extension = 'presence' and realtime.topic() = 'account-session:' || (select auth.uid())::text);
-create policy "cada conta publica sua propria presenca" on realtime.messages for insert to authenticated
-  with check (extension = 'presence' and realtime.topic() = 'account-session:' || (select auth.uid())::text);
+create function private.heartbeat_account_session(session_token uuid) returns boolean
+language plpgsql security definer set search_path = '' as $$
+declare me uuid := private.require_user();
+begin
+  update private.account_sessions
+  set expires_at = now() + interval '20 seconds'
+  where user_id = me and token = session_token and expires_at > now();
+  return found;
+end;
+$$;
+
+create function private.release_account_session(session_token uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+declare me uuid := private.require_user();
+begin
+  delete from private.account_sessions where user_id = me and token = session_token;
+end;
+$$;
+
+create function public.create_tag(tag_name text) returns void
+language sql security invoker set search_path = '' as $$
+  select private.create_tag(tag_name);
+$$;
+
+create function public.set_my_tags(tag_ids bigint[]) returns void
+language sql security invoker set search_path = '' as $$
+  select private.set_my_tags(tag_ids);
+$$;
+
+create function public.my_room_badge()
+returns table (tags text[], photo text)
+language sql stable security invoker set search_path = '' as $$
+  select * from private.my_room_badge();
+$$;
+
+drop function public.redeem_ticket(text);
+create function public.redeem_ticket(ticket text)
+returns table (id uuid, name text, tags text[], photo text)
+language sql security invoker set search_path = '' as $$
+  select * from private.redeem_ticket(ticket);
+$$;
+
+create function public.claim_account_session(session_token uuid) returns boolean
+language sql security invoker set search_path = '' as $$
+  select private.claim_account_session(session_token);
+$$;
+
+create function public.heartbeat_account_session(session_token uuid) returns boolean
+language sql security invoker set search_path = '' as $$
+  select private.heartbeat_account_session(session_token);
+$$;
+
+create function public.release_account_session(session_token uuid) returns void
+language sql security invoker set search_path = '' as $$
+  select private.release_account_session(session_token);
+$$;
+
+revoke all on function private.create_tag(text), private.set_my_tags(bigint[]), private.my_room_badge(), private.redeem_ticket(text), private.claim_account_session(uuid), private.heartbeat_account_session(uuid), private.release_account_session(uuid) from public, anon, authenticated;
+grant execute on function private.create_tag(text), private.set_my_tags(bigint[]), private.my_room_badge(), private.redeem_ticket(text), private.claim_account_session(uuid), private.heartbeat_account_session(uuid), private.release_account_session(uuid) to authenticated;
+
+revoke all on function public.create_tag(text), public.set_my_tags(bigint[]), public.my_room_badge(), public.redeem_ticket(text), public.claim_account_session(uuid), public.heartbeat_account_session(uuid), public.release_account_session(uuid) from public, anon, authenticated;
+grant execute on function public.create_tag(text), public.set_my_tags(bigint[]), public.my_room_badge(), public.redeem_ticket(text), public.claim_account_session(uuid), public.heartbeat_account_session(uuid), public.release_account_session(uuid) to authenticated;
 
 notify pgrst, 'reload schema';
