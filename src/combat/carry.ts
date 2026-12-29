@@ -30,6 +30,18 @@ export function levelOff(thing: Airborne, speed: number): void {
   thing.vy = 0;
 }
 
+/** Altura do foguete, a partir dos pés de quem vai montado nele. */
+const SADDLE = 0.55;
+
+export function mount(thing: Airborne, body: PlayerState): void {
+  Object.assign(thing, { x: body.x, y: body.y + SADDLE, z: body.z });
+  Object.assign(body, { carried: true, sitting: -1 });
+}
+
+export function dismount({ body }: Rider): void {
+  body.carried = false;
+}
+
 /** Leva o corpo junto. Devolve false quando ele bate em alguma coisa e fica por ali. */
 export function drag({ solid, surf }: World, { body }: Rider, dx: number, dy: number, dz: number): boolean {
   const [x, y, z] = [body.x + dx, body.y + dy, body.z + dz];

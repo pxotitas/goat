@@ -129,9 +129,10 @@ export class Avatars {
       [avatar.x, avatar.z] = [view.x, view.z];
       const lean = inKart(view) ? (rides?.leanOf(view.id) ?? null) : null;
       const rider = inCar(view) && !view.dead ? (rides?.riderOf(view) ?? null) : null;
-      const armed = !lean && (!rider || view.lean > 0.5);
+      const armed = !view.carried && !lean && (!rider || view.lean > 0.5);
       const still = { ...view, speed: 0, grounded: true };
       if (lean) rig.update({ ...still, yaw: lean.yaw, pitch: 0 }, 0, dt, lean.yaw, 'wheel');
+      else if (view.carried) rig.update(still, 0, dt, view.yaw, 'rocket');
       else if (rider && armed) rig.update(still, 0, dt, rider.legs, 'window');
       else if (rider) rig.update({ ...still, yaw: rider.legs, pitch: 0 }, 0, dt, rider.legs, view.seat === DRIVER_SEAT ? 'wheel' : 'lap');
       else rig.update(view, moved > 1e-4 ? ahead / moved : 0, dt, spots[view.sitting]?.yaw, 'gun', moved > 1e-4 ? aside / moved : 0);
@@ -143,7 +144,7 @@ export class Avatars {
       if (rider) root.position.copy(rider.at);
       else root.position.set(view.x, view.y, view.z);
       body.rotation.set(lean?.pitch ?? 0, lean?.yaw ?? (rider && !armed ? rider.legs : view.yaw), 0, 'YXZ');
-      shadow.visible = view.grounded && !view.dead && view.sitting < 0 && !lean && !rider;
+      shadow.visible = view.grounded && !view.dead && view.sitting < 0 && !view.carried && !lean && !rider;
       tag.position.y = (view.crouched ? PLAYER.crouchHeight : PLAYER.height) + 0.16;
       tag.visible = shouldShowNameTag(view, member.team, own);
     }

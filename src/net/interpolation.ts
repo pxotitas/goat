@@ -15,6 +15,8 @@ export interface RemoteView extends Gear {
   dead: boolean;
   /** Em qual assento está (posição em World.spots), ou -1. */
   sitting: number;
+  /** Montado no rojão de um aliado. */
+  carried: boolean;
   weapon: number;
   /** Pra onde o carro aponta. */
   heading: number;

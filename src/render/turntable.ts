@@ -46,7 +46,7 @@ export class Turntable {
       this.body.geometry = characterGeometry(character, 'blue');
       this.rig.wear(characterMounts(character));
     }
-    this.rig.update({ id: 0, x: 0, y: 0, z: 0, yaw: 0, pitch: 0, speed: 0, grounded: true, crouched: false, dead: false, sitting: -1, heading: 0, ride: ON_FOOT, seat: 0, lean: 0, drift: 0, boosting: false, starred: false, spinning: false, reloading: false, weapon: weaponIndex('peixeira') }, 0, dt);
+    this.rig.update({ id: 0, x: 0, y: 0, z: 0, yaw: 0, pitch: 0, speed: 0, grounded: true, crouched: false, dead: false, sitting: -1, carried: false, heading: 0, ride: ON_FOOT, seat: 0, lean: 0, drift: 0, boosting: false, starred: false, spinning: false, reloading: false, weapon: weaponIndex('peixeira') }, 0, dt);
     this.body.rotation.y = this.plate.rotation.y = Math.PI - 0.45 + seconds * TURN * Math.PI * 2;
 
     const { renderer, lighting } = this;

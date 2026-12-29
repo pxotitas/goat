@@ -70,6 +70,8 @@ export interface PlayerState {
   winded: boolean;
   /** Em qual assento está sentado (posição em World.spots), ou -1. */
   sitting: number;
+  /** Montado no rojão de um aliado. */
+  carried: boolean;
   /** A tecla de usar estava apertada no tick anterior: sentar e levantar só valem no aperto. */
   usedLast: boolean;
   /** Em qual carro está (posição em World.cars), KART, ou ON_FOOT. */

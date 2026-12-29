@@ -186,14 +186,15 @@ const WINDED = 4;
 const DEAD = 8;
 /** Usar estava apertado no tick anterior. O assento onde está sentado (mais um) vem nos bits depois deste. */
 const USED = 16;
-const SIT_SHIFT = 5;
+const CARRIED = 32;
+const SIT_SHIFT = 6;
 
 export function packFlags(p: PlayerState, dead = false): number {
-  return (p.grounded ? GROUNDED : 0) | (p.crouched ? CROUCHED : 0) | (dead ? DEAD : 0) | (p.usedLast ? USED : 0) | ((p.sitting + 1) << SIT_SHIFT);
+  return (p.grounded ? GROUNDED : 0) | (p.crouched ? CROUCHED : 0) | (dead ? DEAD : 0) | (p.usedLast ? USED : 0) | (p.carried ? CARRIED : 0) | ((p.sitting + 1) << SIT_SHIFT);
 }
 
-export function unpackFlags(flags: number): { grounded: boolean; crouched: boolean; dead: boolean; sitting: number } {
-  return { grounded: (flags & GROUNDED) > 0, crouched: (flags & CROUCHED) > 0, dead: (flags & DEAD) > 0, sitting: (flags >> SIT_SHIFT) - 1 };
+export function unpackFlags(flags: number): { grounded: boolean; crouched: boolean; dead: boolean; sitting: number; carried: boolean } {
+  return { grounded: (flags & GROUNDED) > 0, crouched: (flags & CROUCHED) > 0, dead: (flags & DEAD) > 0, sitting: (flags >> SIT_SHIFT) - 1, carried: (flags & CARRIED) > 0 };
 }
 
 function packState(p: PlayerState): PackedState {
@@ -201,8 +202,8 @@ function packState(p: PlayerState): PackedState {
 }
 
 function unpackState([x, y, z, vx, vy, vz, flags, groundTicks, stamina, ride, heading, wheel, drift, boost, star, spin, seat, out]: PackedState): PlayerState {
-  const { grounded, crouched, sitting } = unpackFlags(flags);
-  return { x, y, z, vx, vy, vz, grounded, crouched, winded: (flags & WINDED) > 0, groundTicks, stamina, sitting, usedLast: (flags & USED) > 0, ride, heading, wheel, drift, boost, star, spin, seat, out };
+  const { grounded, crouched, sitting, carried } = unpackFlags(flags);
+  return { x, y, z, vx, vy, vz, grounded, crouched, winded: (flags & WINDED) > 0, groundTicks, stamina, sitting, carried, usedLast: (flags & USED) > 0, ride, heading, wheel, drift, boost, star, spin, seat, out };
 }
 
 const STATE_LENGTH = 18;

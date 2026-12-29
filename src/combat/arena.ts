@@ -11,7 +11,7 @@ import { tossAt, tossFrom, tossLands, type Toss } from '../sim/toss';
 import type { Collider, World } from '../sim/types';
 import { WEAPONS, weaponIndex, type BlastEffect } from '../sim/weapons';
 import { blast, type Point } from './blast';
-import { canRide, drag, levelOff, stillAboard, type Rider } from './carry';
+import { canRide, dismount, drag, levelOff, mount, stillAboard, type Rider } from './carry';
 import { DROPS, Drops } from './drops';
 import type { ShotEnd } from './events';
 import { fly, fuseTicks, throwFrom, type Airborne } from './flight';
@@ -170,7 +170,11 @@ export class Arena {
 
   step(tick: number, fighters: readonly Fighter[]): Outcome {
     const outcome: Outcome = { hits: [], kills: [] };
-    this.flying = this.flying.filter((thing) => this.fly(thing, tick, fighters, outcome));
+    this.flying = this.flying.filter((thing) => {
+      const going = this.fly(thing, tick, fighters, outcome);
+      if (!going && thing.rider) dismount(thing.rider);
+      return going;
+    });
     this.stepTossed(tick, fighters, outcome);
     this.stepBreakables(tick, fighters, outcome);
     this.drops.step(tick, fighters);
@@ -210,6 +214,7 @@ export class Arena {
     thing.rider = { id, body: body! };
     thing.endsAt = tick + fuseTicks(spec);
     levelOff(thing, spec.speed);
+    mount(thing, body!);
     return true;
   }
 

@@ -370,6 +370,7 @@ export async function createApp(settings: Settings, menu: Menu, audio: GameAudio
       crouched: player.crouched,
       dead: combat.health <= 0,
       sitting: player.sitting,
+      carried: player.carried,
       heading: before.heading + shortest(player.heading - before.heading) * alpha,
       lean: leanOf(player.out),
       ...unpackGear(packGear(player, combat.reload > 0)),

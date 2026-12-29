@@ -53,6 +53,10 @@ const HIP_TURN = 0.95;
 /** Sentado: coxa deitada no assento, joelhos abertos, canela pendurada balançando devagar e costas no encosto. */
 const SIT = { thigh: 1.5, splay: 0.16, shin: -1.4, swing: 0.16, pace: 2.2, recline: 0.06 };
 
+/** Voando no rojão: inclinado pra frente, sacudindo, e as pernas esperneando. */
+const FLIGHT = { bend: 0.35, shake: 0.09, shakePace: 17, roll: 0.14, rollPace: 9, kick: 0.5, kickPace: 13, splay: 0.22 };
+/** As duas mãos agarradas no rojão, entre as pernas. */
+const SADDLE_GRIP = [0.09, 0.04, -0.32] as const;
 /** Onde cada mão segura o volante, a partir do quadril. */
 const WHEEL = [0.16, 0.3, -0.56] as const;
 /** De carona, as mãos descansam no joelho. */
@@ -61,7 +65,7 @@ const LAP = [0.15, 0.12, -0.36] as const;
 const RAIL = { up: 0.34, inward: 0.5 };
 
 /** O que as mãos fazem: arma, volante, joelho, ou arma numa e o carro na outra. */
-export type Hands = 'gun' | 'wheel' | 'lap' | 'window';
+export type Hands = 'gun' | 'wheel' | 'lap' | 'window' | 'rocket';
 const mix = (a: number, b: number, n: number) => a + (b - a) * n;
 
 /** Esqueleto de um boneco: recebe o que o jogador está fazendo e devolve as matrizes dos ossos. */
@@ -79,6 +83,7 @@ export class AvatarRig {
   private readonly gait = new Gait();
   private crouch = 0;
   private sit = 0;
+  private flight = 0;
   private idle = 0;
   private lean = 0;
   private bank = 0;
@@ -151,6 +156,7 @@ export class AvatarRig {
     const seated = seat !== null && !dead;
     this.crouch += (Number(crouched && !seated) - this.crouch) * ease(16);
     this.sit += (Number(seated) - this.sit) * ease(10);
+    this.flight += (Number(hands === 'rocket' && !dead) - this.flight) * ease(10);
     this.idle += dt;
     this.dying = dead ? Math.max(0, this.dying) + dt : -1;
     if (!dead && this.death && this.dying < 0 && this.wasDead) this.death = null;
@@ -189,14 +195,17 @@ export class AvatarRig {
     this.loading += (Number(view.reloading) - this.loading) * ease(12);
 
     const hop = steps.air * steps.chain;
-    const bend = this.lean * 0.16 + crouch * 0.24 - sit * SIT.recline + this.carry * 0.1 + steps.air * (0.05 + hop * 0.16 - Math.min(0, steps.rise) * 0.05);
+    const bend = this.lean * 0.16 + crouch * 0.24 - sit * SIT.recline + this.carry * 0.1 + steps.air * (0.05 + hop * 0.16 - Math.min(0, steps.rise) * 0.05)
+      + this.flight * (FLIGHT.bend + Math.sin(this.idle * FLIGHT.shakePace) * FLIGHT.shake);
     const twist = this.bladed * BLADED.turn * (1 - sit) + steps.sway * run * 0.1 + this.turn * 0.18;
-    const roll = -this.bank * 0.1 + Math.cos(Math.asin(steps.sway)) * run * 0.02;
+    const roll = -this.bank * 0.1 + Math.cos(Math.asin(steps.sway)) * run * 0.02
+      + Math.sin(this.idle * FLIGHT.rollPace) * FLIGHT.roll * this.flight;
     torso.position.set(steps.sway * run * 0.012, height, 0);
     torso.rotation.set(-bend + pitch * 0.12, twist, roll);
     // A cabeça desfaz o giro do tronco: continua olhando pra mira.
     head.rotation.set(pitch * 0.7 + bend * 0.9 - this.bladed * BLADED.nod, -twist, -roll - this.bladed * BLADED.cheek);
     if (hands === 'wheel' || hands === 'lap') this.rest(hands === 'wheel' ? WHEEL : LAP);
+    else if (hands === 'rocket') this.rest(SADDLE_GRIP);
     else this.aim(weapon, pitch, bend, twist, steps, run);
     if (hands === 'window' && seat !== null && !modelOf(weapon).support) this.holdRail(seat - yaw);
     this.flair.update({ speed: speed * Math.max(0.3, Math.abs(forward)), climb: grounded ? 0 : climb, sway: steps.sway, running: run, dead }, dt);
@@ -208,11 +217,12 @@ export class AvatarRig {
 
   private placeLegs(steps: Steps, height: number): void {
     const { legLeft, legRight, shinLeft, shinRight } = this.joints;
-    const { sit } = this;
+    const { sit, flight } = this;
     for (const [leg, shin, pose, side] of [[legLeft, shinLeft, steps.left, -1], [legRight, shinRight, steps.right, 1]] as const) {
       leg.position.y = height;
-      leg.rotation.set(mix(pose.thigh, SIT.thigh, sit), mix(pose.turn, -side * SIT.splay, sit), 0);
-      shin.rotation.x = mix(pose.shin, SIT.shin + Math.sin(this.idle * SIT.pace + side) * SIT.swing, sit);
+      leg.rotation.set(mix(pose.thigh, SIT.thigh, sit), mix(pose.turn, -side * (SIT.splay + FLIGHT.splay * flight), sit), 0);
+      shin.rotation.x = mix(pose.shin, SIT.shin + Math.sin(this.idle * SIT.pace + side) * SIT.swing, sit)
+        + Math.sin(this.idle * FLIGHT.kickPace + side * 1.6) * FLIGHT.kick * flight;
     }
   }
 

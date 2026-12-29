@@ -81,9 +81,11 @@ describe('projéteis', () => {
     launch(self, 'rojao', 0, -0.05);
     run(0.5, [self, friend]);
     expect(friend.body.z).toBeLessThan(-9);
+    expect(friend.body.carried).toBe(true);
     run(5, [self, friend]);
     expect(arena.pack().flying).toHaveLength(0);
     expect(arena.pack().blasts).toHaveLength(0);
+    expect(friend.body.carried).toBe(false);
     expect(friend.combat.health).toBe(COMBAT.health);
     expect(isFree([...world.solid, ...world.surf], friend.body.x, friend.body.y, friend.body.z, PLAYER.height)).toBe(true);
   });
