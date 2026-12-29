@@ -8,7 +8,7 @@ export const MONEY = {
   start: 800,
   most: 16000,
   win: { eliminação: 3250, tempo: 3250, estouro: 3500, desarme: 3500 } satisfies Record<Reason, number>,
-  /** Perder paga mais a cada derrota seguida, pra ninguém ficar sem nada. */
+  /** Perder paga mais; na segunda derrota seguida, o time perde o saldo. */
   loss: [1400, 1900, 2400, 2900, 3400],
   plant: 300,
   defuse: 300,
@@ -68,18 +68,29 @@ export class Economy {
   }
 
   finish({ winner, reason, attackers, planted }: Outcome, players: readonly { id: number; team: Team; alive: boolean }[]): void {
+    if (winner === null) return;
     for (const { id, team, alive } of players) {
       if (team === winner) this.pay(id, MONEY.win[reason]);
       // Quem ataca e se esconde até o tempo acabar não ganha nada.
       else if (!(reason === 'tempo' && team === attackers && alive)) this.pay(id, this.lossOf(team) + (planted && team === attackers ? MONEY.plantedAnyway : 0));
     }
-    for (const team of ['blue', 'red'] as const) this.streaks[team] = team === winner ? Math.max(0, this.streaks[team] - 1) : Math.min(MONEY.loss.length - 1, this.streaks[team] + 1);
+    for (const team of ['blue', 'red'] as const) {
+      if (team === winner) {
+        this.streaks[team] = 0;
+        continue;
+      }
+      if (this.streaks[team] === 1) {
+        for (const player of players) if (player.team === team) this.of(player.id).money = 0;
+      }
+      this.streaks[team] = Math.min(MONEY.loss.length - 1, this.streaks[team] + 1);
+    }
   }
 
-  /** Trocou de lado ou de partida: todo mundo volta pro começo. */
-  reset(): void {
-    this.purses.clear();
-    this.streaks.blue = this.streaks.red = 0;
+  /** Leva o caixa e a sequência de derrotas pra próxima partida/mapa. */
+  adopt(previous: Economy): void {
+    for (const [id, purse] of previous.purses) this.purses.set(id, { ...purse, armor: { ...purse.armor }, bought: new Map(purse.bought) });
+    this.streaks.blue = previous.streaks.blue;
+    this.streaks.red = previous.streaks.red;
   }
 
   forget(id: number): void {

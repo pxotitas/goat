@@ -93,6 +93,8 @@ interface Seat {
   budget: number;
   respawns: number;
   spawnYaw: number;
+  /** Equipamento de quem sobreviveu à troca de mapa. */
+  carry: CombatState | null;
   /** Segurando a tecla de usar. */
   using: boolean;
   /** Atirando, e dando ré: no kart é o que solta o item, e pra que lado. */
@@ -178,7 +180,7 @@ export class HostSession implements Session {
     this.rounds = shooting && new Match(shooting);
     this.objective = shooting && new Objective(shooting.mode, map, this.world, this.rounds!.attackers);
     this.casual = rules?.mode === 'casual' ? new Casual(map, this.world) : null;
-    this.casual?.open(this.rounds!.attackers, 0, true);
+    this.casual?.open(this.rounds!.attackers, 0);
     if (this.casual) this.world.held = true;
     if (rules?.mode === 'kart' && this.world.track) this.startRace();
     this.seats.set(0, this.createSeat(0, self.name, self.character));
@@ -276,6 +278,7 @@ export class HostSession implements Session {
       firing: false,
       backing: false,
       turning: 0,
+      carry: null,
     };
   }
 
@@ -306,11 +309,13 @@ export class HostSession implements Session {
   adopt(previous: HostSession): void {
     this.epoch = previous.epoch + 1;
     this.nextId = previous.nextId;
+    if (this.casual && previous.casual) this.casual.adopt(previous.casual);
     this.seats.clear();
-    for (const [id, { member, loadout }] of previous.seats) {
+    for (const [id, { member, loadout, combat, state }] of previous.seats) {
       const seat = this.createSeat(id, member.name, member.character);
       seat.member = { ...member, playing: false, kills: 0, deaths: 0 };
       seat.loadout = loadout;
+      seat.carry = this.casual && state && combat.health > 0 ? combat : null;
       this.seats.set(id, seat);
     }
   }
@@ -388,7 +393,11 @@ export class HostSession implements Session {
 
   enter(): void {
     const seat = this.seats.get(0)!;
-    if (!seat.state) this.spawn(seat);
+    if (!seat.state) {
+      const carry = seat.carry;
+      seat.carry = null;
+      this.spawn(seat, false, carry);
+    }
   }
 
   /** Entrou ou trocou de time com o round já andando: no modo sem respawn, assiste até o próximo. */
@@ -396,7 +405,9 @@ export class HostSession implements Session {
     const inPlay = (team: Team) => [...this.seats.values()].some((other) => other !== seat && other.state && other.member.team === team);
     const late = this.rounds !== null && !this.rounds.respawns && this.rounds.playing && this.tickCount - this.roundStart > COMBAT.armoryTime * TICK_RATE;
     const bench = late && inPlay('blue') && inPlay('red');
-    this.spawn(seat);
+    const carry = seat.carry;
+    seat.carry = null;
+    this.spawn(seat, false, carry);
     if (!bench) return;
     seat.combat.health = 0;
     seat.respawnAt = Infinity;
@@ -433,7 +444,7 @@ export class HostSession implements Session {
     seat.combat = { ...armed, shots: seat.combat.shots };
     seat.history.clear();
     seat.spawnedAt = this.tickCount;
-    seat.shieldUntil = this.tickCount + COMBAT.spawnShield * TICK_RATE;
+    seat.shieldUntil = this.tickCount + (this.rules?.spawnShield ?? COMBAT.spawnShield) * TICK_RATE;
     seat.member.playing = true;
     if (seat.member.id === 0) {
       this.before = { ...seat.state };
@@ -568,10 +579,10 @@ export class HostSession implements Session {
     this.roundStart = this.tickCount;
     this.objective!.restart(this.rounds.attackers);
     this.garage.reset();
-    const fromZero = event === 'finish' || this.rounds.swapped;
-    this.casual?.open(this.rounds.attackers, this.tickCount, fromZero);
+    const resetGear = !this.casual && (event === 'finish' || this.rounds.swapped);
+    this.casual?.open(this.rounds.attackers, this.tickCount);
     this.world.held = this.rounds.frozen;
-    for (const seat of this.seats.values()) if (seat.state) this.spawn(seat, false, fromZero || seat.combat.health <= 0 ? null : seat.combat);
+    for (const seat of this.seats.values()) if (seat.state) this.spawn(seat, false, resetGear || seat.combat.health <= 0 ? null : seat.combat);
   }
 
   private stepCasual(casual: Casual, planter: number, defuser: number): void {
