@@ -105,6 +105,24 @@ describe('projéteis', () => {
     expect(friends.every(({ body }) => body.z < -9)).toBe(true);
   });
 
+  it('quem vai no rojão vira com A e D e freia com S', () => {
+    const ride = (turn: number, brake: boolean) => {
+      const { fighter, run, launch } = setup();
+      const self = fighter(1, 'blue', 0, 0);
+      const friend = fighter(2, 'blue', 0, -6);
+      launch(self, 'rojao', 0, -0.05);
+      run(0.3, [self, friend]);
+      const start = { x: friend.body.x, z: friend.body.z };
+      friend.helm = { turn, brake };
+      run(0.2, [self, friend]);
+      return { x: friend.body.x - start.x, z: friend.body.z - start.z };
+    };
+    const straight = ride(0, false);
+    expect(ride(1, false).x).toBeGreaterThan(0.3);
+    expect(ride(-1, false).x).toBeLessThan(-0.3);
+    expect(Math.abs(ride(0, true).z)).toBeLessThan(Math.abs(straight.z) * 0.5);
+  });
+
   it('abacate quica no chão antes de explodir', () => {
     const { arena, fighter, run, launch } = setup();
     const self = fighter(1, 'blue', 0, 0);

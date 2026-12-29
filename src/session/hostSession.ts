@@ -98,6 +98,8 @@ interface Seat {
   /** Atirando, e dando ré: no kart é o que solta o item, e pra que lado. */
   firing: boolean;
   backing: boolean;
+  /** A e D, pra quem vai dirigindo o rojão. */
+  turning: number;
 }
 
 /** O que aconteceu entre dois envios. */
@@ -273,6 +275,7 @@ export class HostSession implements Session {
       using: false,
       firing: false,
       backing: false,
+      turning: 0,
     };
   }
 
@@ -619,13 +622,15 @@ export class HostSession implements Session {
     }
   }
 
-  private noteKeys(seat: Seat, { fire, forward }: PlayerInput): void {
+  private noteKeys(seat: Seat, { fire, forward, right }: PlayerInput): void {
     seat.firing = fire;
     seat.backing = forward < 0;
+    seat.turning = right;
   }
 
-  private fighterOf({ member, combat, history, shieldUntil, state }: Seat): Fighter {
-    return { id: member.id, team: sideOf(this.rules?.mode, member), combat, history, shieldUntil, body: state ?? undefined, armor: this.casual?.armorOf(member.id) };
+  private fighterOf({ member, combat, history, shieldUntil, state, brain, turning, backing }: Seat): Fighter {
+    const helm = brain ? undefined : { turn: turning, brake: backing };
+    return { helm, id: member.id, team: sideOf(this.rules?.mode, member), combat, history, shieldUntil, body: state ?? undefined, armor: this.casual?.armorOf(member.id) };
   }
 
   private fighters(): Fighter[] {

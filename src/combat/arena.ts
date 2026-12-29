@@ -11,7 +11,7 @@ import { tossAt, tossFrom, tossLands, type Toss } from '../sim/toss';
 import type { Collider, World } from '../sim/types';
 import { WEAPONS, weaponIndex, type BlastEffect } from '../sim/weapons';
 import { blast, type Point } from './blast';
-import { canRide, dismount, drag, hopOn, isNear, levelOff, mount, stillAboard, type Rider } from './carry';
+import { canRide, dismount, follow, hopOn, isNear, levelOff, mount, steer, stillAboard, type Rider } from './carry';
 import { DROPS, Drops } from './drops';
 import type { ShotEnd } from './events';
 import { fly, fuseTicks, throwFrom, type Airborne } from './flight';
@@ -240,10 +240,13 @@ export class Arena {
     if (tick >= thing.endsAt) return false;
     const riders = thing.riders!;
     this.gather(thing, riders, tick, fighters);
-    const { x, y, z } = thing;
-    const hitWall = fly(this.world, thing, WEAPONS[thing.weapon].projectile!, []) !== null;
+    const spec = WEAPONS[thing.weapon].projectile!;
+    const driver = fighters.find(({ id }) => id === riders[0]?.id);
+    const angle = steer(thing, driver?.helm, spec.speed);
+    const from = { x: thing.x, y: thing.y, z: thing.z };
+    const hitWall = fly(this.world, thing, spec, []) !== null;
     thing.riders = riders.filter((rider) => {
-      const on = stillAboard(rider, fighters) && drag(this.world, rider, thing.x - x, thing.y - y, thing.z - z);
+      const on = stillAboard(rider, fighters) && follow(this.world, rider, from, thing, angle);
       if (!on) dismount(rider);
       return on;
     });

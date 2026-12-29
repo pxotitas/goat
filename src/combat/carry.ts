@@ -1,7 +1,9 @@
 import { isFree } from '../sim/collision';
+import { TICK } from '../sim/config';
 import { isRiding } from '../sim/drive';
 import { heightOf } from '../sim/player';
 import type { PlayerState, World } from '../sim/types';
+import type { Point } from './blast';
 import type { Airborne } from './flight';
 import type { Fighter } from './referee';
 
@@ -56,6 +58,33 @@ export function hopOn({ solid, surf }: World, thing: Airborne, body: PlayerState
   const [x, y, z] = [thing.x - thing.vx * back, thing.y - SADDLE - thing.vy * back, thing.z - thing.vz * back];
   if (isFree([...solid, ...surf], x, y, z, heightOf(body))) Object.assign(body, { x, y, z });
   Object.assign(body, { carried: true, sitting: -1 });
+}
+
+/** Quanto A e D viram por segundo, e a fração da velocidade com S. W não faz nada. */
+const STEER = { turn: 1.8, brake: 0.35 };
+
+function rotate(x: number, z: number, angle: number): [number, number] {
+  const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
+  return [x * cos - z * sin, x * sin + z * cos];
+}
+
+/** O passageiro da frente dirige. Devolve quanto o foguete virou neste tick. */
+export function steer(thing: Airborne, helm: Fighter['helm'], cruise: number): number {
+  const angle = (helm?.turn ?? 0) * STEER.turn * TICK;
+  [thing.vx, thing.vz] = rotate(thing.vx, thing.vz, angle);
+  const scale = (cruise * (helm?.brake ? STEER.brake : 1)) / (Math.hypot(thing.vx, thing.vy, thing.vz) || 1);
+  thing.vx *= scale;
+  thing.vy *= scale;
+  thing.vz *= scale;
+  return angle;
+}
+
+/** Anda com o foguete e gira em volta dele, pra fila continuar atrás na curva. */
+export function follow(world: World, rider: Rider, from: Point, to: Airborne, angle: number): boolean {
+  const { body } = rider;
+  const [x, z] = rotate(body.x - from.x, body.z - from.z, angle);
+  body.heading = Math.atan2(-to.vx, -to.vz);
+  return drag(world, rider, to.x + x - body.x, to.y - from.y, to.z + z - body.z);
 }
 
 /** Leva o corpo junto. Devolve false quando ele bate em alguma coisa e fica por ali. */

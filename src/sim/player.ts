@@ -158,6 +158,11 @@ function moveVertical(p: PlayerState, { solid }: World, height: number, wasGroun
 export function stepPlayer(p: PlayerState, input: PlayerInput, world: World, dt: number, carry = 1): void {
   const rushing = p.boost > 0 && !isRiding(p);
   if (rushing) p.boost--;
+  // Montado no rojão, quem move o corpo é o foguete.
+  if (p.carried) {
+    p.vx = p.vy = p.vz = 0;
+    return;
+  }
   if (stepRide(p, input, world, dt) || stepSitting(p, input, world)) return;
   const near = nearby(world, p);
   updateCrouch(p, input.crouch, near);
