@@ -1318,6 +1318,11 @@ ul {
   flex: 1;
 }
 
+#tag-create[hidden],
+#create-shield-row[hidden] {
+  display: none;
+}
+
 .warning {
   padding-left: 10px;
   border-left: 4px solid var(--ember);
