@@ -29,7 +29,6 @@ interface Sample {
   x: number;
   y: number;
   z: number;
-  groundY: number;
   yaw: number;
   pitch: number;
   flags: number;
@@ -92,7 +91,7 @@ export class Interpolation {
       const track = this.tracks.get(id) ?? [];
       this.tracks.set(id, track);
       if (track.length > 0 && track[track.length - 1].time >= hostTime) continue;
-      track.push({ time: hostTime, x, y, z, groundY, yaw, pitch, flags, weapon, heading, gear, lean });
+      track.push({ time: hostTime, x, y, z, yaw, pitch, flags, weapon, heading, gear, lean });
       while (track.length > 2 && track[0].time < hostTime - KEEP_SECONDS) track.shift();
     }
     for (const id of this.tracks.keys()) if (!present.has(id)) this.tracks.delete(id);
@@ -120,7 +119,7 @@ export class Interpolation {
         x: mix(a.x, b.x),
         y: mix(a.y, b.y),
         z: mix(a.z, b.z),
-         yaw: mixAngle(a.yaw, b.yaw, t),
+        yaw: mixAngle(a.yaw, b.yaw, t),
         pitch: mix(a.pitch, b.pitch),
         speed: moving ? Math.hypot(b.x - a.x, b.z - a.z) / span : 0,
         weapon: b.weapon,
