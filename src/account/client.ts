@@ -25,6 +25,21 @@ export interface Showcase {
   achievements: string[];
 }
 
+export interface Tag {
+  id: number;
+  name: string;
+  protected: boolean;
+}
+
+export interface RoomBadge {
+  tags: string[];
+  photo: string | null;
+}
+
+export interface VerifiedAccount extends RoomBadge {
+  name: string;
+}
+
 export interface OpenRoom {
   code: string;
   host: string;
@@ -131,6 +146,29 @@ export class AccountClient {
     if (error) throw new AccountError(OFFLINE);
   }
 
+  async listTags(): Promise<Tag[]> {
+    const { data, error } = await this.supabase.from('tags').select('id, name, protected').order('name');
+    if (error) throw new AccountError(OFFLINE);
+    return data as Tag[];
+  }
+
+  async myTagIds(): Promise<number[]> {
+    const { data, error } = await this.supabase.from('profile_tags').select('tag_id');
+    if (error) throw new AccountError(OFFLINE);
+    return data.map(({ tag_id }) => Number(tag_id));
+  }
+
+  setMyTags = (ids: number[]) => this.call<void>('set_my_tags', { tag_ids: ids });
+  createTag = (name: string) => this.call<void>('create_tag', { tag_name: name });
+
+  async myRoomBadge(): Promise<RoomBadge> {
+    const row = (await this.call<RoomBadge[]>('my_room_badge'))[0];
+    return {
+      tags: Array.isArray(row?.tags) ? row.tags.filter((tag): tag is string => typeof tag === 'string') : [],
+      photo: isPhoto(row?.photo) ? row.photo : null,
+    };
+  }
+
   listFriends = () => this.call<Friend[]>('list_friends');
   addFriend = (name: string) => this.call<AddFriendResult>('add_friend', { friend_name: name });
   acceptFriend = (id: string) => this.call<void>('accept_friend', { other: id });
@@ -144,14 +182,80 @@ export class AccountClient {
   /** Bilhete que prova pro host quem está entrando. null se a sala não está publicada. */
   requestTicket = (code: string) => this.call<string | null>('request_ticket', { room_code: code });
 
-  async redeemTicket(ticket: string): Promise<string | null> {
-    const rows = await this.call<{ name: string }[]>('redeem_ticket', { ticket });
-    return rows[0]?.name ?? null;
+  async redeemTicket(ticket: string): Promise<VerifiedAccount | null> {
+    const row = (await this.call<VerifiedAccount[]>('redeem_ticket', { ticket }))[0];
+    return row ? {
+      name: row.name,
+      tags: Array.isArray(row.tags) ? row.tags.filter((tag): tag is string => typeof tag === 'string') : [],
+      photo: isPhoto(row.photo) ? row.photo : null,
+    } : null;
+  }
+
+  async claimSession(onConflict: () => void): Promise<(() => Promise<void>) | null> {
+    const { data } = await this.supabase.auth.getSession();
+    const userId = data.session?.user.id;
+    if (!userId) return async () => {};
+    const key = crypto.randomUUID();
+    const channel = this.supabase.channel(`account-session:${userId}`, {
+      config: { private: true, presence: { key } },
+    });
+    return new Promise((resolve, reject) => {
+      let settled = false;
+      let blocked = false;
+      let readyAt = 0;
+      let timeout: ReturnType<typeof setTimeout> | undefined;
+      const remove = async () => {
+        await this.supabase.removeChannel(channel);
+      };
+      const fail = () => {
+        if (settled) return;
+        settled = true;
+        if (timeout) clearTimeout(timeout);
+        void remove();
+        reject(new AccountError('não consegui conferir se a conta já está aberta em outro lugar. tenta de novo.'));
+      };
+      const check = () => {
+        const sessions = Object.values(channel.presenceState()).flat() as { key?: string; startedAt?: number }[];
+        if (!sessions.some((session) => session.key === key)) return;
+        if (!readyAt) {
+          readyAt = Date.now() + 400;
+          setTimeout(check, 400);
+          return;
+        }
+        if (Date.now() < readyAt) return;
+        const first = [...sessions].sort((a, b) => (a.startedAt ?? 0) - (b.startedAt ?? 0) || String(a.key).localeCompare(String(b.key)))[0];
+        if (first.key !== key) {
+          if (!settled) {
+            settled = true;
+            if (timeout) clearTimeout(timeout);
+            void remove();
+            resolve(null);
+          } else if (!blocked) {
+            blocked = true;
+            onConflict();
+            void remove();
+          }
+          return;
+        }
+        if (!settled) {
+          settled = true;
+          if (timeout) clearTimeout(timeout);
+          resolve(remove);
+        }
+      };
+      channel.on('presence', { event: 'sync' }, check);
+      channel.subscribe(async (status) => {
+        if (status === 'SUBSCRIBED') {
+          if (await channel.track({ key, startedAt: Date.now() }) !== 'ok') fail();
+        } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') fail();
+      });
+      timeout = setTimeout(fail, 8000);
+    });
   }
 
   private async call<T>(name: string, args: Record<string, unknown> = {}): Promise<T> {
     const { data, error } = await this.supabase.rpc(name, args);
-    if (error) throw new AccountError(error.code === 'P0001' ? error.message : OFFLINE);
+    if (error) throw new AccountError(error.code === 'P0001' ? error.message : error.code === '23505' ? 'essa tag já existe.' : OFFLINE);
     return data as T;
   }
 }

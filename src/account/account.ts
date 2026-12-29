@@ -4,7 +4,7 @@ import { loadText, onSave, saveText } from '../browser/storage';
 import type { AccountClient } from './client';
 
 /** O que acompanha a pessoa de um computador pro outro. */
-const SYNCED = ['settings', 'loadout', 'animal', 'keys', 'hotbar', 'crosshair', 'touch', PROGRESS_KEY];
+const SYNCED = ['settings', 'loadout', 'animal', 'keys', 'hotbar', 'crosshair', 'touch', 'tab-portrait', PROGRESS_KEY];
 /** Vídeo do celular não serve pro PC, nem o contrário: no toque, o que é do PC só passa de volta pra conta. */
 const OWN_HERE = new Set(isTouch ? ['settings'] : []);
 const SAVE_DELAY = 2000;
@@ -14,6 +14,9 @@ const HINT_KEY = 'account';
 export class Account {
   name: string | null = null;
   photo: string | null = null;
+  sessionBlocked = false;
+  sessionMessage = '';
+  private releaseSession: (() => Promise<void>) | null = null;
   /** As conquistas que o servidor já sabe. */
   private shown = '';
   onChange: () => void = () => {};
@@ -28,6 +31,14 @@ export class Account {
     onSave((key) => {
       if (this.name && !this.receiving && SYNCED.includes(key)) this.scheduleSave();
     });
+  }
+
+  get tabPortrait(): 'skin' | 'photo' {
+    return loadText('tab-portrait') === 'photo' ? 'photo' : 'skin';
+  }
+
+  setTabPortrait(value: 'skin' | 'photo'): void {
+    saveText('tab-portrait', value);
   }
 
   client(): Promise<AccountClient> {
@@ -55,6 +66,7 @@ export class Account {
 
   async signOut(): Promise<void> {
     await this.flush();
+    await this.releaseActiveSession();
     await (await this.client()).signOut();
     this.name = null;
     // O próximo a entrar neste PC não herda as conquistas de quem saiu.
@@ -70,18 +82,48 @@ export class Account {
   async deleteAccount(password: string): Promise<void> {
     if (!this.name) return;
     clearTimeout(this.saving);
+    await this.releaseActiveSession();
     await (await this.client()).deleteAccount(this.name, password);
     await this.refresh(Promise.resolve(null));
   }
 
   private async refresh(name: Promise<string | null>): Promise<void> {
-    this.name = await name;
+    const nextName = await name;
+    await this.releaseActiveSession();
+    this.name = nextName;
+    this.sessionBlocked = false;
+    this.sessionMessage = '';
+    if (this.name) {
+      try {
+        this.releaseSession = await (await this.client()).claimSession(() => this.blockSession());
+        if (!this.releaseSession) {
+          this.sessionBlocked = true;
+          this.sessionMessage = 'essa conta já está aberta em outra aba ou dispositivo.';
+        }
+      } catch {
+        this.sessionBlocked = true;
+        this.sessionMessage = 'não consegui conferir se esta conta já está aberta em outro lugar. tente de novo ou saia da conta.';
+      }
+    }
     saveText(HINT_KEY, this.name ? '1' : '');
     this.photo = null;
     this.shown = '';
     if (this.name) await this.pullSettings();
     if (this.name) await this.pullShowcase();
     this.onChange();
+  }
+
+  private blockSession(): void {
+    if (this.sessionBlocked) return;
+    this.sessionBlocked = true;
+    this.sessionMessage = 'essa conta já está aberta em outra aba ou dispositivo.';
+    this.onChange();
+  }
+
+  private async releaseActiveSession(): Promise<void> {
+    const release = this.releaseSession;
+    this.releaseSession = null;
+    await release?.().catch(() => undefined);
   }
 
   private async pullSettings(): Promise<void> {
