@@ -65,7 +65,7 @@ function setSpeed(p: PlayerState, speed: number): void {
   p.vz *= speed / current;
 }
 
-export function limitHorizontalSpeed(p: PlayerState, limit = MOVE.maxSpeed): void {
+export function limitHorizontalSpeed(p: PlayerState, limit: number): void {
   const speed = Math.hypot(p.vx, p.vz);
   if (speed > limit) setSpeed(p, limit);
 }

@@ -186,6 +186,18 @@ describe('raio', () => {
     expect(tracePlayer(aimRay(0, 1.15, 0, 0, 0), target, 1.3)?.part).toBe('head');
   });
 
+  it('mantém a altura do chão enquanto o alvo está no ar', () => {
+    const history = new History();
+    const body = createPlayer(0, 0, 0);
+    const floor = body.y;
+    body.grounded = true;
+    history.record(1, body);
+    body.grounded = false;
+    body.y += 3;
+    history.record(2, body);
+    expect(history.at(2)?.groundY).toBe(floor);
+  });
+
   it('acerta também a hitbox ancorada no chão durante um pulo', () => {
     const world = splitColliders([]);
     const target = { id: 2, x: 0, y: 3, z: -10, height: 1.8, groundY: 0 };
