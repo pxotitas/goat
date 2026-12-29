@@ -2,7 +2,7 @@ import { COMBAT, MOVE, PLAYER, RUN_SPEED, TICK_RATE } from './config';
 import { aimRay, type BodyPart, type Ray } from './hitscan';
 import { LEAN } from './cabin';
 import { isRiding } from './drive';
-import { heightOf, limitHorizontalSpeed } from './player';
+import { heightOf, limitVelocity } from './player';
 import type { PlayerInput, PlayerState } from './types';
 import { FIRST_CONSUMABLE, isSelfServed, MELEE, WEAPONS, type Loadout, type Slot, type Weapon } from './weapons';
 
@@ -235,7 +235,7 @@ function leap(p: PlayerState, { dx, dy, dz }: Ray, speed: number): void {
   p.vx += dx * speed;
   p.vy = Math.max(0, p.vy) + dy * speed * COMBAT.dashLift + COMBAT.dashHop;
   p.vz += dz * speed;
-  limitHorizontalSpeed(p, MOVE.impulseMaxSpeed);
+  limitVelocity(p, MOVE.impulseMaxSpeed);
   p.grounded = false;
 }
 
