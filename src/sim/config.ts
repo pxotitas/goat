@@ -70,7 +70,7 @@ export const COMBAT = {
   aimSpread: 0.35,
   crouchSpread: 0.75,
   /** Quanto andar e pular abrem a mira. 1 é o valor cheio de cada arma. */
-  moveSpread: 0.45,
+  moveSpread: 0.55,
   airSpread: 0.5,
   /** Menos que isto de puxada o arco não solta. */
   minCharge: 0.15,

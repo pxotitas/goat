@@ -96,7 +96,8 @@ export function spreadOf(c: CombatState, p: PlayerState): number {
   // Mirar também ajuda em movimento, só que menos.
   const steady = (1 + focus) / 2;
   const spray = Math.min(c.spray, 10) * weapon.spread * 0.12;
-  return (weapon.spread * focus + (moving + air) * steady + spray) * (p.crouched && p.grounded ? COMBAT.crouchSpread : 1);
+  const spread = (weapon.spread * focus + (moving + air) * steady + spray) * (p.crouched && p.grounded ? COMBAT.crouchSpread : 1);
+  return spread * (!p.grounded && pace >= 0.75 ? 1.5 : 1);
 }
 
 export function eyeOf(p: PlayerState): number {

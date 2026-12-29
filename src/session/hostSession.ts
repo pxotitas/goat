@@ -577,19 +577,23 @@ export class HostSession implements Session {
     const going = this.rounds.result === null;
     const event = this.rounds.step(this.tickCount, players, this.objective!.call(players));
     const { result, attackers } = this.rounds;
-    if (going && result) this.casual?.finish({ ...result, attackers, planted: this.objective!.hands.planter >= 0 }, this.handlers());
+    if (going && result) {
+      const loser = this.casual?.finish({ ...result, attackers, planted: this.objective!.hands.planter >= 0 }, this.handlers());
+      if (loser) for (const seat of this.seats.values()) if (seat.member.team === loser) seat.combat = this.casual!.resetWeapons(seat.loadout[MELEE], seat.combat);
+    }
     if (!event) return;
     if (event === 'finish') {
       if (this.rules!.changeMap && this.output.onMatchOver) {
         this.output.onMatchOver();
       }
+      this.casual?.resetMatch();
       this.rounds = new Match(this.rules!, this.tickCount);
       for (const { member } of this.seats.values()) Object.assign(member, { kills: 0, deaths: 0 });
     }
     this.roundStart = this.tickCount;
     this.objective!.restart(this.rounds.attackers);
     this.garage.reset();
-    const resetGear = !this.casual && (event === 'finish' || this.rounds.swapped);
+    const resetGear = event === 'finish' || (!this.casual && this.rounds.swapped);
     this.casual?.open(this.rounds.attackers, this.tickCount);
     this.world.held = this.rounds.frozen;
     for (const seat of this.seats.values()) if (seat.state) this.spawn(seat, false, resetGear || seat.combat.health <= 0 ? null : seat.combat);

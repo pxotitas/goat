@@ -122,11 +122,16 @@ describe('gatilho', () => {
     expect(spreadOf(c, standing())).toBeLessThan(loose / 5);
   });
 
-  it('correndo e no ar a mira abre, agachado fecha', () => {
+  it('correndo e pulando deixa a mira ainda pior, agachado fecha', () => {
     const c = createCombat(armed('cabuloso'));
+    c.spray = 5;
     const still = spreadOf(c, standing());
-    expect(spreadOf(c, { ...standing(), vx: 4.5 })).toBeGreaterThan(still * 3);
-    expect(spreadOf(c, { ...standing(), grounded: false })).toBeGreaterThan(still * 3);
+    const running = spreadOf(c, { ...standing(), vx: 4.5 });
+    const jumping = spreadOf(c, { ...standing(), grounded: false });
+    const runningAndJumping = spreadOf(c, { ...standing(), vx: 4.5, grounded: false });
+    expect(running).toBeGreaterThan(still * 3);
+    expect(jumping).toBeGreaterThan(still * 3);
+    expect(runningAndJumping).toBeGreaterThan(running * 1.4);
     expect(spreadOf(c, { ...standing(), crouched: true })).toBeLessThan(still);
   });
 });
