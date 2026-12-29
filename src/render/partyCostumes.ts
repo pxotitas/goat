@@ -2,7 +2,7 @@ import { coat, fluffyHead, pants, sheepBody, sleeves, turned, underHat } from '.
 import { bareHead, beard, curl, forelock, goatHorns, horns, kidHorns, sides, tail, teamed } from './flock';
 import { dye, flat, hide, horn, plate, ring, square, type Knot } from './furry';
 import { both, loosen, type Prop, type Vec } from './prop';
-import { bandana, ear, eye, face, limbs, skull } from './sheep';
+import { bandana, ear, eye, face, limbs, skull, skullCap } from './sheep';
 
 /** Aro fino de arame: o contorno do capacete de vidro. */
 const hoop = (points: readonly Vec[], radius = 0.012): Prop => horn('head', 'branco', [...points, points[0]].map(([x, y, z]): Knot => [x, y, z, radius]), 3);
@@ -36,7 +36,7 @@ const leopoldo = (): Prop[] => dye([
   ...teamed([flat('torso', 'branco', [...ring(8, 0.5, 0.272, 0, 0.02), ...ring(8, 0.57, 0.235, 0, 0.01)])]),
   // Gola de metal onde o vidro encaixa.
   flat('head', 'cinza', [...ring(10, -0.1, 0.23, 0, -0.04), ...ring(10, -0.05, 0.245, 0, -0.04)]),
-  ...skull(),
+  ...skull(), skullCap(),
   // Orelha curta, dobrada pra caber no vidro.
   ...both((s) => loosen(s < 0 ? 'earLeft' : 'earRight', [s * 0.15, 0.29, -0.03], [
     hide('head', 'pelo', [[s * 0.13, 0.33, -0.05], [s * 0.13, 0.25, -0.05], [s * 0.15, 0.29, 0.01], [s * 0.24, 0.27, -0.08], [s * 0.3, 0.17, -0.09], [s * 0.21, 0.2, -0.04]]),
@@ -161,7 +161,7 @@ const clown = (): Prop[] => dye([
   ...[[-0.13, 0.4, 'azul'], [0.12, 0.3, 'vermelho'], [-0.1, 0.14, 'verde'], [0.14, 0.08, 'azul']].map(([x, y, color]) => flat('torso', color as 'azul', circle(6, (c, n): Vec => [(x as number) + c * 0.045, (y as number) + n * 0.045, -0.29]).flatMap(([a, b, z]): Vec[] => [[a, b, z], [a, b, z + 0.06]]))),
   // Gola de babado.
   ...teamed([flat('torso', 'branco', [...ring(10, 0.49, 0.33, 0, 0), ...ring(10, 0.53, 0.35, 0, 0), ...ring(8, 0.58, 0.2)])]),
-  ...face('nenhuma'),
+  ...face('nenhuma'), skullCap(),
   ...loosen('blinker', [0, 0.1, -0.5], [flat('head', 'vermelho', [...ring(7, 0.055, 0.045, 0, -0.5), ...ring(7, 0.1, 0.062, 0, -0.5), ...ring(7, 0.15, 0.045, 0, -0.5)])]),
   ...both((s) => [
     flat('head', 'azul', plate([[s * 0.09, 0.35, -0.325], [s * 0.13, 0.35, -0.322], [s * 0.11, 0.42, -0.3]], 0.02)),
@@ -230,7 +230,7 @@ const diver = (): Prop[] => dye([
 const volcano = (): Prop[] => dye([
   coat('grafite'),
   ...([[[-0.2, 0.5], [-0.1, 0.36], [-0.15, 0.22], [-0.04, 0.08]], [[0.18, 0.44], [0.08, 0.3], [0.16, 0.16], [0.1, -0.02]], [[-0.1, 0.36], [0.08, 0.3], [0.08, 0.3]]] as const).map((path) => horn('torso', 'lava', path.map(([x, y]): Knot => [x, y, -0.285 + Math.abs(x) * 0.12, 0.014]), 4)),
-  ...bandana(), ...skull(), ...both((s) => eye(s, 'bravo')), ...horns(curl),
+  ...bandana(), ...skull(), skullCap(), ...both((s) => eye(s, 'bravo')), ...horns(curl),
   turned('head', 'grafite', [[0.3, 0.235], [0.42, 0.21], [0.56, 0.12], [0.58, 0.13]]), turned('head', 'lava', [[0.57, 0.1], [0.595, 0.1]]),
   ...both((s) => [horn('head', 'lava', [[s * 0.09, 0.57, -0.13, 0.02], [s * 0.15, 0.46, -0.21, 0.022], [s * 0.13, 0.38, -0.25, 0.012]], 4)]),
   ...loosen('flame', [0, 0.58, -0.03], [turned('head', 'laranja', [[0.58, 0.075], [0.66, 0.095], [0.8, 0.045], [0.92, 0.004]], 0, -0.03, 6)]),
