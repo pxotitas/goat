@@ -5,7 +5,7 @@ import { shove } from '../src/combat/blast';
 import { traceShot } from '../src/combat/trace';
 import { box } from '../src/pieces/geometry';
 import { carrySpeed, createCombat, spreadOf, stepCombat, type CombatState } from '../src/sim/combat';
-import { COMBAT, MOVE, TICK, TICK_RATE } from '../src/sim/config';
+import { COMBAT, TICK, TICK_RATE } from '../src/sim/config';
 import { aimRay, tracePlayer, traceWorld } from '../src/sim/hitscan';
 import { createPlayer } from '../src/sim/player';
 import { IDLE_INPUT, type PlayerInput } from '../src/sim/types';

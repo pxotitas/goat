@@ -124,6 +124,7 @@ export function bindSettings(settings: Settings, audio: GameAudio): SettingsForm
       if (RESOLUTIONS.some((value) => value === settings.resolution)) settings.resolution = '1365x768';
     } else settings.resolution = resolution.value as Settings['resolution'];
     fill();
+    syncStretch();
     commit();
   });
   const setCustomResolution = () => {

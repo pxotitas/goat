@@ -1,4 +1,4 @@
-import { BLAST, MOVE, PLAYER } from '../sim/config';
+import { BLAST, PLAYER } from '../sim/config';
 import { traceWorld } from '../sim/hitscan';
 import { heightOf } from '../sim/player';
 import type { PlayerState, World } from '../sim/types';

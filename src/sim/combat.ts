@@ -1,4 +1,4 @@
-import { COMBAT, MOVE, PLAYER, RUN_SPEED, TICK_RATE } from './config';
+import { COMBAT, PLAYER, RUN_SPEED, TICK_RATE } from './config';
 import { aimRay, type BodyPart, type Ray } from './hitscan';
 import { LEAN } from './cabin';
 import { isRiding } from './drive';

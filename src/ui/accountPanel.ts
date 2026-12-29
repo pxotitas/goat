@@ -242,7 +242,7 @@ export class AccountPanel {
     this.editingTag = null;
     this.adminForm.reset();
     this.adminColor.value = '#ffe21a';
-    this.adminIcons.querySelector<HTMLInputElement>('input[value="none"]')!.checked = true;
+    this.adminIcons.querySelector<HTMLInputElement>('input')!.checked = true;
     this.adminTitle.textContent = 'criar tag';
     this.adminSubmit.textContent = 'criar tag';
     this.adminCancel.hidden = true;
