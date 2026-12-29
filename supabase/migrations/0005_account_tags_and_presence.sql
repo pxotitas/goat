@@ -97,7 +97,7 @@ begin
 end;
 $$;
 
-create function private.redeem_ticket(ticket text)
+create function private.redeem_ticket_profile(ticket text)
 returns table (id uuid, name text, tags text[], photo text)
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -175,8 +175,7 @@ language sql stable security invoker set search_path = '' as $$
   select * from private.my_room_badge();
 $$;
 
-drop function public.redeem_ticket(text);
-create function public.redeem_ticket(ticket text)
+create function public.redeem_ticket_profile(ticket text)
 returns table (id uuid, name text, tags text[], photo text)
 language sql security invoker set search_path = '' as $$
   select * from private.redeem_ticket(ticket);
@@ -197,10 +196,10 @@ language sql security invoker set search_path = '' as $$
   select private.release_account_session(session_token);
 $$;
 
-revoke all on function private.create_tag(text), private.set_my_tags(bigint[]), private.my_room_badge(), private.redeem_ticket(text), private.claim_account_session(uuid), private.heartbeat_account_session(uuid), private.release_account_session(uuid) from public, anon, authenticated;
-grant execute on function private.create_tag(text), private.set_my_tags(bigint[]), private.my_room_badge(), private.redeem_ticket(text), private.claim_account_session(uuid), private.heartbeat_account_session(uuid), private.release_account_session(uuid) to authenticated;
+revoke all on function private.create_tag(text), private.set_my_tags(bigint[]), private.my_room_badge(), private.redeem_ticket_profile(text), private.claim_account_session(uuid), private.heartbeat_account_session(uuid), private.release_account_session(uuid) from public, anon, authenticated;
+grant execute on function private.create_tag(text), private.set_my_tags(bigint[]), private.my_room_badge(), private.redeem_ticket_profile(text), private.claim_account_session(uuid), private.heartbeat_account_session(uuid), private.release_account_session(uuid) to authenticated;
 
-revoke all on function public.create_tag(text), public.set_my_tags(bigint[]), public.my_room_badge(), public.redeem_ticket(text), public.claim_account_session(uuid), public.heartbeat_account_session(uuid), public.release_account_session(uuid) from public, anon, authenticated;
-grant execute on function public.create_tag(text), public.set_my_tags(bigint[]), public.my_room_badge(), public.redeem_ticket(text), public.claim_account_session(uuid), public.heartbeat_account_session(uuid), public.release_account_session(uuid) to authenticated;
+revoke all on function public.create_tag(text), public.set_my_tags(bigint[]), public.my_room_badge(), public.redeem_ticket_profile(text), public.claim_account_session(uuid), public.heartbeat_account_session(uuid), public.release_account_session(uuid) from public, anon, authenticated;
+grant execute on function public.create_tag(text), public.set_my_tags(bigint[]), public.my_room_badge(), public.redeem_ticket_profile(text), public.claim_account_session(uuid), public.heartbeat_account_session(uuid), public.release_account_session(uuid) to authenticated;
 
 notify pgrst, 'reload schema';

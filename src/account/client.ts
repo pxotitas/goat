@@ -183,7 +183,7 @@ export class AccountClient {
   requestTicket = (code: string) => this.call<string | null>('request_ticket', { room_code: code });
 
   async redeemTicket(ticket: string): Promise<VerifiedAccount | null> {
-    const row = (await this.call<VerifiedAccount[]>('redeem_ticket', { ticket }))[0];
+    const row = (await this.call<VerifiedAccount[]>('redeem_ticket_profile', { ticket }))[0];
     return row ? {
       name: row.name,
       tags: Array.isArray(row.tags) ? row.tags.filter((tag): tag is string => typeof tag === 'string') : [],
