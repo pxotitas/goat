@@ -59,7 +59,7 @@ export class MatchForm {
       this.show();
     }, visibility)));
     find('#create-change-map').addEventListener('change', (e) => this.change({ changeMap: (e.target as HTMLInputElement).checked }));
-    find<HTMLInputElement>('#create-spawn-shield').addEventListener('change', (e) => this.change({ spawnShield: Number((e.target as HTMLInputElement).value) }));
+    find('#create-spawn-shield').append(...[0, 1, 2, 3, 5, 10].map((seconds) => this.chip('spawn-shield', String(seconds), () => this.change({ spawnShield: seconds }))));
     this.submit.addEventListener('click', () => this.onSubmit({ map: this.map, rules: this.rules, visibility: this.visibility }));
     find('#create-back').addEventListener('click', () => this.onBack());
     this.show();
@@ -166,7 +166,7 @@ export class MatchForm {
     check('create-minutes', String(minutes));
     check('create-visibility', this.visibility);
     find<HTMLInputElement>('#create-change-map').checked = changeMap;
-    find<HTMLInputElement>('#create-spawn-shield').value = String(spawnShield);
+    check('create-spawn-shield', String(spawnShield));
     find<HTMLElement>('#create-shield-row').hidden = racing;
     this.rotation.hidden = !changeMap || racing;
     find('#create-rounds-title').textContent = racing ? 'voltas' : 'rounds';
