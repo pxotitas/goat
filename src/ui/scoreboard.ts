@@ -69,6 +69,16 @@ export class Scoreboard {
     const body = table.createTBody();
     for (const { id, name, character, kills, deaths, ping, tags, photo } of list) {
       const row = body.insertRow();
+      row.tabIndex = 0;
+      row.className = 'profile-row';
+      const openProfile = () => document.dispatchEvent(new CustomEvent('goat:profile', { detail: { name, photo: photo ?? null, tags: tags ?? [] } }));
+      row.addEventListener('click', openProfile);
+      row.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          openProfile();
+        }
+      });
       row.classList.toggle('self', id === selfId);
       row.classList.toggle('dead', dead.has(id));
       const face = Object.assign(new Image(), { src: photo ?? this.portraits[character], alt: '' });

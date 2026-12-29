@@ -1,5 +1,6 @@
 import type { Account } from '../account/account';
 import type { AddFriendResult, Friend, OpenRoom, Showcase } from '../account/client';
+import type { TagBadge } from '../net/protocol';
 import { find } from './dom';
 import { ProfileCard } from './profileCard';
 import { SignIn } from './signIn';
@@ -41,6 +42,10 @@ export class AccountPanel {
   ) {
     this.signIn = new SignIn(account);
     this.card = new ProfileCard(account, (progress, action) => this.run(progress, action));
+    document.addEventListener('goat:profile', (event) => {
+      const detail = (event as CustomEvent<{ name: string; photo: string | null; tags: TagBadge[] }>).detail;
+      if (detail) this.card.openMember(detail.name, detail.photo, detail.tags);
+    });
     find('#sign-out').addEventListener('click', () => this.run('saindo', () => account.signOut()));
     find('#tab-portrait').addEventListener('change', (event) => {
       const input = event.target as HTMLInputElement;
