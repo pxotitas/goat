@@ -237,6 +237,22 @@ describe('casual: dinheiro e loja', () => {
     expect(blue.combat.loadout[0]).toBe(RIFLE);
   });
 
+  it('mantém equipamento quando um round termina empatado', () => {
+    const { host, blue, purse } = room();
+    purse(blue).money = 9000;
+    host.tradeFor(blue.member.id, 'buy', RIFLE);
+    const cash = purse(blue).money;
+    const rounds = host['rounds']!;
+    rounds['phase'] = PHASE.pause;
+    rounds['endsAt'] = host['tickCount'];
+    rounds['reason'] = 'tempo';
+    rounds['roundWinner'] = null;
+    rounds['winner'] = 0;
+    host.advance(TICK);
+    expect(purse(blue).money).toBe(cash);
+    expect(blue.combat.loadout[0]).toBe(RIFLE);
+  });
+
   it('leva o caixa e a arma comprada pra próxima partida/mapa', () => {
     const { host, blue, purse } = room();
     purse(blue).money = 9000;
