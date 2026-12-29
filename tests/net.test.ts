@@ -271,6 +271,29 @@ describe('o host não confia em ninguém', () => {
     expect(moved).toBeLessThan(MOVE.runSpeed * 120 * TICK * 1.15);
   });
 
+  it('mantém tags estilizadas e limpa metadados inválidos', () => {
+    const event = readHostEvent({
+      type: 'members',
+      members: [{
+        id: 1, name: 'pxotitas', team: 'blue', character: 0, verified: true,
+        playing: true, ping: 0, kills: 0, deaths: 0,
+        tags: [
+          { id: 1, name: 'owner', color: '#f4c542', icon: 'crown' },
+          { id: 2, name: 'teste', color: 'url(javascript:alert(1))', icon: 'script' },
+        ],
+      }],
+    });
+    expect(event).toMatchObject({
+      type: 'members',
+      members: [{
+        tags: [
+          { id: 1, name: 'owner', color: '#f4c542', icon: 'crown' },
+          { id: 2, name: 'teste', color: '#ffe21a', icon: 'none' },
+        ],
+      }],
+    });
+  });
+
   it('mensagem torta é ignorada', () => {
     const good = packCommand({ seq: 1, input: { ...idle, yaw: 9, forward: 1 }, pitch: 5 });
     expect(readCommands({ epoch: 0, ping: 5, commands: [good] })!.commands[0].pitch).toBe(1.6);
