@@ -104,7 +104,7 @@ export class AccountPanel {
     photoMode.checked = this.account.tabPortrait === 'photo';
     photoMode.disabled = this.account.photo === null;
     this.createTagForm.hidden = name?.toLowerCase() !== 'pxotitas';
-    if (this.account.sessionBlocked) this.say(this.account.sessionMessage);
+    this.say(this.account.sessionBlocked ? this.account.sessionMessage : '');
     this.showcases.clear();
     this.dates.clear();
     this.list.replaceChildren();
@@ -138,7 +138,7 @@ export class AccountPanel {
 
   async refresh(): Promise<void> {
     const client = await this.account.client();
-    await this.refreshTags(client).catch(() => undefined);
+    await this.refreshTags().catch(() => undefined);
     const [friends, rooms] = await Promise.all([client.listFriends(), client.listRooms()]).catch(() => [null, null]);
     if (!friends || !rooms || !this.account.name) return;
     await this.fetchShowcases(friends).catch(() => undefined);
@@ -147,8 +147,8 @@ export class AccountPanel {
     if (friends.length === 0) this.list.append(Object.assign(document.createElement('li'), { textContent: 'ninguém ainda. peça o nome de alguém do grupo.' }));
   }
 
-  private async refreshTags(client = this.account.client()): Promise<void> {
-    const api = await client;
+  private async refreshTags(): Promise<void> {
+    const api = await this.account.client();
     if (!this.account.name) return;
     const [tags, selected] = await Promise.all([api.listTags(), api.myTagIds()]);
     const chosen = new Set(selected);
