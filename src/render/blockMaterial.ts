@@ -1,5 +1,6 @@
 import { Color, DoubleSide, FrontSide, Matrix4, ShaderMaterial, type DataArrayTexture, type Texture, type Vector3 } from 'three';
 import type { Atmosphere } from '../map/types';
+import { layerOf } from './materials';
 import { GLOW, VARIED } from './mesher';
 import { rainbowAt } from './rainbow';
 import { SUN_DIRECTION } from './sun';
@@ -22,6 +23,8 @@ export interface Lighting {
 
 /** Somado à camada, nas texturas de boneco: o pedaço é tingido pela cor do momento. */
 export const DYED = 128;
+
+const WATER = layerOf('water');
 
 const AMBIENT_POWER = 1.9 / Math.PI;
 
@@ -136,6 +139,7 @@ const FRAGMENT = `
   #ifdef WORLD
     uniform vec3 fogColor;
     uniform vec2 fogRange;
+    uniform float time;
     varying vec3 vView;
     #ifdef SHADOWS
       uniform sampler2DShadow shadowMap;
@@ -181,6 +185,17 @@ const FRAGMENT = `
       layer += floor(fract(sin(cell.x * 12.99 + cell.y * 78.23) * 437.5) * 3.0) - ${VARIED}.0;
     }
     vec4 texel = texture(blocks, vec3(vUv, layer));
+    #if defined(WORLD) && !defined(DYES)
+      // Duas camadas da mesma textura correndo em direções diferentes, com um brilho nas cristas.
+      if (layer == ${WATER}.0) {
+        vec2 sway = vec2(sin(vUv.y * 2.1 + time), cos(vUv.x * 1.7 + time * 0.8)) * 0.12;
+        vec4 over = texture(blocks, vec3(vUv + sway + vec2(time * 0.06, 0.0), layer));
+        vec4 under = texture(blocks, vec3(vUv * 0.7 - sway - vec2(0.0, time * 0.04), layer));
+        texel = mix(over, under, 0.5);
+        float crest = max(0.0, sin((vUv.x + sway.x) * 5.0 + time * 1.3) * sin((vUv.y + sway.y) * 4.0 - time));
+        texel.rgb += pow(crest, 6.0) * 0.22;
+      }
+    #endif
     #ifdef CUTOUT
       if (texel.a < 0.5) discard;
     #endif
