@@ -3647,8 +3647,8 @@ body:not(.playing) #dread {
   gap: 4px;
   padding: 2px 8px;
   border: 1px solid var(--tag-color);
-  background: var(--raised);
-  color: var(--tag-color);
+  background: var(--tag-color);
+  color: var(--tag-text);
   font-size: 12px;
   font-weight: 700;
   line-height: 1.4;
