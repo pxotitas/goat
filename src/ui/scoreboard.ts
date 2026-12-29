@@ -28,9 +28,17 @@ function pingClass(ping: number): string {
 /** Placar enquanto o tab está apertado: quem está vivo, quantos matou e o ping de cada um. */
 export class Scoreboard {
   private readonly root = find<HTMLElement>('#scoreboard');
+  private readonly tagOverrides = new Map<string, NonNullable<Member['tags']>>();
   private drawnAt = 0;
 
-  constructor(private readonly portraits: readonly string[]) {}
+  constructor(private readonly portraits: readonly string[]) {
+    document.addEventListener('goat:profile-tags-changed', (event) => {
+      const detail = (event as CustomEvent<{ name: string; tags: NonNullable<Member['tags']> }>).detail;
+      if (!detail) return;
+      this.tagOverrides.set(detail.name.toLowerCase(), detail.tags);
+      this.drawnAt = 0;
+    });
+  }
 
   update(visible: boolean, members: readonly Member[], selfId: number, info: MatchInfo): void {
     if (this.root.hidden === visible) {
@@ -85,10 +93,11 @@ export class Scoreboard {
       const label = document.createElement('span');
       label.className = 'score-name';
       label.append(name);
-      if (tags?.length) {
+      const shownTags = this.tagOverrides.get(name.toLowerCase()) ?? tags ?? [];
+      if (shownTags.length) {
         const badges = document.createElement('span');
         badges.className = 'score-tags';
-        for (const tag of tags) badges.append(makeTagBadge(tag));
+        for (const tag of shownTags) badges.append(makeTagBadge(tag));
         label.append(badges);
       }
       row.insertCell().append(face, label);
