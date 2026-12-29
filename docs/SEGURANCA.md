@@ -14,6 +14,7 @@ nome, senha embaralhada pelo supabase (a gente nunca vê), opções do jogo, ami
 | adicionar amigo e pedir bilhete têm limite de tentativas | `limit_rate`, na migração 0001 |
 | trocar a senha e apagar a conta pedem a senha atual | `src/account/client.ts` |
 | apagar a conta apaga tudo dela | `on delete cascade` |
+| cada pessoa escolhe tags comuns; só pxotitas e boruto criam, editam, apagam e atribuem cargos | `0005_account_tags_and_presence.sql`, `0006_tag_management.sql`; as operações administrativas conferem a conta no banco |
 
 a chave que aparece em `src/account/client.ts` é a publicável, feita pra ficar no navegador mesmo. quem protege os dados é o RLS. já a chave de serviço (`service_role` ou `sb_secret`) passa por cima dele, então **nunca** vai pro repo nem pro navegador.
 
