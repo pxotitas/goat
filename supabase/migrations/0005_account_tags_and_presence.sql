@@ -131,7 +131,7 @@ declare
   claimed boolean;
 begin
   insert into private.account_sessions as lease (user_id, token, expires_at)
-  values (me, session_token, now() + interval '20 seconds')
+  values (me, session_token, now() + interval '90 seconds')
   on conflict (user_id) do update
     set token = excluded.token, expires_at = excluded.expires_at
     where lease.expires_at <= now()
@@ -145,7 +145,7 @@ language plpgsql security definer set search_path = '' as $$
 declare me uuid := private.require_user();
 begin
   update private.account_sessions
-  set expires_at = now() + interval '20 seconds'
+  set expires_at = now() + interval '90 seconds'
   where user_id = me and token = session_token and expires_at > now();
   return found;
 end;

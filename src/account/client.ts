@@ -197,13 +197,7 @@ export class AccountClient {
     let released = false;
     let checking = false;
     let failures = 0;
-    const release = async () => {
-      if (released) return;
-      released = true;
-      clearInterval(heartbeat);
-      await this.call<void>('release_account_session', { session_token: token }).catch(() => undefined);
-    };
-    const heartbeat = setInterval(async () => {
+    const pulse = async () => {
       if (released || checking) return;
       checking = true;
       try {
@@ -220,8 +214,20 @@ export class AccountClient {
         onConflict();
         await release();
       }
-    }, 6000);
-    window.addEventListener('pagehide', () => void release(), { once: true });
+    };
+    const heartbeat = setInterval(() => void pulse(), 15000);
+    const onVisibility = () => void pulse();
+    const onPageHide = () => void release();
+    const release = async () => {
+      if (released) return;
+      released = true;
+      clearInterval(heartbeat);
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('pagehide', onPageHide);
+      await this.call<void>('release_account_session', { session_token: token }).catch(() => undefined);
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('pagehide', onPageHide);
     return release;
   }
 
