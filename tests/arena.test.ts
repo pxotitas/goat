@@ -1,3 +1,4 @@
+import { steer } from '../src/combat/carry';
 import { traceShot } from '../src/combat/trace';
 import { describe, expect, it } from 'vitest';
 import { Arena } from '../src/combat/arena';
@@ -105,22 +106,35 @@ describe('projéteis', () => {
     expect(friends.every(({ body }) => body.z < -9)).toBe(true);
   });
 
-  it('quem vai no rojão vira com A e D e freia com S', () => {
-    const ride = (turn: number, brake: boolean) => {
+  it('quem vai no rojão vira com A e D', () => {
+    const ride = (turn: number) => {
       const { fighter, run, launch } = setup();
       const self = fighter(1, 'blue', 0, 0);
       const friend = fighter(2, 'blue', 0, -6);
       launch(self, 'rojao', 0, -0.05);
       run(0.3, [self, friend]);
-      const start = { x: friend.body.x, z: friend.body.z };
-      friend.helm = { turn, brake };
+      const start = friend.body.x;
+      friend.helm = { turn, dive: false };
       run(0.2, [self, friend]);
-      return { x: friend.body.x - start.x, z: friend.body.z - start.z };
+      return friend.body.x - start;
     };
-    const straight = ride(0, false);
-    expect(ride(1, false).x).toBeGreaterThan(0.3);
-    expect(ride(-1, false).x).toBeLessThan(-0.3);
-    expect(Math.abs(ride(0, true).z)).toBeLessThan(Math.abs(straight.z) * 0.5);
+    expect(ride(1)).toBeGreaterThan(0.3);
+    expect(ride(-1)).toBeLessThan(-0.3);
+  });
+
+  it('S desce aos poucos, e soltando o rojão volta a voar reto', () => {
+    const thing = { x: 0, y: 10, z: 0, vx: 0, vy: 0, vz: -24 } as Parameters<typeof steer>[0];
+    const hold = (dive: boolean, ticks: number) => {
+      for (let n = 0; n < ticks; n++) steer(thing, { turn: 0, dive }, 24);
+    };
+    hold(true, 1);
+    expect(thing.vy).toBeLessThan(0);
+    expect(thing.vy).toBeGreaterThan(-1);
+    hold(true, TICK_RATE * 2);
+    expect(thing.vy).toBeCloseTo(-24 * Math.sin(0.45));
+    expect(Math.hypot(thing.vy, thing.vz)).toBeCloseTo(24);
+    hold(false, TICK_RATE);
+    expect(thing.vy).toBeCloseTo(0);
   });
 
   it('abacate quica no chão antes de explodir', () => {

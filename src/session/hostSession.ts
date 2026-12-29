@@ -654,7 +654,7 @@ export class HostSession implements Session {
   }
 
   private fighterOf({ member, combat, history, shieldUntil, state, brain, turning, backing }: Seat): Fighter {
-    const helm = brain ? undefined : { turn: turning, brake: backing };
+    const helm = brain ? undefined : { turn: turning, dive: backing };
     return { helm, id: member.id, team: sideOf(this.rules?.mode, member), combat, history, shieldUntil, body: state ?? undefined, armor: this.casual?.armorOf(member.id) };
   }
 

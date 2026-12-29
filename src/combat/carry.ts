@@ -60,8 +60,8 @@ export function hopOn({ solid, surf }: World, thing: Airborne, body: PlayerState
   Object.assign(body, { carried: true, sitting: -1 });
 }
 
-/** Quanto A e D viram por segundo, e a fração da velocidade com S. W não faz nada. */
-const STEER = { turn: 1.8, brake: 0.35 };
+/** Quanto A e D viram e o nariz abaixa ou levanta por segundo, e o mergulho mais fundo. */
+const STEER = { turn: 1.8, pitch: 0.9, dive: 0.45 };
 
 function rotate(x: number, z: number, angle: number): [number, number] {
   const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
@@ -72,10 +72,17 @@ function rotate(x: number, z: number, angle: number): [number, number] {
 export function steer(thing: Airborne, helm: Fighter['helm'], cruise: number): number {
   const angle = (helm?.turn ?? 0) * STEER.turn * TICK;
   [thing.vx, thing.vz] = rotate(thing.vx, thing.vz, angle);
-  const scale = (cruise * (helm?.brake ? STEER.brake : 1)) / (Math.hypot(thing.vx, thing.vy, thing.vz) || 1);
+  const flat = Math.hypot(thing.vx, thing.vz);
+  if (flat === 0) return angle;
+  // S baixa o nariz aos poucos; soltando, ele volta a voar reto.
+  let pitch = Math.atan2(thing.vy, flat);
+  const step = STEER.pitch * TICK;
+  if (helm?.dive) pitch = Math.max(pitch - step, Math.min(pitch, -STEER.dive));
+  else if (pitch < 0) pitch = Math.min(0, pitch + step);
+  const scale = (cruise * Math.cos(pitch)) / flat;
   thing.vx *= scale;
-  thing.vy *= scale;
   thing.vz *= scale;
+  thing.vy = cruise * Math.sin(pitch);
   return angle;
 }
 

@@ -20,7 +20,7 @@ export interface Fighter {
   /** Colete e capacete, só no casual. */
   armor?: Armor;
   /** Teclas que dirigem o rojão: -1 é esquerda, 1 é direita. Bot não dirige. */
-  helm?: { turn: number; brake: boolean };
+  helm?: { turn: number; dive: boolean };
   /** Tick até quando não leva dano. */
   shieldUntil: number;
 }

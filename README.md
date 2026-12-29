@@ -88,7 +88,7 @@ no iphone o safari não deixa site abrir em tela cheia, então usa **compartilha
 - mirar, parar e agachar fecham a mira. tiro na cabeça vale quatro vezes mais.
 - arma pesada te deixa lento. com a faca você corre mais, e com as gêmeas mais ainda.
 - rocket jump: pula e atira o rojão no chão.
-- carona de rojão: atira num aliado e ele vai junto até bater numa parede. quem do time estiver no caminho sobe também. quem subiu primeiro dirige com A e D e freia com S.
+- carona de rojão: atira num aliado e ele vai junto até bater numa parede. quem do time estiver no caminho sobe também. quem subiu primeiro dirige com A e D e desce com S, feito avião.
 - barril explode, puxa os vizinhos e às vezes solta munição, curativo ou granada.
 - dá pra quebrar caixote, vidro, vaso, cadeira, mesa, banco, boneco de neve, abóbora, presente e privada. caixote, vaso e presente às vezes escondem coisa. o que tá segurando algo em cima não quebra.
 - jogando sozinho você enfrenta quatro bots. a dificuldade muda nas opções, e no "parados" eles viram boneco de treino. granada e bugiganga acabam igual na partida, mas trocar qualquer arma no arsenal (B) enche o kit de novo.
