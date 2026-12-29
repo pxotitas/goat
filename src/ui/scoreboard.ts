@@ -3,6 +3,7 @@ import type { Team } from '../map/types';
 import { FREE_FOR_ALL } from '../sim/sides';
 import { find } from './dom';
 import { price } from './shop';
+import { makeTagBadge } from './tagBadge';
 
 const COLUMNS: readonly string[] = ['jogador', 'mata', 'morre', 'saldo', 'ping'];
 const TEAMS: Record<Team, string> = { blue: 'azul', red: 'vermelho' };
@@ -77,7 +78,7 @@ export class Scoreboard {
       if (tags?.length) {
         const badges = document.createElement('span');
         badges.className = 'score-tags';
-        for (const tag of tags) badges.append(Object.assign(document.createElement('small'), { textContent: tag }));
+        for (const tag of tags) badges.append(makeTagBadge(tag));
         label.append(badges);
       }
       row.insertCell().append(face, label);

@@ -27,6 +27,7 @@ import {
   type Command,
   type Member,
   type Snapshot,
+  type TagBadge,
 } from '../net/protocol';
 import { createCombat, damageOf, type CombatState, type Shot } from '../sim/combat';
 import { COMBAT, SHOP, TICK, TICK_RATE } from '../sim/config';
@@ -282,7 +283,7 @@ export class HostSession implements Session {
     };
   }
 
-  addMember(name: string, character = 0, verified = false, tags: string[] = [], photo: string | null = null): Member {
+  addMember(name: string, character = 0, verified = false, tags: TagBadge[] = [], photo: string | null = null): Member {
     const id = this.nextId++;
     const seat = this.createSeat(id, name, character);
     seat.member.verified = verified;
@@ -292,7 +293,7 @@ export class HostSession implements Session {
     return seat.member;
   }
 
-  setProfile(id: number, tags: string[], photo: string | null): void {
+  setProfile(id: number, tags: TagBadge[], photo: string | null): void {
     const member = this.seats.get(id)?.member;
     if (!member) return;
     member.tags = tags;

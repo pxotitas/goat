@@ -1,4 +1,5 @@
 import { isPhoto } from './photo';
+import type { TagBadge } from '../net/protocol';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 /**
@@ -25,14 +26,12 @@ export interface Showcase {
   achievements: string[];
 }
 
-export interface Tag {
-  id: number;
-  name: string;
+export interface Tag extends TagBadge {
   protected: boolean;
 }
 
 export interface RoomBadge {
-  tags: string[];
+  tags: TagBadge[];
   photo: string | null;
 }
 
@@ -54,6 +53,24 @@ export type AddFriendResult = 'sent' | 'accepted' | 'friends' | 'missing' | 'sel
 export class AccountError extends Error {}
 
 const OFFLINE = 'sem conexão com o servidor de contas. tenta de novo.';
+
+const TAG_ICONS = ['none', 'star', 'crown', 'shield', 'bolt', 'heart', 'diamond'];
+
+function cleanTagBadges(value: unknown): TagBadge[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((tag): TagBadge[] => {
+    if (!tag || typeof tag !== 'object') return [];
+    const row = tag as Record<string, unknown>;
+    const name = typeof row.name === 'string' ? row.name.trim() : '';
+    if (!Number.isInteger(row.id) || !/^[a-z0-9][a-z0-9 _-]{0,19}$/i.test(name)) return [];
+    return [{
+      id: Number(row.id),
+      name,
+      color: typeof row.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(row.color) ? row.color : '#ffe21a',
+      icon: typeof row.icon === 'string' && TAG_ICONS.includes(row.icon) ? row.icon : 'none',
+    }];
+  }).slice(0, 20);
+}
 
 /** Conversa com o servidor de contas. Só é baixado quando alguém usa conta. */
 export class AccountClient {
@@ -147,7 +164,7 @@ export class AccountClient {
   }
 
   async listTags(): Promise<Tag[]> {
-    const { data, error } = await this.supabase.from('tags').select('id, name, protected').order('name');
+    const { data, error } = await this.supabase.from('tags').select('id, name, protected, color, icon').order('name');
     if (error) throw new AccountError(OFFLINE);
     return data as Tag[];
   }
@@ -159,12 +176,17 @@ export class AccountClient {
   }
 
   setMyTags = (ids: number[]) => this.call<void>('set_my_tags', { tag_ids: ids });
-  createTag = (name: string) => this.call<void>('create_tag', { tag_name: name });
+  createTag = (name: string, color: string, icon: string) => this.call<void>('create_tag', { tag_name: name, tag_color: color, tag_icon: icon });
+  updateTag = (id: number, name: string, color: string, icon: string) => this.call<void>('update_tag', { tag_id: id, tag_name: name, tag_color: color, tag_icon: icon });
+  deleteTag = (id: number) => this.call<void>('delete_tag', { tag_id: id });
+  isTagAdmin = () => this.call<boolean>('is_tag_admin');
+  profileTagIds = (name: string) => this.call<number[]>('profile_tag_ids', { profile_name: name });
+  assignProfileTags = (name: string, ids: number[]) => this.call<void>('assign_profile_tags', { profile_name: name, tag_ids: ids });
 
   async myRoomBadge(): Promise<RoomBadge> {
     const row = (await this.call<RoomBadge[]>('my_room_badge'))[0];
     return {
-      tags: Array.isArray(row?.tags) ? row.tags.filter((tag): tag is string => typeof tag === 'string') : [],
+      tags: cleanTagBadges(row?.tags),
       photo: isPhoto(row?.photo) ? row.photo : null,
     };
   }
@@ -186,7 +208,7 @@ export class AccountClient {
     const row = (await this.call<VerifiedAccount[]>('redeem_ticket_profile', { ticket }))[0];
     return row ? {
       name: row.name,
-      tags: Array.isArray(row.tags) ? row.tags.filter((tag): tag is string => typeof tag === 'string') : [],
+      tags: cleanTagBadges(row.tags),
       photo: isPhoto(row.photo) ? row.photo : null,
     } : null;
   }

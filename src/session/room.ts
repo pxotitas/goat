@@ -16,6 +16,7 @@ import {
   type ClientEvent,
   type HostEvent,
   type Member,
+  type TagBadge,
 } from '../net/protocol';
 import { cleanCharacter } from '../sim/characters';
 import { cleanLoadout } from '../sim/weapons';
@@ -48,7 +49,7 @@ export interface Identity {
 }
 
 export interface RoomBadge {
-  tags: string[];
+  tags: TagBadge[];
   photo: string | null;
 }
 
