@@ -72,8 +72,10 @@ export class Economy {
     const loser = winner === 'blue' ? 'red' : 'blue';
     const streak = this.streaks[loser]++;
     for (const player of players) {
-      if (player.team !== loser || streak === 0) continue;
+      if (player.team !== loser) continue;
       const purse = this.of(player.id);
+      for (const item of purse.bought.keys()) if (item >= 0) purse.bought.delete(item);
+      if (streak === 0) continue;
       purse.money = streak === 1 ? MONEY.start : 0;
       purse.armor = naked();
       purse.pliers = false;
