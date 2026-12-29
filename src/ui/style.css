@@ -1245,6 +1245,64 @@ ul {
   margin: 0;
 }
 
+#tab-portrait {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  border: 0;
+  padding: 0;
+}
+
+#tab-portrait legend {
+  margin-bottom: 6px;
+}
+
+#tab-portrait label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#account-tags {
+  display: grid;
+  gap: 8px;
+}
+
+#account-tags h3 {
+  margin: 0;
+}
+
+#tag-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border: 0;
+  padding: 0;
+}
+
+#tag-choices label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 1px solid currentColor;
+  border-radius: 18px;
+}
+
+#tag-choices input {
+  margin: 0;
+}
+
+#tag-create {
+  display: flex;
+  align-items: end;
+  gap: 8px;
+}
+
+#tag-create .field {
+  flex: 1;
+}
+
 .warning {
   padding-left: 10px;
   border-left: 4px solid var(--ember);

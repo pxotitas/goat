@@ -31,6 +31,8 @@ export class AccountPanel {
   private readonly showcases = new Map<string, Showcase>();
   private dates = new Map<string, string>();
   private readonly adding = find<HTMLFormElement>('#add-friend');
+  private readonly tagChoices = find<HTMLElement>('#tag-choices');
+  private readonly createTagForm = find<HTMLFormElement>('#tag-create');
 
   constructor(
     private readonly account: Account,
@@ -39,6 +41,10 @@ export class AccountPanel {
     this.signIn = new SignIn(account);
     this.card = new ProfileCard(account, (progress, action) => this.run(progress, action));
     find('#sign-out').addEventListener('click', () => this.run('saindo', () => account.signOut()));
+    find('#tab-portrait').addEventListener('change', (event) => {
+      const input = event.target as HTMLInputElement;
+      if (input.name === 'tab-portrait' && input.checked) account.setTabPortrait(input.value as 'skin' | 'photo');
+    });
 
     this.onSubmit('#change-password', 'trocando a senha', async () => {
       const [current, next] = [find<HTMLInputElement>('#old-password'), find<HTMLInputElement>('#new-password')];
@@ -60,6 +66,15 @@ export class AccountPanel {
       friend.value = '';
       await this.refresh();
       return ADD_RESULTS[result];
+    });
+    this.onSubmit('#tag-create', 'criando tag', async () => {
+      const input = find<HTMLInputElement>('#tag-name');
+      const name = input.value.trim();
+      if (!name) return;
+      await (await account.client()).createTag(name);
+      input.value = '';
+      await this.refreshTags();
+      return 'tag criada.';
     });
 
     setInterval(() => {
@@ -84,6 +99,12 @@ export class AccountPanel {
     for (const part of [this.profile, this.adding, find<HTMLElement>('#friends')]) part.hidden = name === null;
     this.signIn.reset();
     this.card.show();
+    find<HTMLInputElement>('#tab-skin').checked = this.account.tabPortrait === 'skin';
+    const photoMode = find<HTMLInputElement>('#tab-photo');
+    photoMode.checked = this.account.tabPortrait === 'photo';
+    photoMode.disabled = this.account.photo === null;
+    this.createTagForm.hidden = name?.toLowerCase() !== 'pxotitas';
+    if (this.account.sessionBlocked) this.say(this.account.sessionMessage);
     this.showcases.clear();
     this.dates.clear();
     this.list.replaceChildren();
@@ -117,12 +138,42 @@ export class AccountPanel {
 
   async refresh(): Promise<void> {
     const client = await this.account.client();
+    await this.refreshTags(client).catch(() => undefined);
     const [friends, rooms] = await Promise.all([client.listFriends(), client.listRooms()]).catch(() => [null, null]);
     if (!friends || !rooms || !this.account.name) return;
     await this.fetchShowcases(friends).catch(() => undefined);
     this.events.onRooms(rooms, friends);
     this.list.replaceChildren(...friends.map((friend) => this.row(friend)));
     if (friends.length === 0) this.list.append(Object.assign(document.createElement('li'), { textContent: 'ninguém ainda. peça o nome de alguém do grupo.' }));
+  }
+
+  private async refreshTags(client = this.account.client()): Promise<void> {
+    const api = await client;
+    if (!this.account.name) return;
+    const [tags, selected] = await Promise.all([api.listTags(), api.myTagIds()]);
+    const chosen = new Set(selected);
+    this.tagChoices.replaceChildren(...tags.map((tag) => {
+      const label = document.createElement('label');
+      const input = Object.assign(document.createElement('input'), {
+        type: 'checkbox',
+        checked: tag.protected || chosen.has(tag.id),
+        disabled: tag.protected,
+      });
+      input.addEventListener('change', () => this.run('salvando tags', async () => {
+        const next = new Set(chosen);
+        if (input.checked) next.add(tag.id);
+        else next.delete(tag.id);
+        try {
+          await api.setMyTags([...next]);
+        } finally {
+          await this.refreshTags();
+        }
+        return 'tags atualizadas.';
+      }));
+      label.append(input, document.createTextNode(tag.name));
+      return label;
+    }));
+    if (tags.length === 0) this.tagChoices.append(document.createTextNode('nenhuma tag disponível.'));
   }
 
   /** Só baixa a vitrine de quem mudou desde a última vez. */

@@ -358,6 +358,22 @@
             </div>
           </div>
           <p>suas opções, armas e personagem ficam salvos nesta conta.</p>
+          <fieldset id="tab-portrait">
+            <legend>retrato no tab</legend>
+            <label><input id="tab-skin" name="tab-portrait" type="radio" value="skin" /> skin</label>
+            <label><input id="tab-photo" name="tab-portrait" type="radio" value="photo" /> foto da conta</label>
+          </fieldset>
+          <section id="account-tags">
+            <h3>tags</h3>
+            <fieldset id="tag-choices" aria-label="suas tags"></fieldset>
+            <form id="tag-create" hidden>
+              <div class="field">
+                <label for="tag-name">criar tag</label>
+                <input id="tag-name" type="text" maxlength="20" autocomplete="off" />
+              </div>
+              <button type="submit" class="solid">criar</button>
+            </form>
+          </section>
           <button id="sign-out" type="button" class="solid">sair da conta</button>
           <details>
             <summary>trocar a senha</summary>
