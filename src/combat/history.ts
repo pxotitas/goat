@@ -9,19 +9,23 @@ interface Pose {
   y: number;
   z: number;
   height: number;
+  groundY: number;
 }
 
 /** Posições recentes de um jogador, pro host conferir o tiro no instante que o atirador via. */
 export class History {
   private readonly poses: Pose[] = [];
+  private groundY: number | null = null;
 
   record(tick: number, p: PlayerState): void {
-    this.poses.push({ tick, x: p.x, y: p.y, z: p.z, height: heightOf(p) });
+    if (p.grounded || this.groundY === null) this.groundY = p.y;
+    this.poses.push({ tick, x: p.x, y: p.y, z: p.z, height: heightOf(p), groundY: this.groundY });
     if (this.poses.length > KEEP_TICKS) this.poses.shift();
   }
 
   clear(): void {
     this.poses.length = 0;
+    this.groundY = null;
   }
 
   at(tick: number): Omit<Pose, 'tick'> | null {
@@ -32,6 +36,6 @@ export class History {
     const a = next === -1 ? b : this.poses[next - 1];
     const t = b.tick > a.tick ? (tick - a.tick) / (b.tick - a.tick) : 0;
     const mix = (from: number, to: number) => from + (to - from) * t;
-    return { x: mix(a.x, b.x), y: mix(a.y, b.y), z: mix(a.z, b.z), height: b.height };
+    return { x: mix(a.x, b.x), y: mix(a.y, b.y), z: mix(a.z, b.z), height: b.height, groundY: mix(a.groundY, b.groundY) };
   }
 }
