@@ -4,13 +4,6 @@
 
 joguinho de tiro 3d que roda no navegador, feito pra jogar com os amigos. tem cara de pixel art, mas não é só cubo, e não precisa instalar nada.
 
-![tiroteio no mapa favela](public/maps/capa.jpg)
-
-| | |
-|---|---|
-| ![tiroteio na neve](public/maps/neve.webp) | ![tiroteio no estádio](public/maps/estadio.webp) |
-| ![tiroteio na cidade](public/maps/cidade.webp) | ![tiroteio nas torres](public/maps/torres.webp) |
-
 pra jogar: https://goat-fps.vercel.app
 
 por enquanto dá pra jogar em times, com até 10 pessoas, em 20 mapas e 5 modos, e mais 10 pistas no modo kart. rounds, tempo e troca de mapa são com quem cria a sala. cada um leva cinco coisas: arma principal, secundária, corpo a corpo, granada e uma bugiganga. o que ainda falta tá em [docs/TODO.md](docs/TODO.md).
