@@ -275,12 +275,14 @@ describe('casual: dinheiro e loja', () => {
 
   it('empate não paga nem aumenta a sequência de derrotas', () => {
     const economy = new Economy();
+    const players = [
+      { id: 1, team: 'blue' as const, alive: true },
+      { id: 2, team: 'red' as const, alive: true },
+    ];
+    economy.finish({ winner: 'blue', reason: 'eliminação', attackers: 'red', planted: false }, players);
     economy.of(1).money = 5000;
     economy.of(2).money = 7000;
-    economy.finish({ winner: null, reason: 'tempo', attackers: 'red', planted: false }, [
-      { id: 1, team: 'blue', alive: true },
-      { id: 2, team: 'red', alive: true },
-    ]);
+    economy.finish({ winner: null, reason: 'tempo', attackers: 'red', planted: false }, players);
     expect([economy.of(1).money, economy.of(2).money]).toEqual([5000, 7000]);
     expect([economy.lossOf('blue'), economy.lossOf('red')]).toEqual([MONEY.loss[0], MONEY.loss[0]]);
   });

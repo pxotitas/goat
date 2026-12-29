@@ -68,7 +68,10 @@ export class Economy {
   }
 
   finish({ winner, reason, attackers, planted }: Outcome, players: readonly { id: number; team: Team; alive: boolean }[]): void {
-    if (winner === null) return;
+    if (winner === null) {
+      this.streaks.blue = this.streaks.red = 0;
+      return;
+    }
     for (const { id, team, alive } of players) {
       if (team === winner) this.pay(id, MONEY.win[reason]);
       // Quem ataca e se esconde até o tempo acabar não ganha nada.
