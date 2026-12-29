@@ -166,7 +166,13 @@ export class AccountClient {
   async listTags(): Promise<Tag[]> {
     const { data, error } = await this.supabase.from('tags').select('id, name, protected, color, icon').order('name');
     if (error) throw new AccountError(OFFLINE);
-    return data as Tag[];
+    return (data ?? []).map((tag) => ({
+      id: Number(tag.id),
+      name: String(tag.name),
+      protected: tag.protected === true,
+      color: typeof tag.color === 'string' ? tag.color : '#ffe21a',
+      icon: typeof tag.icon === 'string' ? tag.icon : 'none',
+    }));
   }
 
   async myTagIds(): Promise<number[]> {
