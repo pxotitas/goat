@@ -101,8 +101,18 @@ export class Casual {
     this.economy.pay(id, MONEY.defuse);
   }
 
-  finish(outcome: Outcome, players: readonly { id: number; team: Team; alive: boolean }[]): void {
-    this.economy.finish(outcome, players);
+  finish(outcome: Outcome, players: readonly { id: number; team: Team; alive: boolean }[]): Team | null {
+    return this.economy.finish(outcome, players);
+  }
+
+  resetWeapons(melee: number): CombatState {
+    return createCombat([melee, STARTER, melee, melee, melee]);
+  }
+
+  resetMatch(): void {
+    this.economy.reset();
+    this.guns.clear();
+    this.held.clear();
   }
 
   forget(id: number): void {
