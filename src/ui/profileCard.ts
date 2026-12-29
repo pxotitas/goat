@@ -119,6 +119,7 @@ export class ProfileCard {
       const [tags, selected] = await Promise.all([api.listTags(), api.profileTagIds(name)]);
       if (this.profileName !== name || !this.friend.open) return;
       this.roleTags = tags;
+      this.tags.replaceChildren(...tags.filter((tag) => selected.includes(tag.id)).map(makeTagBadge));
       this.roles.hidden = false;
       this.roleOptions.replaceChildren(...tags.map((tag) => {
         const label = document.createElement('label');
