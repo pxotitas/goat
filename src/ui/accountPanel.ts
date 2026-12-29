@@ -32,6 +32,7 @@ export class AccountPanel {
   private dates = new Map<string, string>();
   private readonly adding = find<HTMLFormElement>('#add-friend');
   private readonly tagChoices = find<HTMLElement>('#tag-choices');
+  private readonly profileTags = find<HTMLElement>('#profile-tags');
   private readonly createTagForm = find<HTMLFormElement>('#tag-create');
 
   constructor(
@@ -152,6 +153,7 @@ export class AccountPanel {
     if (!this.account.name) return;
     const [tags, selected] = await Promise.all([api.listTags(), api.myTagIds()]);
     const chosen = new Set(selected);
+    this.profileTags.replaceChildren(...tags.filter((tag) => chosen.has(tag.id)).map((tag) => Object.assign(document.createElement('small'), { textContent: tag.name })));
     this.tagChoices.replaceChildren(...tags.map((tag) => {
       const label = document.createElement('label');
       const input = Object.assign(document.createElement('input'), {

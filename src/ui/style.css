@@ -1272,6 +1272,21 @@ ul {
   margin: 0;
 }
 
+#profile-tags {
+  display: inline-flex;
+  gap: 5px;
+  margin-left: 8px;
+  vertical-align: middle;
+}
+
+#profile-tags small {
+  padding: 1px 6px;
+  border: 1px solid currentColor;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 400;
+}
+
 #tag-choices {
   display: flex;
   flex-wrap: wrap;
