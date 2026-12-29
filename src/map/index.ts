@@ -18,6 +18,7 @@ import { pista } from './pista';
 import { praia } from './praia';
 import { rampas } from './rampas';
 import { telhados } from './telhados';
+import { teste } from './teste';
 import { torres } from './torres';
 import type { GameMap } from './types';
 import { vila } from './vila';
@@ -31,5 +32,5 @@ export const MAPS: readonly GameMap[] = [
 export const mapsFor = (mode: string): readonly GameMap[] => (mode === 'kart' ? TRACKS : MAPS);
 
 export function findMap(id: string | null): GameMap {
-  return [...MAPS, ...TRACKS].find((map) => map.id === id) ?? vila;
+  return [...MAPS, ...TRACKS, teste].find((map) => map.id === id) ?? vila;
 }

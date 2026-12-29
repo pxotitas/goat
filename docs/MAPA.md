@@ -31,6 +31,8 @@
 | torres | `torres.ts` | pilares no vazio, feito pra rojão e mola |
 | pátio da vizinhança | `vizinhanca.ts` | dois pátios de casas coladas, varal, tanque e poço. desenho nosso, sem nada de programa nenhum |
 
+o `teste.ts` é provisório e fica fora do menu: o dono da sala digita `/test` no chat geral e todo mundo vai pra uma sala enorme, sem round, com munição sem fim e sem contar conquista (`sandbox: true`).
+
 a ordem do menu é a de `MAPS`, em `src/map/index.ts`. os mais legais vêm antes, e o primeiro da lista é o que abre selecionado.
 
 tema: peça, comida e enfeite combinam com o lugar. orelhão, boteco, caixa d'água, coxinha e guaraná ficam na favela.

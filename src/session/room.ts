@@ -1,5 +1,6 @@
 import type { KillEvent } from '../combat/events';
 import { findMap, mapsFor } from '../map';
+import { teste } from '../map/teste';
 import type { GameMap } from '../map/types';
 import { ATTEMPTS } from '../net/dial';
 import { NetError } from '../net/netError';
@@ -35,6 +36,8 @@ const REFUSALS = {
 };
 const SILENCE_MS = 8000;
 const SWITCH_MS = 1000;
+/** Digitado pelo dono da sala no chat geral, leva todo mundo pro mapa de teste. */
+const TEST_COMMAND = '/test';
 /** Mensagens de estado aceitas por segundo, por convidado. O normal são 60. */
 const MAX_STATE_RATE = 150;
 /** Conversa: até tantas mensagens a cada tanto tempo, por pessoa. */
@@ -149,6 +152,8 @@ class HostRoom implements Room {
   }
 
   private createSession(map: GameMap): HostSession {
+    // No mapa de teste não tem round nem loja, e a troca de arma vale na hora.
+    const sandbox = map.sandbox === true;
     return new HostSession(map, newSeed(), this.self, this.local, this.hooks, {
       onSnapshot: (forMember) => {
         for (const [guest, { id }] of this.ids) {
@@ -159,7 +164,7 @@ class HostRoom implements Room {
       onKill: (kill) => this.announce(kill),
       // Espera o tick acabar: trocar a partida no meio dele deixaria metade de cada uma.
       onMatchOver: () => queueMicrotask(() => this.changeMap(this.nextMap())),
-    }, false, this.rules);
+    }, sandbox, sandbox ? null : this.rules);
   }
 
   private nextMap(): GameMap {
@@ -224,6 +229,10 @@ class HostRoom implements Room {
 
   say(text: string, team: boolean): void {
     const clean = cleanChat(text);
+    if (!team && clean?.toLowerCase() === TEST_COMMAND) {
+      this.changeMap(teste);
+      return;
+    }
     if (clean) this.spread(this.session.selfId, clean, team);
   }
 
@@ -325,7 +334,7 @@ class HostRoom implements Room {
   }
 
   changeMap(map: GameMap): void {
-    if (!mapsFor(this.rules.mode).includes(map)) this.rules = { ...this.rules, mode: map.track ? 'kart' : 'mata-mata' };
+    if (!map.sandbox && !mapsFor(this.rules.mode).includes(map)) this.rules = { ...this.rules, mode: map.track ? 'kart' : 'mata-mata' };
     const next = this.createSession(map);
     next.adopt(this.session);
     this.session = next;

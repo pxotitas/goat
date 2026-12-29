@@ -50,7 +50,8 @@ async function start(): Promise<void> {
   fillCredits();
   let app: App | null = null;
   let accountBlocked = false;
-  let wanted = findMap(mapFromLink() ?? MAPS[0].id);
+  const linked = findMap(mapFromLink() ?? MAPS[0].id);
+  let wanted = linked.sandbox ? MAPS[0] : linked;
   let pending: ReturnType<typeof setTimeout>;
 
   const menu = new Menu(
@@ -205,6 +206,8 @@ async function start(): Promise<void> {
       panel.setMatch(mode ? `${mode} em ${wanted.name}` : `mapa: ${wanted.name}`);
     },
     onMap(map) {
+      // O mapa de teste não está no menu: a escolha de antes fica.
+      if (map.sandbox) return;
       wanted = map;
       match.setMap(map);
       maps.show(map);

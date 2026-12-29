@@ -56,6 +56,8 @@ export interface GameMap {
   patrol?: readonly (readonly [x: number, z: number])[];
   /** Pista do modo kart. Nela, o chão é o traçado, e não as caixas. */
   track?: TrackPlan;
+  /** Mapa de teste: fora do menu, sem round, com munição infinita e sem contar conquista. */
+  sandbox?: boolean;
   /** Fração da gravidade normal. */
   gravity?: number;
 }

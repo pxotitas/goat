@@ -94,6 +94,8 @@ export interface PlayerState {
 
 /** Colliders separados pelo jeito de tocar: chão e parede, ou rampa de surf. */
 export interface World {
+  /** A munição e o que se gasta nunca acabam. */
+  bottomless?: boolean;
   solid: readonly Collider[];
   surf: readonly Collider[];
   /** Onde dá pra sentar. */

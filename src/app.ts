@@ -1,3 +1,4 @@
+import { MAPS } from './map';
 import { sideOf } from './sim/sides';
 import { Vector3 } from 'three';
 import type { GameAudio } from './audio/audio';
@@ -496,7 +497,7 @@ export async function createApp(settings: Settings, menu: Menu, audio: GameAudio
     started = false;
     audio.leaveMatch();
     backToFullscreen = isFullscreen();
-    if (!room) useSession(solo(session.map));
+    if (!room) useSession(solo(session.map.sandbox ? MAPS[0] : session.map));
     refreshLoop();
     menu.setState('home');
   }

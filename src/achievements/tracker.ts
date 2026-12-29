@@ -52,7 +52,8 @@ export class Tracker {
     }
   }
 
-  kill({ killer, victim, weapon, head }: KillEvent, { selfId, player }: Session, distance: number): void {
+  kill({ killer, victim, weapon, head }: KillEvent, { selfId, player, map }: Session, distance: number): void {
+    if (map.sandbox) return;
     const { id, slot, projectile } = WEAPONS[weapon];
     if (victim === selfId) {
       this.add('deaths');
@@ -76,6 +77,7 @@ export class Tracker {
   }
 
   frame({ map, player, combat, match, race, selfId, members }: Session, dt: number): void {
+    if (map.sandbox) return;
     this.see('maps', map.id);
     const { x, z } = player;
     const moved = this.last && combat.health > 0 ? Math.hypot(x - this.last.x, z - this.last.z) : 0;

@@ -1,4 +1,4 @@
-import { carrySpeed, stepCombat, type CombatState, type Shot } from './combat';
+import { carrySpeed, refill, stepCombat, type CombatState, type Shot } from './combat';
 import { TICK } from './config';
 import { LEAN } from './cabin';
 import { leaveCar } from './carRide';
@@ -22,5 +22,7 @@ export function stepSoldier(p: PlayerState, c: CombatState, wanted: PlayerInput,
   const alive = c.health > 0;
   if (!alive && inCar(p)) leaveCar(p, world);
   stepPlayer(p, alive ? input : idle, world, TICK, carrySpeed(c));
-  return stepCombat(c, p, alive ? handsOf(p, input, idle) : idle, pitch);
+  const shot = stepCombat(c, p, alive ? handsOf(p, input, idle) : idle, pitch);
+  if (world.bottomless) refill(c);
+  return shot;
 }

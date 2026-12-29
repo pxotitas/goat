@@ -70,6 +70,12 @@ export function currentWeapon(c: CombatState): Weapon {
   return WEAPONS[c.loadout[c.slot]];
 }
 
+/** Enche o pente e a reserva de tudo que está carregado. */
+export function refill(c: CombatState): void {
+  c.ammo = c.loadout.map((index) => WEAPONS[index].mag);
+  c.reserve = c.loadout.map((index) => WEAPONS[index].reserve);
+}
+
 /** Quanto a arma deixa andar: peso, e mais devagar ainda com a luneta. */
 export function carrySpeed(c: CombatState): number {
   const { speed, scope } = currentWeapon(c);

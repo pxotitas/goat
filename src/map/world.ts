@@ -42,6 +42,7 @@ export function createWorld(map: GameMap): World {
     ...splitColliders([...edge, ...fixed.flatMap(collidersOf), ...fragile]),
     spots: sitSpotsOf(map),
     gravity: map.gravity,
+    bottomless: map.sandbox,
     looks: { edge, shells: [scenery, ...breakables] },
   };
   setCars(world, carsOf(map));
