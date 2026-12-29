@@ -90,6 +90,21 @@ describe('projéteis', () => {
     expect(isFree([...world.solid, ...world.surf], friend.body.x, friend.body.y, friend.body.z, PLAYER.height)).toBe(true);
   });
 
+  it('rojão leva vários aliados de uma vez e solta todos na parede', () => {
+    const { arena, fighter, run, launch } = setup();
+    const self = fighter(1, 'blue', 0, 0);
+    const friends = [fighter(2, 'blue', 0, -6), fighter(3, 'blue', 0.7, -6), fighter(4, 'blue', 0, -9)];
+    const enemy = fighter(5, 'red', 0.7, -9);
+    launch(self, 'rojao', 0, -0.05);
+    run(0.6, [self, ...friends, enemy]);
+    expect(friends.map(({ body }) => body.carried)).toEqual([true, true, true]);
+    expect(enemy.body.carried).toBe(false);
+    run(6, [self, ...friends, enemy]);
+    expect(arena.pack().flying).toHaveLength(0);
+    expect(friends.map(({ body }) => body.carried)).toEqual([false, false, false]);
+    expect(friends.every(({ body }) => body.z < -9)).toBe(true);
+  });
+
   it('abacate quica no chão antes de explodir', () => {
     const { arena, fighter, run, launch } = setup();
     const self = fighter(1, 'blue', 0, 0);

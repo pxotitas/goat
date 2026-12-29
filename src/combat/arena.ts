@@ -11,7 +11,7 @@ import { tossAt, tossFrom, tossLands, type Toss } from '../sim/toss';
 import type { Collider, World } from '../sim/types';
 import { WEAPONS, weaponIndex, type BlastEffect } from '../sim/weapons';
 import { blast, type Point } from './blast';
-import { canRide, dismount, drag, levelOff, mount, stillAboard, type Rider } from './carry';
+import { canRide, dismount, drag, hopOn, isNear, levelOff, mount, stillAboard, type Rider } from './carry';
 import { DROPS, Drops } from './drops';
 import type { ShotEnd } from './events';
 import { fly, fuseTicks, throwFrom, type Airborne } from './flight';
@@ -28,7 +28,7 @@ interface Flying extends Airborne {
   owner: number;
   power: number;
   endsAt: number;
-  rider?: Rider;
+  riders?: Rider[];
 }
 
 interface Blast extends Point {
@@ -172,7 +172,7 @@ export class Arena {
     const outcome: Outcome = { hits: [], kills: [] };
     this.flying = this.flying.filter((thing) => {
       const going = this.fly(thing, tick, fighters, outcome);
-      if (!going && thing.rider) dismount(thing.rider);
+      if (!going) thing.riders?.forEach(dismount);
       return going;
     });
     this.stepTossed(tick, fighters, outcome);
@@ -186,10 +186,10 @@ export class Arena {
   private fly(thing: Flying, tick: number, fighters: readonly Fighter[], outcome: Outcome): boolean {
     const spec = WEAPONS[thing.weapon].projectile!;
     if (thing.y < this.map.voidY) return false;
-    if (thing.rider) return this.carry(thing, thing.rider, tick, fighters);
+    if (thing.riders) return this.carry(thing, tick, fighters);
     if (tick >= thing.endsAt) return this.burst(thing, tick, fighters, outcome);
     const owner = fighters.find(({ id }) => id === thing.owner);
-    const taken = this.flying.flatMap(({ rider }) => (rider ? [rider] : []));
+    const taken = this.ridersNow();
     const targets = fighters.flatMap((fighter): Target[] => {
       const { id, team, body, combat } = fighter;
       if (!body || combat.health <= 0 || id === thing.owner) return [];
@@ -209,21 +209,45 @@ export class Arena {
     return this.burst(thing, tick, fighters, outcome);
   }
 
+  private ridersNow(): Rider[] {
+    return this.flying.flatMap(({ riders }) => riders ?? []);
+  }
+
   private board(thing: Flying, { id, body }: Fighter, tick: number): true {
     const spec = WEAPONS[thing.weapon].projectile!;
-    thing.rider = { id, body: body! };
+    thing.riders = [{ id, body: body! }];
     thing.endsAt = tick + fuseTicks(spec);
     levelOff(thing, spec.speed);
     mount(thing, body!);
     return true;
   }
 
-  /** Com alguém em cima não explode: só some quando bate, e larga a pessoa ali. */
-  private carry(thing: Flying, rider: Rider, tick: number, fighters: readonly Fighter[]): boolean {
-    if (tick >= thing.endsAt || !stillAboard(rider, fighters)) return false;
+  /** Quem do time estiver no caminho sobe também, e o voo recomeça a contar. */
+  private gather(thing: Flying, riders: Rider[], tick: number, fighters: readonly Fighter[]): void {
+    const owner = fighters.find(({ id }) => id === thing.owner);
+    const taken = this.ridersNow();
+    for (const fighter of fighters) {
+      const { id, team, body } = fighter;
+      if (id === thing.owner || team !== owner?.team || !canRide(fighter, taken) || !isNear(thing, body!)) continue;
+      hopOn(this.world, thing, body!, riders.length);
+      riders.push({ id, body: body! });
+      thing.endsAt = tick + fuseTicks(WEAPONS[thing.weapon].projectile!);
+    }
+  }
+
+  /** Com gente em cima não explode: some quando bate, e larga todo mundo ali. */
+  private carry(thing: Flying, tick: number, fighters: readonly Fighter[]): boolean {
+    if (tick >= thing.endsAt) return false;
+    const riders = thing.riders!;
+    this.gather(thing, riders, tick, fighters);
     const { x, y, z } = thing;
     const hitWall = fly(this.world, thing, WEAPONS[thing.weapon].projectile!, []) !== null;
-    return drag(this.world, rider, thing.x - x, thing.y - y, thing.z - z) && !hitWall;
+    thing.riders = riders.filter((rider) => {
+      const on = stillAboard(rider, fighters) && drag(this.world, rider, thing.x - x, thing.y - y, thing.z - z);
+      if (!on) dismount(rider);
+      return on;
+    });
+    return !hitWall && thing.riders.length > 0;
   }
 
   private burst(thing: Flying, tick: number, fighters: readonly Fighter[], outcome: Outcome): false {

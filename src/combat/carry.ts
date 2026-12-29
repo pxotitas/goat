@@ -42,6 +42,22 @@ export function dismount({ body }: Rider): void {
   body.carried = false;
 }
 
+/** Até onde o foguete em voo alcança mais um aliado, e quanto cada um senta atrás do outro. */
+const GRAB = { reach: 1, slack: 0.3, spacing: 0.55 };
+
+export function isNear(thing: Airborne, body: PlayerState): boolean {
+  const beside = Math.hypot(body.x - thing.x, body.z - thing.z) <= GRAB.reach;
+  return beside && thing.y >= body.y - GRAB.slack && thing.y <= body.y + heightOf(body) + GRAB.slack;
+}
+
+/** Senta atrás de quem já está. Se não couber lá, vai junto de onde estava. */
+export function hopOn({ solid, surf }: World, thing: Airborne, body: PlayerState, place: number): void {
+  const back = (GRAB.spacing * place) / (Math.hypot(thing.vx, thing.vy, thing.vz) || 1);
+  const [x, y, z] = [thing.x - thing.vx * back, thing.y - SADDLE - thing.vy * back, thing.z - thing.vz * back];
+  if (isFree([...solid, ...surf], x, y, z, heightOf(body))) Object.assign(body, { x, y, z });
+  Object.assign(body, { carried: true, sitting: -1 });
+}
+
 /** Leva o corpo junto. Devolve false quando ele bate em alguma coisa e fica por ali. */
 export function drag({ solid, surf }: World, { body }: Rider, dx: number, dy: number, dz: number): boolean {
   const [x, y, z] = [body.x + dx, body.y + dy, body.z + dz];
