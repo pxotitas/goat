@@ -227,11 +227,11 @@ describe('casual: dinheiro e loja', () => {
     host.tradeFor(blue.member.id, 'buy', RIFLE);
     const cash = purse(blue).money;
     const rounds = host['rounds']!;
-    rounds.phase = PHASE.over;
-    rounds.endsAt = host['tickCount'];
-    rounds.reason = 'tempo';
-    rounds.roundWinner = null;
-    rounds.winner = 0;
+    rounds['phase'] = PHASE.over;
+    rounds['endsAt'] = host['tickCount'];
+    rounds['reason'] = 'tempo';
+    rounds['roundWinner'] = null;
+    rounds['winner'] = 0;
     host.advance(TICK);
     expect(purse(blue).money).toBe(cash);
     expect(blue.combat.loadout[0]).toBe(RIFLE);
