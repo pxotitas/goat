@@ -38,7 +38,7 @@ o peerjs usa um servidor público só pra apresentar os navegadores. depois os d
 4. o host troca o bilhete pelo nome da conta no supabase. assim ninguém se passa por outra pessoa.
 5. o host responde `welcome` (id, mapa, semente dos quadros e lista) ou `reject` (cheia, versão diferente, expulso ou só pra amigos).
 
-A lista de `members` inclui as tags públicas de cada conta como objetos `{ id, name, color, icon }`. A foto só vai junto quando a pessoa escolhe a foto da conta no TAB. `readMembers` valida esses campos antes de usar. Essa mudança de formato está na versão 38 do protocolo.
+A lista de `members` inclui as tags públicas de cada conta como objetos `{ id, name, color, icon }`. A foto só vai junto quando a pessoa escolhe a foto da conta no TAB. `readMembers` valida esses campos antes de usar. Essa mudança de formato está na versão 39 do protocolo.
 
 sala privada não fala com o supabase. salas pra amigos e públicas aparecem na lista, por `src/account/gate.ts`.
 
