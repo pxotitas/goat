@@ -220,7 +220,9 @@ export class AccountClient {
   }
 
   async claimSession(onConflict: () => void): Promise<(() => Promise<void>) | null> {
-    const token = crypto.randomUUID();
+    const key = 'goat-account-session';
+    const token = sessionStorage.getItem(key) ?? crypto.randomUUID();
+    sessionStorage.setItem(key, token);
     if (!(await this.call<boolean>('claim_account_session', { session_token: token }))) return null;
     let released = false;
     let checking = false;
@@ -245,17 +247,14 @@ export class AccountClient {
     };
     const heartbeat = setInterval(() => void pulse(), 15000);
     const onVisibility = () => void pulse();
-    const onPageHide = () => void release();
     const release = async () => {
       if (released) return;
       released = true;
       clearInterval(heartbeat);
       document.removeEventListener('visibilitychange', onVisibility);
-      window.removeEventListener('pagehide', onPageHide);
       await this.call<void>('release_account_session', { session_token: token }).catch(() => undefined);
     };
     document.addEventListener('visibilitychange', onVisibility);
-    window.addEventListener('pagehide', onPageHide);
     return release;
   }
 
