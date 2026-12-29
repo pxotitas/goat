@@ -7,7 +7,7 @@ import type { Reason } from './match';
 export const MONEY = {
   start: 800,
   most: 16000,
-  win: { eliminação: 3250, tempo: 3250, estouro: 3500, desarme: 3500 } satisfies Record<Reason, number>,
+  win: { eliminação: 2000, tempo: 2000, estouro: 2200, desarme: 2200 } satisfies Record<Reason, number>,
   plant: 300,
   defuse: 300,
 } as const;
@@ -76,7 +76,6 @@ export class Economy {
       const purse = this.of(player.id);
       for (const item of purse.bought.keys()) if (item >= 0) purse.bought.delete(item);
       if (streak === 0) continue;
-      purse.money = streak === 1 ? MONEY.start : 0;
       purse.armor = naked();
       purse.pliers = false;
       purse.bought.clear();

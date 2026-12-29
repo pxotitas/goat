@@ -281,7 +281,7 @@ describe('casual: dinheiro e loja', () => {
     expect(host.guns).toHaveLength(0);
   });
 
-  it('perder seguido paga mais', () => {
+  it('perder seguido não tira dinheiro', () => {
     const { blue, red, kill, run, purse, start } = room(12);
     const paid: number[] = [];
     for (let i = 0; i < 3; i++) {
@@ -292,10 +292,10 @@ describe('casual: dinheiro e loja', () => {
       paid.push(purse(red).money - before);
       run(6.1);
     }
-    expect(paid).toEqual([0, 0, -MONEY.start]);
+    expect(paid).toEqual([0, 0, 0]);
   });
 
-  it('mantém o saldo na primeira derrota, volta a 800 na segunda e zera na terceira', () => {
+  it('mantém o saldo mesmo perdendo três seguidas', () => {
     const { red, blue, kill, run, purse, start } = room(12);
     purse(red).money = 9000;
     start();
@@ -305,11 +305,11 @@ describe('casual: dinheiro e loja', () => {
     start();
     kill(red, blue);
     run(6.2);
-    expect(purse(red).money).toBe(MONEY.start);
+    expect(purse(red).money).toBe(9000);
     start();
     kill(red, blue);
     run(6.2);
-    expect(purse(red).money).toBe(0);
+    expect(purse(red).money).toBe(9000);
   });
 
   it('empate não paga nem aumenta a sequência de derrotas', () => {
