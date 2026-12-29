@@ -123,16 +123,14 @@ export class AccountPanel {
     const photoMode = find<HTMLInputElement>('#tab-photo');
     photoMode.checked = this.account.tabPortrait === 'photo';
     photoMode.disabled = this.account.photo === null;
-    void this.refreshAdminAccess();
+    this.adminAllowed = false;
+    this.adminNav.hidden = true;
     this.say(this.account.sessionBlocked ? this.account.sessionMessage : '');
     this.showcases.clear();
     this.dates.clear();
     this.list.replaceChildren();
-    if (!name) {
-      this.adminAllowed = false;
-      this.adminNav.hidden = true;
-      return;
-    }
+    if (!name) return;
+    void this.refreshAdminAccess();
     find('#profile-name').textContent = name;
     void this.refresh();
   }
@@ -203,9 +201,13 @@ export class AccountPanel {
   }
 
   private async refreshAdminAccess(): Promise<void> {
-    this.adminAllowed = this.account.name !== null && await (await this.account.client()).isTagAdmin().catch(() => false);
-    this.adminNav.hidden = !this.adminAllowed;
-    if (this.adminAllowed) await this.refreshTags().catch(() => undefined);
+    const name = this.account.name;
+    if (!name) return;
+    const allowed = await (await this.account.client()).isTagAdmin().catch(() => false);
+    if (this.account.name !== name) return;
+    this.adminAllowed = allowed;
+    this.adminNav.hidden = !allowed;
+    if (allowed) await this.refreshTags().catch(() => undefined);
   }
 
   private renderTagAdmin(tags: readonly Tag[]): void {
