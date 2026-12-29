@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BOMB_STATE } from '../src/combat/bomb';
 import { sitesOf } from '../src/map/sites';
 import { vila } from '../src/map/vila';
-import { MONEY } from '../src/session/economy';
+import { Economy, MONEY } from '../src/session/economy';
 import { HostSession } from '../src/session/hostSession';
 import { DEFAULT_RULES, PHASE, REASONS } from '../src/session/match';
 import type { SessionHooks } from '../src/session/session';
@@ -120,7 +120,7 @@ describe('casual: round', () => {
     expect(Math.hypot(blue.state!.x - x, blue.state!.z - z)).toBeGreaterThan(1);
   });
 
-  it('na metade os times trocam de lado e o dinheiro recomeça', () => {
+  it('na metade os times trocam de lado sem zerar o dinheiro', () => {
     const { host, blue, red, run, kill, start, purse } = room(4);
     for (let i = 0; i < 2; i++) {
       start();
@@ -132,7 +132,7 @@ describe('casual: round', () => {
     expect(host.bomb![5]).toBe(0);
     expect(blue.state!.z).toBeLessThan(0);
     expect(red.state!.z).toBeGreaterThan(0);
-    expect([purse(blue).money, purse(red).money]).toEqual([MONEY.start, MONEY.start]);
+    expect([purse(blue).money, purse(red).money]).toEqual([MONEY.start + MONEY.win.eliminação + MONEY.loss[0], MONEY.start + MONEY.loss[0] + MONEY.win.eliminação]);
   });
 
   it('trocar de time no meio do round não ressuscita', () => {
@@ -221,6 +221,18 @@ describe('casual: dinheiro e loja', () => {
     expect(host.guns).toHaveLength(0);
   });
 
+  it('leva o caixa e a arma comprada pra próxima partida/mapa', () => {
+    const { host, blue, purse } = room();
+    purse(blue).money = 9000;
+    host.tradeFor(blue.member.id, 'buy', RIFLE);
+    const cash = purse(blue).money;
+    const next = new HostSession(vila, 2, { name: 'azul', character: 0 }, { read: () => ({ pitch: 0, input: IDLE_INPUT }) }, hooks, undefined, false, { ...DEFAULT_RULES, mode: 'casual' });
+    next.adopt(host);
+    next.enter();
+    expect(next['casual']!['economy'].of(0).money).toBe(cash);
+    expect(next['seats'].get(0)!.combat.loadout[0]).toBe(RIFLE);
+  });
+
   it('larga no chão, e o outro pega passando por cima', () => {
     const { host, blue, red, put, run, purse, start } = room();
     purse(blue).money = 9000;
@@ -247,7 +259,30 @@ describe('casual: dinheiro e loja', () => {
       paid.push(purse(red).money - before);
       run(6.1);
     }
-    expect(paid).toEqual([1400, 1900, 2400]);
+    expect(paid).toEqual([1400, -2200, 2400]);
+  });
+
+  it('zera o dinheiro do time depois da segunda derrota seguida', () => {
+    const { red, blue, kill, run, purse, start } = room(12);
+    purse(red).money = 9000;
+    for (let i = 0; i < 2; i++) {
+      start();
+      kill(red, blue);
+      run(6.2);
+    }
+    expect(purse(red).money).toBe(0);
+  });
+
+  it('empate não paga nem aumenta a sequência de derrotas', () => {
+    const economy = new Economy();
+    economy.of(1).money = 5000;
+    economy.of(2).money = 7000;
+    economy.finish({ winner: null, reason: 'tempo', attackers: 'red', planted: false }, [
+      { id: 1, team: 'blue', alive: true },
+      { id: 2, team: 'red', alive: true },
+    ]);
+    expect([economy.of(1).money, economy.of(2).money]).toEqual([5000, 7000]);
+    expect([economy.lossOf('blue'), economy.lossOf('red')]).toEqual([MONEY.loss[0], MONEY.loss[0]]);
   });
 
   it('o colete segura o corpo, e a cabeça só com capacete', () => {
