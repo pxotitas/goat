@@ -178,7 +178,7 @@ $$;
 create function public.redeem_ticket_profile(ticket text)
 returns table (id uuid, name text, tags text[], photo text)
 language sql security invoker set search_path = '' as $$
-  select * from private.redeem_ticket(ticket);
+  select * from private.redeem_ticket_profile(ticket);
 $$;
 
 create function public.claim_account_session(session_token uuid) returns boolean
