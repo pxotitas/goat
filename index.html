@@ -147,6 +147,28 @@
       <button type="button" class="quiet">fechar</button>
     </aside>
 
+        <dialog id="friend-card" class="panel" aria-labelledby="friend-title">
+          <div id="friend-face">
+            <span id="friend-portrait"></span>
+            <div>
+              <h2 id="friend-title"></h2>
+              <p id="friend-count"></p>
+              <div id="friend-tags"></div>
+            </div>
+            <button id="close-friend" type="button" class="quiet">fechar</button>
+          </div>
+          <ul id="friend-trophies" class="shelf"></ul>
+          <section id="profile-role" hidden>
+            <h3>atribuir cargo</h3>
+            <button id="profile-role-add" type="button" class="quiet" aria-label="adicionar cargo">+</button>
+            <div id="profile-role-menu" hidden>
+              <fieldset id="profile-role-options" aria-label="escolher cargos"></fieldset>
+              <button id="profile-role-save" type="button" class="solid">salvar cargos</button>
+              <p id="profile-role-status" role="status"></p>
+            </div>
+          </section>
+        </dialog>
+
     <main id="menu" data-state="home">
       <div id="art" aria-hidden="true"></div>
 
@@ -412,27 +434,6 @@
           <ul id="trophy-list" class="shelf"></ul>
         </div>
       </section>
-        <dialog id="friend-card" class="panel" aria-labelledby="friend-title">
-          <div id="friend-face">
-            <span id="friend-portrait"></span>
-            <div>
-              <h2 id="friend-title"></h2>
-              <p id="friend-count"></p>
-              <div id="friend-tags"></div>
-            </div>
-            <button id="close-friend" type="button" class="quiet">fechar</button>
-          </div>
-          <ul id="friend-trophies" class="shelf"></ul>
-          <section id="profile-role" hidden>
-            <h3>atribuir cargo</h3>
-            <button id="profile-role-add" type="button" class="quiet" aria-label="adicionar cargo">+</button>
-            <div id="profile-role-menu" hidden>
-              <fieldset id="profile-role-options" aria-label="escolher cargos"></fieldset>
-              <button id="profile-role-save" type="button" class="solid">salvar cargos</button>
-              <p id="profile-role-status" role="status"></p>
-            </div>
-          </section>
-        </dialog>
       <section id="tag-admin" class="page panel sheet" aria-label="gerenciar tags" hidden>
         <div>
           <h2>cargos e tags</h2>
