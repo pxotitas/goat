@@ -259,7 +259,7 @@ describe('casual: dinheiro e loja', () => {
       paid.push(purse(red).money - before);
       run(6.1);
     }
-    expect(paid).toEqual([1400, -2200, 2400]);
+    expect(paid).toEqual([1400, -2200, 0]);
   });
 
   it('zera o dinheiro do time depois da segunda derrota seguida', () => {

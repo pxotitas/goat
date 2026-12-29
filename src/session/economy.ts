@@ -82,7 +82,7 @@ export class Economy {
         this.streaks[team] = 0;
         continue;
       }
-      if (this.streaks[team] === 1) {
+      if (this.streaks[team] > 0) {
         for (const player of players) if (player.team === team) this.of(player.id).money = 0;
       }
       this.streaks[team] = Math.min(MONEY.loss.length - 1, this.streaks[team] + 1);
