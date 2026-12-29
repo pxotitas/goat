@@ -1,8 +1,9 @@
 import type { Account } from '../account/account';
-import type { AddFriendResult, Friend, OpenRoom, Showcase } from '../account/client';
+import type { AddFriendResult, Friend, OpenRoom, Showcase, Tag } from '../account/client';
 import type { TagBadge } from '../net/protocol';
 import { find } from './dom';
 import { ProfileCard } from './profileCard';
+import { makeTagBadge, TAG_ICONS } from './tagBadge';
 import { SignIn } from './signIn';
 import { portrait, type TrophyIcons } from './trophies';
 
@@ -34,7 +35,18 @@ export class AccountPanel {
   private readonly adding = find<HTMLFormElement>('#add-friend');
   private readonly tagChoices = find<HTMLElement>('#tag-choices');
   private readonly profileTags = find<HTMLElement>('#profile-tags');
-  private readonly createTagForm = find<HTMLFormElement>('#tag-create');
+  private readonly adminNav = find<HTMLButtonElement>('#tag-admin-nav');
+  private readonly adminList = find<HTMLElement>('#tag-admin-list');
+  private readonly adminForm = find<HTMLFormElement>('#tag-admin-form');
+  private readonly adminName = find<HTMLInputElement>('#tag-admin-name');
+  private readonly adminColor = find<HTMLInputElement>('#tag-admin-color');
+  private readonly adminIcons = find<HTMLFieldSetElement>('#tag-admin-icons');
+  private readonly adminStatus = find<HTMLElement>('#tag-admin-status');
+  private readonly adminSubmit = find<HTMLButtonElement>('#tag-admin-submit');
+  private readonly adminCancel = find<HTMLButtonElement>('#tag-admin-cancel');
+  private readonly adminTitle = find<HTMLElement>('#tag-admin-form-title');
+  private adminAllowed = false;
+  private editingTag: number | null = null;
 
   constructor(
     private readonly account: Account,
@@ -73,15 +85,17 @@ export class AccountPanel {
       await this.refresh();
       return ADD_RESULTS[result];
     });
-    this.onSubmit('#tag-create', 'criando tag', async () => {
-      const input = find<HTMLInputElement>('#tag-name');
-      const name = input.value.trim();
-      if (!name) return 'escreva uma tag.';
-      await (await account.client()).createTag(name);
-      input.value = '';
-      await this.refreshTags();
-      return 'tag criada.';
+    this.adminIcons.append(...Object.entries(TAG_ICONS).map(([icon, glyph]) => {
+      const label = document.createElement('label');
+      const input = Object.assign(document.createElement('input'), { type: 'radio', name: 'tag-admin-icon', value: icon, checked: icon === 'none' });
+      label.append(input, document.createTextNode(glyph || 'sem ícone'));
+      return label;
+    }));
+    this.adminForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      this.saveTag();
     });
+    this.adminCancel.addEventListener('click', () => this.resetTagForm());
 
     setInterval(() => {
       if (account.name && !document.hidden && !document.body.classList.contains('playing')) void this.refresh();
@@ -109,12 +123,16 @@ export class AccountPanel {
     const photoMode = find<HTMLInputElement>('#tab-photo');
     photoMode.checked = this.account.tabPortrait === 'photo';
     photoMode.disabled = this.account.photo === null;
-    this.createTagForm.hidden = name?.toLowerCase() !== 'pxotitas';
+    void this.refreshAdminAccess();
     this.say(this.account.sessionBlocked ? this.account.sessionMessage : '');
     this.showcases.clear();
     this.dates.clear();
     this.list.replaceChildren();
-    if (!name) return;
+    if (!name) {
+      this.adminAllowed = false;
+      this.adminNav.hidden = true;
+      return;
+    }
     find('#profile-name').textContent = name;
     void this.refresh();
   }
@@ -158,7 +176,8 @@ export class AccountPanel {
     if (!this.account.name) return;
     const [tags, selected] = await Promise.all([api.listTags(), api.myTagIds()]);
     const chosen = new Set(selected);
-    this.profileTags.replaceChildren(...tags.filter((tag) => chosen.has(tag.id)).map((tag) => Object.assign(document.createElement('small'), { textContent: tag.name })));
+    this.profileTags.replaceChildren(...tags.filter((tag) => chosen.has(tag.id)).map(makeTagBadge));
+    if (this.adminAllowed) this.renderTagAdmin(tags);
     this.tagChoices.replaceChildren(...tags.map((tag) => {
       const label = document.createElement('label');
       const input = Object.assign(document.createElement('input'), {
@@ -177,10 +196,80 @@ export class AccountPanel {
         }
         return 'tags atualizadas.';
       }));
-      label.append(input, document.createTextNode(tag.name));
+      label.append(input, makeTagBadge(tag));
       return label;
     }));
     if (tags.length === 0) this.tagChoices.append(document.createTextNode('nenhuma tag disponível.'));
+  }
+
+  private async refreshAdminAccess(): Promise<void> {
+    this.adminAllowed = this.account.name !== null && await (await this.account.client()).isTagAdmin().catch(() => false);
+    this.adminNav.hidden = !this.adminAllowed;
+    if (this.adminAllowed) await this.refreshTags().catch(() => undefined);
+  }
+
+  private renderTagAdmin(tags: readonly Tag[]): void {
+    this.adminList.replaceChildren(...tags.map((tag) => {
+      const row = document.createElement('li');
+      row.append(makeTagBadge(tag));
+      const actions = document.createElement('div');
+      const edit = Object.assign(document.createElement('button'), { type: 'button', className: 'quiet', textContent: 'editar' });
+      edit.addEventListener('click', () => this.editTag(tag));
+      const remove = Object.assign(document.createElement('button'), { type: 'button', className: 'quiet', textContent: 'apagar', disabled: tag.protected });
+      remove.addEventListener('click', () => this.adminTask('apagando tag', async () => {
+        await (await this.account.client()).deleteTag(tag.id);
+        await this.refreshTags();
+        return 'tag apagada.';
+      }));
+      actions.append(edit, remove);
+      row.append(actions);
+      return row;
+    }));
+  }
+
+  private editTag(tag: Tag): void {
+    this.editingTag = tag.id;
+    this.adminName.value = tag.name;
+    this.adminColor.value = tag.color;
+    for (const input of this.adminIcons.querySelectorAll<HTMLInputElement>('input')) input.checked = input.value === tag.icon;
+    this.adminTitle.textContent = 'editar tag';
+    this.adminSubmit.textContent = 'salvar alterações';
+    this.adminCancel.hidden = false;
+    this.adminName.focus();
+  }
+
+  private resetTagForm(): void {
+    this.editingTag = null;
+    this.adminForm.reset();
+    this.adminColor.value = '#ffe21a';
+    this.adminIcons.querySelector<HTMLInputElement>('input[value="none"]')!.checked = true;
+    this.adminTitle.textContent = 'criar tag';
+    this.adminSubmit.textContent = 'criar tag';
+    this.adminCancel.hidden = true;
+  }
+
+  private saveTag(): void {
+    const name = this.adminName.value.trim();
+    if (!name) {
+      this.adminStatus.textContent = 'escreva um nome.';
+      return;
+    }
+    const id = this.editingTag;
+    const color = this.adminColor.value;
+    const icon = this.adminIcons.querySelector<HTMLInputElement>('input:checked')?.value ?? 'none';
+    this.adminTask(id === null ? 'criando tag' : 'salvando tag', async () => {
+      const api = await this.account.client();
+      if (id === null) await api.createTag(name, color, icon);
+      else await api.updateTag(id, name, color, icon);
+      this.resetTagForm();
+      await this.refreshTags();
+      return id === null ? 'tag criada.' : 'tag atualizada.';
+    });
+  }
+
+  private adminTask(progress: string, action: () => Promise<string>): void {
+    this.adminStatus.textContent = progress;
+    void action().then((message) => (this.adminStatus.textContent = message)).catch((error: Error) => (this.adminStatus.textContent = error.message));
   }
 
   /** Só baixa a vitrine de quem mudou desde a última vez. */
