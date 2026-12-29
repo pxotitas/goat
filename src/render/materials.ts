@@ -50,6 +50,12 @@ export const BLOCK_TEXTURES = [
   'gold',
   'nemes',
   'ice',
+  'sausage',
+  'sole',
+  'biriba',
+  'gourd',
+  'leather',
+  'steel',
 ] as const;
 /** Não recebe luz nem sombra. */
 export const GLOWING = ['lantern', 'lamp_panel', 'lava'] as const;
