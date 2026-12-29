@@ -65,6 +65,11 @@ function setSpeed(p: PlayerState, speed: number): void {
   p.vz *= speed / current;
 }
 
+export function limitHorizontalSpeed(p: PlayerState, limit = MOVE.maxSpeed): void {
+  const speed = Math.hypot(p.vx, p.vz);
+  if (speed > limit) setSpeed(p, limit);
+}
+
 /**
  * Controle no ar em duas partes: o empurrão curto do CS, que faz ganhar velocidade
  * virando o mouse, e uma correção que só recupera velocidade perdida e faz curva.
@@ -81,7 +86,7 @@ function jump(p: PlayerState, dirX: number, dirZ: number): void {
   p.grounded = false;
   const speed = Math.hypot(p.vx, p.vz);
   const forward = p.vx * dirX + p.vz * dirZ;
-  if (p.groundTicks <= MOVE.hopWindow && forward > speed * 0.5 && speed < MOVE.hopMaxSpeed) {
+  if (p.groundTicks <= MOVE.hopWindow && forward > speed * 0.5) {
     setSpeed(p, Math.min(MOVE.hopMaxSpeed, speed + MOVE.hopGain));
   }
 }

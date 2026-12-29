@@ -1,6 +1,6 @@
-import { BLAST, PLAYER } from '../sim/config';
+import { BLAST, MOVE, PLAYER } from '../sim/config';
 import { traceWorld } from '../sim/hitscan';
-import { heightOf } from '../sim/player';
+import { heightOf, limitHorizontalSpeed } from '../sim/player';
 import type { PlayerState, World } from '../sim/types';
 import type { Projectile } from '../sim/weapons';
 import type { Fighter } from './referee';
@@ -19,6 +19,7 @@ export function shove(body: PlayerState, way: Point, speed: number): void {
   body.vx += way.x * speed;
   body.vy = Math.max(body.vy, 0) + way.y * speed;
   body.vz += way.z * speed;
+  limitHorizontalSpeed(body, MOVE.impulseMaxSpeed);
   if (way.y * speed > 1) body.grounded = false;
 }
 
