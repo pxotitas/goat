@@ -6,7 +6,6 @@ export interface RemoteView extends Gear {
   x: number;
   y: number;
   z: number;
-  groundY: number;
   yaw: number;
   pitch: number;
   /** Velocidade horizontal, pra animar o passo. */
@@ -88,7 +87,7 @@ export class Interpolation {
     this.newest = hostTime;
 
     const present = new Set<number>();
-    for (const [id, x, y, z, yaw, pitch, flags, weapon, heading, gear, lean, groundY] of others) {
+    for (const [id, x, y, z, yaw, pitch, flags, weapon, heading, gear, lean] of others) {
       present.add(id);
       const track = this.tracks.get(id) ?? [];
       this.tracks.set(id, track);
@@ -121,8 +120,7 @@ export class Interpolation {
         x: mix(a.x, b.x),
         y: mix(a.y, b.y),
         z: mix(a.z, b.z),
-        groundY: mix(a.groundY, b.groundY),
-        yaw: mixAngle(a.yaw, b.yaw, t),
+         yaw: mixAngle(a.yaw, b.yaw, t),
         pitch: mix(a.pitch, b.pitch),
         speed: moving ? Math.hypot(b.x - a.x, b.z - a.z) / span : 0,
         weapon: b.weapon,

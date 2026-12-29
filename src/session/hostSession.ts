@@ -720,9 +720,9 @@ export class HostSession implements Session {
 
   private packOthers(except: number): Snapshot['others'] {
     const round = (n: number) => Math.round(n * 1e3) / 1e3;
-    return [...this.seats.values()].flatMap(({ member, state, combat, history, yaw, pitch }): Snapshot['others'] =>
+    return [...this.seats.values()].flatMap(({ member, state, combat, yaw, pitch }): Snapshot['others'] =>
       state && member.id !== except
-        ? [[member.id, round(state.x), round(state.y), round(state.z), round(yaw), round(pitch), packFlags(state, combat.health <= 0), combat.loadout[combat.slot], round(state.heading), packGear(state, combat.reload > 0), round(leanOf(state.out)), round(history.at(this.tickCount)?.groundY ?? state.y)]]
+        ? [[member.id, round(state.x), round(state.y), round(state.z), round(yaw), round(pitch), packFlags(state, combat.health <= 0), combat.loadout[combat.slot], round(state.heading), packGear(state, combat.reload > 0), round(leanOf(state.out))]]
         : [],
     );
   }

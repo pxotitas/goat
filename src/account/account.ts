@@ -77,6 +77,7 @@ export class Account {
   async setPhoto(photo: string | null): Promise<void> {
     await (await this.client()).saveShowcase({ photo });
     this.photo = photo;
+    this.onChange();
   }
 
   async deleteAccount(password: string): Promise<void> {
