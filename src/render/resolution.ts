@@ -17,7 +17,7 @@ export type Resolution = (typeof RESOLUTIONS)[number] | `${number}x${number}`;
 export function isResolution(value: unknown): value is Resolution {
   if (typeof value !== 'string') return false;
   if ((RESOLUTIONS as readonly string[]).includes(value)) return true;
-  const match = /^(\\d{3,4})x(\\d{3,4})$/.exec(value);
+  const match = /^(\d{3,4})x(\d{3,4})$/.exec(value);
   if (!match) return false;
   const [width, height] = match.slice(1).map(Number);
   return width >= 320 && width <= MAX_SIDE && height >= 200 && height <= MAX_SIDE;

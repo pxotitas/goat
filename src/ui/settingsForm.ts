@@ -121,7 +121,7 @@ export function bindSettings(settings: Settings, audio: GameAudio): SettingsForm
   fillers.push(showResolution);
   resolution.addEventListener('change', () => {
     if (resolution.value === 'custom') {
-      if (RESOLUTIONS.some((value) => value === settings.resolution)) settings.resolution = '1280x720';
+      if (RESOLUTIONS.some((value) => value === settings.resolution)) settings.resolution = '1365x768';
     } else settings.resolution = resolution.value as Settings['resolution'];
     fill();
     commit();
