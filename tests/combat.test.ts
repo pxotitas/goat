@@ -205,10 +205,10 @@ describe('raio', () => {
     expect(traceShot(world, aimRay(0, 4.5, 0, 0, 0), 100, [target]).hit?.id).toBe(2);
   });
 
-  it('impulsos não passam do limite horizontal', () => {
-    const body = { ...createPlayer(0, 0, 0), vx: MOVE.impulseMaxSpeed * 0.9 };
-    shove(body, { x: 1, y: 0, z: 0 }, MOVE.impulseMaxSpeed);
-    expect(Math.hypot(body.vx, body.vz)).toBeCloseTo(MOVE.impulseMaxSpeed);
+  it('mantém a força original dos impulsos', () => {
+    const body = createPlayer(0, 0, 0);
+    shove(body, { x: 1, y: 0, z: 0 }, 15);
+    expect(body.vx).toBe(15);
   });
 });
 

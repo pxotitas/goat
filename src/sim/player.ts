@@ -65,16 +65,6 @@ function setSpeed(p: PlayerState, speed: number): void {
   p.vz *= speed / current;
 }
 
-export function limitVelocity(p: PlayerState, limit: number): void {
-  const speed = Math.hypot(p.vx, p.vy, p.vz);
-  if (speed > limit) {
-    const scale = limit / speed;
-    p.vx *= scale;
-    p.vy *= scale;
-    p.vz *= scale;
-  }
-}
-
 /**
  * Controle no ar em duas partes: o empurrão curto do CS, que faz ganhar velocidade
  * virando o mouse, e uma correção que só recupera velocidade perdida e faz curva.

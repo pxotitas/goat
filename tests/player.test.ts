@@ -107,8 +107,8 @@ describe('movimento', () => {
     expect(speedOf(player)).toBeCloseTo(MOVE.runSpeed, 1);
   });
 
-  it('bhop reduz um impulso acima do limite para a velocidade máxima do pulo', () => {
-    const player = { ...createPlayer(0, 0, 0), grounded: true, groundTicks: 1, vz: -MOVE.impulseMaxSpeed };
+  it('bhop limita a velocidade a 500 unidades', () => {
+    const player = { ...createPlayer(0, 0, 0), grounded: true, groundTicks: 1, vz: -MOVE.hopMaxSpeed * 1.2 };
     stepPlayer(player, { ...idle, forward: 1, jump: true }, splitColliders([ground]), TICK);
     expect(speedOf(player)).toBeCloseTo(MOVE.hopMaxSpeed, 1);
   });
