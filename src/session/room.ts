@@ -283,8 +283,9 @@ class HostRoom implements Room {
           sent.add(member.id);
           return member;
         }
-        const { photo: _photo, ...rest } = member;
-        return rest;
+        const update = { ...member };
+        delete update.photo;
+        return update;
       });
       this.sentProfiles.set(guest, sent);
       this.tell(guest, { type: 'members', members: update });
