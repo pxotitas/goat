@@ -131,7 +131,7 @@ export function bindSettings(settings: Settings, audio: GameAudio): SettingsForm
     const width = customWidth.valueAsNumber;
     const height = customHeight.valueAsNumber;
     if (!Number.isInteger(width) || !Number.isInteger(height) || width < 320 || width > 4096 || height < 200 || height > 4096) return;
-    settings.resolution = `${width}x${height}`;
+    settings.resolution = `${width}x${height}` as Settings['resolution'];
     commit();
   };
   customWidth.addEventListener('change', setCustomResolution);
