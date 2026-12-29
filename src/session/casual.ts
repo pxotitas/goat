@@ -105,8 +105,8 @@ export class Casual {
     return this.economy.finish(outcome, players);
   }
 
-  resetWeapons(melee: number): CombatState {
-    return createCombat([melee, STARTER, melee, melee, melee]);
+  resetWeapons(melee: number, before: CombatState): CombatState {
+    return { ...createCombat([melee, STARTER, melee, melee, melee]), health: before.health, shots: before.shots };
   }
 
   resetMatch(): void {
