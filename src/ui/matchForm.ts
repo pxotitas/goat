@@ -59,7 +59,7 @@ export class MatchForm {
       this.show();
     }, visibility)));
     find('#create-change-map').addEventListener('change', (e) => this.change({ changeMap: (e.target as HTMLInputElement).checked }));
-    find('#create-spawn-shield').append(...[0, 1, 2, 3, 5, 10].map((seconds) => this.chip('spawn-shield', String(seconds), () => this.change({ spawnShield: seconds }))));
+    find('#create-spawn-shield').append(...Array.from({ length: 11 }, (_, seconds) => this.chip('spawn-shield', `${seconds}s`, () => this.change({ spawnShield: seconds }), String(seconds))));
     this.submit.addEventListener('click', () => this.onSubmit({ map: this.map, rules: this.rules, visibility: this.visibility }));
     find('#create-back').addEventListener('click', () => this.onBack());
     this.show();

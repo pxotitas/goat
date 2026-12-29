@@ -51,14 +51,22 @@ export class ProfileCard {
     find('#profile-role-save').addEventListener('click', () => {
       const name = this.profileName;
       if (!name) return;
+      const status = find<HTMLElement>('#profile-role-status');
       this.run('salvando cargos', async () => {
-        const ids = [...this.roleOptions.querySelectorAll<HTMLInputElement>('input:checked')].map((input) => Number(input.value));
-        await (await this.account.client()).assignProfileTags(name, ids);
-        const selected = this.roleTags.filter((tag) => ids.includes(tag.id));
-        this.tags.replaceChildren(...selected.map(makeTagBadge));
-        document.dispatchEvent(new CustomEvent('goat:profile-tags-changed', { detail: { name, tags: selected } }));
-        this.roleMenu.hidden = true;
-        return 'cargos atualizados.';
+        status.textContent = 'salvando...';
+        try {
+          const ids = [...this.roleOptions.querySelectorAll<HTMLInputElement>('input:checked')].map((input) => Number(input.value));
+          await (await this.account.client()).assignProfileTags(name, ids);
+          const selected = this.roleTags.filter((tag) => ids.includes(tag.id));
+          this.tags.replaceChildren(...selected.map(makeTagBadge));
+          document.dispatchEvent(new CustomEvent('goat:profile-tags-changed', { detail: { name, tags: selected } }));
+          this.roleMenu.hidden = true;
+          status.textContent = 'cargos atualizados.';
+          return 'cargos atualizados.';
+        } catch (error) {
+          status.textContent = error instanceof Error ? error.message : 'não deu pra salvar os cargos.';
+          throw error;
+        }
       });
     });
     this.friend.addEventListener('click', (e) => {
