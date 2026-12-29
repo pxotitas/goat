@@ -258,7 +258,7 @@ export class HostSession implements Session {
     const count = (team: Team) => this.members.filter((m) => m.team === team).length;
     const team = count('red') < count('blue') ? 'red' : 'blue';
     return {
-      member: { id, name, team, character, verified: false, playing: false, ping: 0, kills: 0, deaths: 0 },
+      member: { id, name, team, character, verified: false, playing: false, ping: 0, kills: 0, deaths: 0, tags: [], photo: null },
       state: null,
       combat: createCombat(DEFAULT_LOADOUT),
       loadout: DEFAULT_LOADOUT,
@@ -282,12 +282,21 @@ export class HostSession implements Session {
     };
   }
 
-  addMember(name: string, character = 0, verified = false): Member {
+  addMember(name: string, character = 0, verified = false, tags: string[] = [], photo: string | null = null): Member {
     const id = this.nextId++;
     const seat = this.createSeat(id, name, character);
     seat.member.verified = verified;
+    seat.member.tags = tags;
+    seat.member.photo = photo;
     this.seats.set(id, seat);
     return seat.member;
+  }
+
+  setProfile(id: number, tags: string[], photo: string | null): void {
+    const member = this.seats.get(id)?.member;
+    if (!member) return;
+    member.tags = tags;
+    member.photo = photo;
   }
 
   addDummy(name: string, team: Team, character: number, brain: Brain, loadout: Loadout = DEFAULT_LOADOUT): void {

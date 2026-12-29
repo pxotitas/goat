@@ -37,6 +37,8 @@ export interface Member {
   ping: number;
   kills: number;
   deaths: number;
+  tags?: string[];
+  photo?: string | null;
 }
 
 /** Teclas e mira de um tick. */
@@ -331,6 +333,8 @@ function readMembers(data: unknown): Member[] | null {
     ping: count(m.ping),
     kills: count(m.kills),
     deaths: count(m.deaths),
+    tags: Array.isArray(m.tags) ? m.tags.filter((tag): tag is string => typeof tag === 'string' && /^[a-z0-9][a-z0-9 _-]{0,19}$/i.test(tag)).slice(0, 20) : [],
+    ...(typeof m.photo === 'string' && m.photo.length <= 20000 && /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/]+=*$/.test(m.photo) ? { photo: m.photo } : {}),
   }));
 }
 

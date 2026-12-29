@@ -66,11 +66,21 @@ export class Scoreboard {
     const rich = list.some(({ id }) => money.has(id));
     for (const title of rich ? [...COLUMNS, 'dinheiro'] : COLUMNS) head.append(Object.assign(document.createElement('th'), { textContent: title, scope: 'col' }));
     const body = table.createTBody();
-    for (const { id, name, character, kills, deaths, ping } of list) {
+    for (const { id, name, character, kills, deaths, ping, tags, photo } of list) {
       const row = body.insertRow();
       row.classList.toggle('self', id === selfId);
       row.classList.toggle('dead', dead.has(id));
-      row.insertCell().append(Object.assign(new Image(), { src: this.portraits[character], alt: '' }), name);
+      const face = Object.assign(new Image(), { src: photo ?? this.portraits[character], alt: '' });
+      const label = document.createElement('span');
+      label.className = 'score-name';
+      label.append(name);
+      if (tags?.length) {
+        const badges = document.createElement('span');
+        badges.className = 'score-tags';
+        for (const tag of tags) badges.append(Object.assign(document.createElement('small'), { textContent: tag }));
+        label.append(badges);
+      }
+      row.insertCell().append(face, label);
       for (const value of [kills, deaths, kills - deaths]) row.insertCell().textContent = String(value);
       const latency = row.insertCell();
       latency.textContent = ping > 0 ? `${ping} ms` : id === 0 ? 'host' : '-';
