@@ -4,7 +4,7 @@ import { isTouch } from '../browser/device';
 import { BOT_LEVELS, type BotLevel } from '../bots/skills';
 import { FRAME_LIMITS, type FrameLimit } from '../loop';
 import { GRAPHICS, type Graphics } from '../render/quality';
-import { isResolution, RESOLUTIONS, type Resolution } from '../render/resolution';
+import { isResolution, type Resolution } from '../render/resolution';
 
 export interface Settings {
   graphics: Graphics;
