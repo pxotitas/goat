@@ -4,7 +4,7 @@ import { isTouch } from '../browser/device';
 import { BOT_LEVELS, type BotLevel } from '../bots/skills';
 import { FRAME_LIMITS, type FrameLimit } from '../loop';
 import { GRAPHICS, type Graphics } from '../render/quality';
-import { RESOLUTIONS, type Resolution } from '../render/resolution';
+import { isResolution, RESOLUTIONS, type Resolution } from '../render/resolution';
 
 export interface Settings {
   graphics: Graphics;
@@ -61,7 +61,7 @@ export function loadSettings(): Settings {
     // Sem opções salvas ou arquivo estragado: usa o padrão.
   }
   const settings = { ...DEFAULTS, ...saved, mix: cleanMix(saved.mix) };
-  if (!RESOLUTIONS.includes(settings.resolution)) settings.resolution = DEFAULTS.resolution;
+  if (!isResolution(settings.resolution)) settings.resolution = DEFAULTS.resolution;
   if (!GRAPHICS.includes(settings.graphics)) settings.graphics = DEFAULTS.graphics;
   if (!BOT_LEVELS.includes(settings.bots)) settings.bots = DEFAULTS.bots;
   if (!FRAME_LIMITS.includes(settings.fps)) settings.fps = DEFAULTS.fps;

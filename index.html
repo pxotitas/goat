@@ -442,6 +442,12 @@
             <label for="resolution">resolução</label>
             <select id="resolution"></select>
           </div>
+          <div class="row" id="custom-resolution-row" hidden>
+            <label for="custom-width">tamanho personalizado</label>
+            <input id="custom-width" type="number" min="320" max="4096" step="1" aria-label="largura" />
+            <span>×</span>
+            <input id="custom-height" type="number" min="200" max="4096" step="1" aria-label="altura" />
+          </div>
           <div class="row">
             <label for="fps">quadros por segundo</label>
             <select id="fps"></select>
