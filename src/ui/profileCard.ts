@@ -94,6 +94,7 @@ export class ProfileCard {
     this.roles.hidden = true;
     this.roleMenu.hidden = true;
     this.roleOptions.replaceChildren();
+    if (this.friend.open) this.friend.close();
     this.friend.showModal();
     void this.prepareRoles(name);
   }
