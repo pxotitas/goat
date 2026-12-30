@@ -1,4 +1,8 @@
 import type { KillEvent } from '../combat/events';
+import { BOT_KITS } from '../bots/arms';
+import { BOTS } from '../bots/config';
+import type { Navigator } from '../bots/navigator';
+import { Squad } from '../bots/squad';
 import { findMap, mapsFor } from '../map';
 import type { GameMap } from '../map/types';
 import { ATTEMPTS } from '../net/dial';
@@ -24,7 +28,9 @@ import { ClientSession } from './clientSession';
 import { HostSession } from './hostSession';
 import type { MatchRules } from './match';
 import type { LocalInput, Session, SessionHooks } from './session';
-import { newSeed } from './solo';
+import { CREW, newSeed } from './solo';
+import { addRaceBots } from './soloRace';
+import type { World } from '../sim/types';
 
 const MEMBERS_EVERY_MS = 2000;
 const REFUSALS = {
@@ -112,6 +118,8 @@ class HostRoom implements Room {
   private readonly waiting = new Set<Guest>();
   private readonly ids = new Map<Guest, { id: number; heardAt: number; switchedAt: number; second: number; received: number; said: number[] }>();
   private readonly sentProfiles = new Map<Guest, Set<number>>();
+  private squad: Squad | null = null;
+  private botIds = new Set<number>();
   private readonly timer = setInterval(() => this.housekeeping(), MEMBERS_EVERY_MS);
 
   constructor(
@@ -122,8 +130,10 @@ class HostRoom implements Room {
     private readonly hooks: SessionHooks,
     private readonly events: RoomEvents,
     private readonly gate: Gate,
+    private readonly navigate: (map: GameMap, world: World) => Promise<Navigator>,
   ) {
     this.session = this.createSession(map);
+    this.addBots(this.session);
   }
 
   get code(): string {
@@ -149,7 +159,20 @@ class HostRoom implements Room {
   }
 
   private createSession(map: GameMap): HostSession {
-    return new HostSession(map, newSeed(), this.self, this.local, this.hooks, {
+    let session: HostSession;
+    let squad: Squad | null = null;
+    if (this.rules.bots && this.rules.mode !== 'kart') {
+      squad = new Squad(() => this.rules.botLevel, () => {
+        void this.navigate(map, session.world).then(
+          (navigator) => {
+            if (this.session === session && squad) squad.navigator = navigator;
+          },
+          (error: unknown) => console.error(error),
+        );
+      });
+    }
+    this.squad = squad;
+    session = new HostSession(map, newSeed(), this.self, this.local, squad?.listen(this.hooks) ?? this.hooks, {
       onSnapshot: (forMember) => {
         for (const [guest, { id }] of this.ids) {
           const snapshot = forMember(id);
@@ -160,6 +183,18 @@ class HostRoom implements Room {
       // Espera o tick acabar: trocar a partida no meio dele deixaria metade de cada uma.
       onMatchOver: () => queueMicrotask(() => this.changeMap(this.nextMap())),
     }, false, this.rules);
+    return session;
+  }
+
+  private addBots(session: HostSession): void {
+    if (!this.rules.bots) return;
+    const ids = this.rules.mode === 'kart'
+      ? addRaceBots(session, this.rules.botLevel)
+      : CREW.slice(0, BOTS.count).map((bot, i) => {
+        session.addDummy(bot.name, 'red', bot.look, this.squad!.brain(i), BOT_KITS[i]);
+        return session.members.at(-1)!.id;
+      });
+    this.botIds = new Set(ids);
   }
 
   private nextMap(): GameMap {
@@ -328,7 +363,10 @@ class HostRoom implements Room {
     if (!mapsFor(this.rules.mode).includes(map)) this.rules = { ...this.rules, mode: map.track ? 'kart' : 'mata-mata' };
     const next = this.createSession(map);
     next.adopt(this.session);
+    for (const id of this.botIds) next.removeMember(id);
+    this.botIds.clear();
     this.session = next;
+    this.addBots(next);
     const { epoch, seed } = next;
     for (const guest of this.ids.keys()) this.tell(guest, { type: 'map', epoch, map: map.id, seed });
     this.events.onSession(next);
@@ -479,8 +517,8 @@ class ClientRoom implements Room {
   }
 }
 
-export async function hostRoom(map: GameMap, rules: MatchRules, self: Identity, local: LocalInput, hooks: SessionHooks, events: RoomEvents, gate: Gate): Promise<Room> {
-  const room = new HostRoom(map, rules, identityOf(self), local, hooks, events, gate);
+export async function hostRoom(map: GameMap, rules: MatchRules, self: Identity, local: LocalInput, hooks: SessionHooks, events: RoomEvents, gate: Gate, navigate: (map: GameMap, world: World) => Promise<Navigator>): Promise<Room> {
+  const room = new HostRoom(map, rules, identityOf(self), local, hooks, events, gate, navigate);
   await room.open();
   return room;
 }
