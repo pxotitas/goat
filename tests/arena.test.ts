@@ -278,6 +278,11 @@ describe('partida', () => {
     expect(cleanRules(null)).toEqual(DEFAULT_RULES);
     expect(cleanRules({ rounds: 999, minutes: -3, mode: 'x' })).toEqual({ ...DEFAULT_RULES, rounds: 24 });
   });
+
+  it('salva bots e aceita só as três dificuldades de sala', () => {
+    expect(cleanRules({ bots: true, botLevel: 'difícil' })).toMatchObject({ bots: true, botLevel: 'difícil' });
+    expect(cleanRules({ bots: true, botLevel: 'parado' }).botLevel).toBe('normal');
+  });
 });
 
 describe('janela de casa', () => {
