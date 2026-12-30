@@ -116,3 +116,5 @@ no navegador:
 3. dois pcs em internets diferentes. **só esse teste prova que funciona.**
 
 pra usar um servidor de salas próprio, rode `npx peer --port 9000` e faça o build com `VITE_PEER_SERVER=http://localhost:9000/`.
+
+se o TURN público do PeerJS falhar para alguns convidados, configure um TURN próprio no build com `VITE_TURN_URL`, `VITE_TURN_USERNAME` e `VITE_TURN_CREDENTIAL`. O jogo mantém os servidores padrão e acrescenta esse relay. Use credenciais temporárias: variáveis `VITE_*` ficam visíveis no JavaScript publicado, então nunca coloque uma senha permanente nelas.
