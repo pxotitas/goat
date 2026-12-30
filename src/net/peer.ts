@@ -27,7 +27,7 @@ function serverOptions(relayOnly: boolean, ice: RTCConfiguration): PeerOptions {
 }
 
 async function openPeer(id?: string, relayOnly = false): Promise<Peer> {
-  const ice = await iceConfig();
+  const ice = iceConfig();
   return new Promise((resolve, reject) => {
     const peer = id ? new Peer(id, serverOptions(relayOnly, ice)) : new Peer(serverOptions(relayOnly, ice));
     const timer = setTimeout(() => fail(new NetError('o servidor de salas não respondeu. tente de novo.')), CONNECT_TIMEOUT);
