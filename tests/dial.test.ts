@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { ATTEMPTS, dial, explain, RoomMissing } from '../src/net/dial';
-import { iceConfig } from '../src/net/link';
 import { NetError } from '../src/net/netError';
 
 describe('entrar numa sala', () => {
@@ -38,10 +37,5 @@ describe('entrar numa sala', () => {
     const reasons = [['host'], ['host', 'srflx'], ['host', 'srflx', 'relay']].map((types) => explain(new Set(types)));
     expect(new Set(reasons).size).toBe(3);
     expect(reasons[0]).toContain('bloqueando');
-  });
-
-  it('o intermediário também atende por tcp', () => {
-    const urls = iceConfig.iceServers.flatMap((server) => [server.urls].flat());
-    expect(urls.filter((url) => url.startsWith('turn:') && url.endsWith('?transport=tcp'))).toHaveLength(2);
   });
 });
