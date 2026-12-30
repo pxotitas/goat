@@ -174,11 +174,10 @@ export class MatchForm {
     check('create-visibility', this.visibility);
     find<HTMLInputElement>('#create-change-map').checked = changeMap;
     check('create-spawn-shield', String(spawnShield));
-    check('bots', String(bots));
-    check('bot-level', botLevel);
+    check('create-bots', String(bots));
+    check('create-bot-level', botLevel);
     find<HTMLElement>('#create-shield-row').hidden = racing;
-    find<HTMLElement>('#create-bots-row').hidden = racing;
-    find<HTMLElement>('#create-bot-level-row').hidden = racing || !bots;
+    find<HTMLElement>('#create-bot-level-row').hidden = !bots;
     this.rotation.hidden = !changeMap || racing;
     find('#create-rounds-title').textContent = racing ? 'voltas' : 'rounds';
     find<HTMLElement>('#create-minutes').parentElement!.hidden = racing;
@@ -188,6 +187,6 @@ export class MatchForm {
     find<HTMLElement>('#create-who').hidden = this.inRoom;
     this.submit.disabled = locked || this.busy;
     this.submit.textContent = this.inRoom ? 'trocar e recomeçar' : 'criar partida';
-    this.summary.textContent = `${mode} em ${this.map.name}, ${racing ? `${rounds} ${rounds === 1 ? 'volta' : 'voltas'}` : `${rounds} ${rounds === 1 ? 'round' : 'rounds'} de ${minutes} min`}${this.inRoom ? '' : `, sala ${NAMES[this.visibility]}`}`;
+    this.summary.textContent = `${mode} em ${this.map.name}, ${racing ? `${rounds} ${rounds === 1 ? 'volta' : 'voltas'}` : `${rounds} ${rounds === 1 ? 'round' : 'rounds'} de ${minutes} min`}${this.inRoom ? '' : `, sala ${NAMES[this.visibility]}`}${bots ? `, bots ${botLevel}` : ''}`;
   }
 }
