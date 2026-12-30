@@ -11,7 +11,11 @@ const RELAY_BY_TCP = util.defaultConfig.iceServers.flatMap((server) => {
   return urls.length > 0 ? [{ ...server, urls: urls.map((url) => `${url}?transport=tcp`) }] : [];
 });
 
-export const iceConfig = { ...util.defaultConfig, iceServers: [...util.defaultConfig.iceServers, EXTRA_STUN, ...RELAY_BY_TCP] };
+const customTurn = import.meta.env.VITE_TURN_URL && import.meta.env.VITE_TURN_USERNAME && import.meta.env.VITE_TURN_CREDENTIAL
+  ? [{ urls: import.meta.env.VITE_TURN_URL, username: import.meta.env.VITE_TURN_USERNAME, credential: import.meta.env.VITE_TURN_CREDENTIAL }]
+  : [];
+
+export const iceConfig = { ...util.defaultConfig, iceServers: [...util.defaultConfig.iceServers, EXTRA_STUN, ...RELAY_BY_TCP, ...customTurn] };
 
 /** O estado da partida envelhece rápido: pacote perdido não é reenviado, o próximo já traz tudo. */
 export function openStateChannel(connection: DataConnection): RTCDataChannel {
