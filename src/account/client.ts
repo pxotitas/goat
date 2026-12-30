@@ -221,8 +221,8 @@ export class AccountClient {
 
   async claimSession(onConflict: () => void): Promise<(() => Promise<void>) | null> {
     const key = 'goat-account-session';
-    const token = sessionStorage.getItem(key) ?? crypto.randomUUID();
-    sessionStorage.setItem(key, token);
+    const token = localStorage.getItem(key) ?? sessionStorage.getItem(key) ?? crypto.randomUUID();
+    localStorage.setItem(key, token);
     if (!(await this.call<boolean>('claim_account_session', { session_token: token }))) return null;
     let released = false;
     let checking = false;
