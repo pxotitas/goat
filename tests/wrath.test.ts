@@ -30,16 +30,23 @@ const toward = (body: number, time: number): Ray => {
 };
 
 describe('atirar no céu', () => {
-  it.each([['sol', 0, DAY], ['lua', 1, NIGHT]] as const)('%s revida e mata quem atirou, mesmo protegido', (_, body, time) => {
+  it.each([['sol', 0, DAY], ['lua', 1, NIGHT]] as const)('%s respeita a proteção de spawn', (_, body, time) => {
     const { wrath, fighter } = setup(time);
     wrath.provoke(3, RIFLE, [toward(body, time)], 0);
     expect(wrath.view).toEqual([1, body, 3, 0]);
-    expect(wrath.step(WRATH.charge - 1, [fighter]).kills).toEqual([]);
+    const { kills, hits } = wrath.step(WRATH.charge, [fighter]);
+    expect(kills).toEqual([]);
+    expect(hits).toEqual([]);
+    expect(fighter.combat.health).toBe(100);
+  });
+
+  it('acerta quem já está sem proteção', () => {
+    const { wrath, fighter } = setup(DAY);
+    fighter.shieldUntil = 0;
+    wrath.provoke(3, RIFLE, [toward(0, DAY)], 0);
     const { kills } = wrath.step(WRATH.charge, [fighter]);
     expect(kills).toEqual([{ killer: 3, victim: 3, weapon: weaponIndex('ceu'), head: false }]);
     expect(fighter.combat.health).toBe(0);
-    wrath.step(WRATH.charge + WRATH.fade, [fighter]);
-    expect(wrath.view).toBeNull();
   });
 
   it('errar, usar faca ou mirar em quem está escondido não conta', () => {
