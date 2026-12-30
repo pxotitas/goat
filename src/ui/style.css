@@ -90,6 +90,22 @@ button:disabled {
   background: rgb(8 3 3 / 0.66);
 }
 
+#version {
+  position: fixed;
+  right: calc(12px + env(safe-area-inset-right, 0px));
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  margin: 0;
+  padding: 4px 12px 6px;
+  background: rgb(12 6 5 / 0.6);
+  font-size: 14px;
+  clip-path: var(--notch);
+  pointer-events: none;
+}
+
+#menu:not([data-state='paused']) #version {
+  display: none;
+}
+
 #menu[data-state='closed'],
 #menu[data-state='paused'] :is(#art, #map-panel),
 #menu[data-state='home'] #home {
