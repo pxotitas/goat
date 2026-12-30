@@ -1,4 +1,4 @@
-import { CircleGeometry, Group, Mesh, MeshBasicMaterial, Vector3, type DataArrayTexture, type ShaderMaterial, type Sprite } from 'three';
+import { CircleGeometry, Euler, Group, Matrix4, Mesh, MeshBasicMaterial, Vector3, type DataArrayTexture, type ShaderMaterial, type Sprite } from 'three';
 import type { Team } from '../map/types';
 import type { RemoteView } from '../net/interpolation';
 import type { Member } from '../net/protocol';
@@ -11,6 +11,8 @@ import { characterGeometry, characterMounts } from './characterModel';
 import { createBlockMaterial, applyLook, type Lighting, type Look } from './blockMaterial';
 import type { RideMeshes } from './rideMeshes';
 import type { Death } from './deathPose';
+import { twirl, whirlAngle } from './meleeMoves';
+import { WEAPONS } from '../sim/weapons';
 import { modelOf, pairOffset, weaponGeometry } from './weaponMesh';
 import { createNameTag, disposeNameTag, shouldShowNameTag } from './nameTag';
 
@@ -20,6 +22,7 @@ interface Avatar {
   material: ShaderMaterial;
   gun: Mesh;
   offGun: Mesh;
+  whirl: Mesh;
   shadow: Mesh;
   rig: AvatarRig;
   tag: Sprite;
@@ -75,15 +78,16 @@ export class Avatars {
     const body = new Mesh(characterGeometry(character, team), material);
     const gun = new Mesh(undefined, this.gunMaterial);
     const offGun = new Mesh(undefined, this.gunMaterial);
-    gun.matrixAutoUpdate = offGun.matrixAutoUpdate = false;
-    body.add(gun, offGun);
+    const whirl = new Mesh(undefined, this.gunMaterial);
+    gun.matrixAutoUpdate = offGun.matrixAutoUpdate = whirl.matrixAutoUpdate = false;
+    body.add(gun, offGun, whirl);
     const shadow = new Mesh(this.blob, this.blobMaterial);
     shadow.position.y = 0.02;
     const tag = createNameTag(name, team);
     const root = new Group();
     root.add(body, shadow, tag);
     this.group.add(root);
-    return { root, body, material, gun, offGun, shadow, rig, tag, look, team, weapon: -1, x: 0, z: 0, hidden: false };
+    return { root, body, material, gun, offGun, whirl, shadow, rig, tag, look, team, weapon: -1, x: 0, z: 0, hidden: false };
   }
 
   private remove(id: number): void {
@@ -117,11 +121,12 @@ export class Avatars {
         this.deaths.delete(view.id);
       }
       avatar.hidden = hidden.has(view.id);
-      const { root, body, rig, tag, shadow, gun, offGun } = avatar;
+      const { root, body, rig, tag, shadow, gun, offGun, whirl } = avatar;
       if (avatar.weapon !== view.weapon) {
         avatar.weapon = view.weapon;
         gun.geometry = weaponGeometry(view.weapon, 'right');
         if (pairOffset(view.weapon) !== null) offGun.geometry = weaponGeometry(view.weapon, 'left');
+        if (modelOf(view.weapon).whirl) whirl.geometry = weaponGeometry(view.weapon, 'whirl');
       }
       const ahead = (avatar.x - view.x) * Math.sin(view.yaw) + (avatar.z - view.z) * Math.cos(view.yaw);
       const aside = (view.x - avatar.x) * Math.cos(view.yaw) - (view.z - avatar.z) * Math.sin(view.yaw);
@@ -141,6 +146,11 @@ export class Avatars {
       gun.visible = !view.dead && armed;
       offGun.matrix.copy(rig.offWeapon.matrixWorld);
       offGun.visible = gun.visible && pairOffset(view.weapon) !== null;
+      const spin = twirl(WEAPONS[view.weapon].id, rig.time);
+      gun.matrix.multiply(new Matrix4().makeRotationFromEuler(new Euler(spin.rx, spin.ry, spin.rz)));
+      const pivot = modelOf(view.weapon).whirl?.pivot;
+      whirl.visible = gun.visible && pivot !== undefined;
+      if (pivot) whirl.matrix.copy(gun.matrix).multiply(new Matrix4().makeTranslation(0, ...pivot)).multiply(new Matrix4().makeRotationZ(whirlAngle(rig.time)));
       if (rider) root.position.copy(rider.at);
       else root.position.set(view.x, view.y, view.z);
       body.rotation.set(lean?.pitch ?? 0, lean?.yaw ?? (rider && !armed ? rider.legs : view.carried ? view.heading : view.yaw), 0, 'YXZ');

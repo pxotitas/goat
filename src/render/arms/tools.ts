@@ -7,6 +7,12 @@ const M = 'gun_metal';
 
 const WOOD = 'oak_planks';
 
+/** thumb: pra que lado fica o dedão. */
+const boxingGlove = (thumb: -1 | 1): ReturnType<WeaponModel['parts']> => [
+  ['wool_red', 1.1, body(0.11, 0.11, 0.14, 0, 0.055, -0.1), body(0.045, 0.07, 0.08, 0.06 * thumb, 0.045, -0.06)],
+  ['wool_white', 1.1, bar(0.098, 0.098, 0.05, 0, 0, -0.005)],
+];
+
 export const TOOLS: Record<string, WeaponModel> = {
   frigideira: {
     support: null, muzzle: [0, -0.4],
@@ -36,10 +42,8 @@ export const TOOLS: Record<string, WeaponModel> = {
   },
   'luva-de-boxe': {
     support: [-0.4, 0, -0.02], muzzle: [0, -0.16],
-    parts: () => [0, -0.4].flatMap((x): ReturnType<WeaponModel['parts']> => [
-      ['wool_red', 1.1, body(0.11, 0.11, 0.14, x, 0.055, -0.1), body(0.045, 0.07, 0.08, x + (x ? 0.06 : -0.06), 0.045, -0.06)],
-      ['wool_white', 1.1, bar(0.098, 0.098, 0.05, x, 0, -0.005)],
-    ]),
+    parts: () => boxingGlove(-1),
+    offHand: () => boxingGlove(1),
   },
   'guarda-chuva': {
     support: null, muzzle: [0, -0.66],

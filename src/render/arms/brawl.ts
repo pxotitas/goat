@@ -55,10 +55,17 @@ export const BRAWL: Record<string, WeaponModel> = {
   linguica: {
     support: null, muzzle: [0.03, -0.4],
     parts: () => [
-      ['sausage', 1.15, link(0, 0.08, 0), link(0.02, -0.17, 0.35)],
-      ['wool_white', 0.9, tube(0.006, -0.18, -0.09, 0.008), ...[0.085, -0.1].map((z) => tube(0.009, z - 0.004, z + 0.01, 0))],
+      ['sausage', 1.15, link(0, 0.08, 0)],
+      ['wool_white', 0.9, ...[0.085, -0.1].map((z) => tube(0.009, z - 0.004, z + 0.01, 0))],
       ['clay', 0.7, ...[0.03, -0.02, -0.06].map((z) => bar(0.05, 0.006, 0.008, 0, 0.008, z, 0.6))],
     ],
+    whirl: {
+      pivot: [0, -0.11],
+      parts: () => [
+        ['wool_white', 0.9, bar(0.012, 0.05, 0.012, 0, -0.025, 0)],
+        ['sausage', 1.15, lathe([[0.006, 0], [0.022, 0.02], [0.024, 0.1], [0.022, 0.16], [0.006, 0.18]], 8, 7).rotateX(Math.PI).translate(0, -0.045, 0)],
+      ],
+    },
   },
   'taco-de-sinuca': {
     support: [0, 0, -0.32], muzzle: [0, -1.02],

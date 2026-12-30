@@ -8,6 +8,8 @@ export interface WeaponModel {
   muzzle: readonly [y: number, z: number];
   /** Par de armas: parts é a da direita, e esta é a da esquerda. support[0] separa as duas. */
   offHand?: () => Dress[];
+  /** Parte que gira sozinha em volta do próprio eixo de frente, presa em [y, z]. Montada em volta da origem. */
+  whirl?: { pivot: readonly [y: number, z: number]; parts: () => Dress[] };
 }
 
 const D = 'gun_dark';
