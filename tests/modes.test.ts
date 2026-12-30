@@ -37,9 +37,13 @@ function room(mode: MatchMode) {
 
 describe('proteção de spawn', () => {
   it('usa os segundos configurados na sala', () => {
-    const host = new HostSession(vila, 1, { name: 'azul', character: 0 }, { read: () => ({ pitch: 0, input: IDLE_INPUT }) }, hooks, undefined, false, { ...DEFAULT_RULES, spawnShield: 5 });
+    const input = { ...IDLE_INPUT, fire: true };
+    const host = new HostSession(vila, 1, { name: 'azul', character: 0 }, { read: () => ({ pitch: 0, input }) }, hooks, undefined, false, { ...DEFAULT_RULES, spawnShield: 5 });
     host.enter();
-    expect(host['seats'].get(0)!.shieldUntil).toBe(5 * TICK_RATE);
+    const seat = host['seats'].get(0)!;
+    expect(seat.shieldUntil).toBe(5 * TICK_RATE);
+    host.advance(1);
+    expect(seat.shieldUntil).toBe(5 * TICK_RATE);
   });
 });
 
