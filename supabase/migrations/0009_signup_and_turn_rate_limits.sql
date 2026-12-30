@@ -16,3 +16,5 @@ $$;
 
 revoke all on function public.count_turn_credentials(text) from public, anon, authenticated;
 grant execute on function public.count_turn_credentials(text) to service_role;
+
+notify pgrst, 'reload schema';
