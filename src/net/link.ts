@@ -1,4 +1,5 @@
 import { util, type DataConnection } from 'peerjs';
+import { PUBLISHABLE_KEY, SUPABASE_URL } from '../account/client';
 
 /** Canal combinado dos dois lados, então não precisa de outra conexão só pra ele. */
 const STATE_CHANNEL = 100;
@@ -11,11 +12,26 @@ const RELAY_BY_TCP = util.defaultConfig.iceServers.flatMap((server) => {
   return urls.length > 0 ? [{ ...server, urls: urls.map((url) => `${url}?transport=tcp`) }] : [];
 });
 
-const customTurn = import.meta.env.VITE_TURN_URL && import.meta.env.VITE_TURN_USERNAME && import.meta.env.VITE_TURN_CREDENTIAL
-  ? [{ urls: import.meta.env.VITE_TURN_URL, username: import.meta.env.VITE_TURN_USERNAME, credential: import.meta.env.VITE_TURN_CREDENTIAL }]
-  : [];
+const DEFAULT_ICE = { ...util.defaultConfig, iceServers: [...util.defaultConfig.iceServers, EXTRA_STUN, ...RELAY_BY_TCP] };
 
-export const iceConfig = { ...util.defaultConfig, iceServers: [...util.defaultConfig.iceServers, EXTRA_STUN, ...RELAY_BY_TCP, ...customTurn] };
+/** Credenciais Cloudflare temporárias. Se o serviço não estiver configurado, mantém o relay do PeerJS. */
+export async function iceConfig(): Promise<RTCConfiguration> {
+  try {
+    const response = await fetch(`${SUPABASE_URL}/functions/v1/turn-credentials`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', apikey: PUBLISHABLE_KEY },
+      body: '{}',
+    });
+    if (!response.ok) return DEFAULT_ICE;
+    const result = await response.json() as { iceServers?: RTCIceServer[] };
+    const turn = (result.iceServers ?? []).filter(({ urls }) =>
+      [urls].flat().some((url) => typeof url === 'string' && /^(turn|turns):/.test(url)),
+    );
+    return { ...DEFAULT_ICE, iceServers: [...DEFAULT_ICE.iceServers, ...turn] };
+  } catch {
+    return DEFAULT_ICE;
+  }
+}
 
 /** O estado da partida envelhece rápido: pacote perdido não é reenviado, o próximo já traz tudo. */
 export function openStateChannel(connection: DataConnection): RTCDataChannel {
