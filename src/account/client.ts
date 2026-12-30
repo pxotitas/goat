@@ -6,8 +6,8 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
  * Endereço e chave publicável: feitos pra ficar no navegador. Quem protege os dados
  * são as regras do banco, em supabase/migrations. A chave de serviço nunca entra aqui.
  */
-const URL = 'https://zqaapaadkrolfbpxkyoo.supabase.co';
-const PUBLISHABLE_KEY = 'sb_publishable_nHrKDHVXqEO0pk0QrnAKsQ_xMcF55rM';
+export const SUPABASE_URL = 'https://zqaapaadkrolfbpxkyoo.supabase.co';
+export const PUBLISHABLE_KEY = 'sb_publishable_nHrKDHVXqEO0pk0QrnAKsQ_xMcF55rM';
 /** A conta é só nome e senha. O e-mail existe porque o serviço de login exige um, e nunca recebe nada. */
 /** Parte do login de quem já tem conta: não muda com o nome do jogo. */
 const emailOf = (name: string) => `${name.toLowerCase()}@shitty-fps.invalid`;
@@ -74,7 +74,7 @@ function cleanTagBadges(value: unknown): TagBadge[] {
 
 /** Conversa com o servidor de contas. Só é baixado quando alguém usa conta. */
 export class AccountClient {
-  private readonly supabase: SupabaseClient = createClient(URL, PUBLISHABLE_KEY);
+  private readonly supabase: SupabaseClient = createClient(SUPABASE_URL, PUBLISHABLE_KEY);
 
   async currentName(): Promise<string | null> {
     const { data } = await this.supabase.auth.getSession();
@@ -87,7 +87,7 @@ export class AccountClient {
   }
 
   async signUp(name: string, password: string): Promise<void> {
-    const response = await fetch(`${URL}/functions/v1/signup`, {
+    const response = await fetch(`${SUPABASE_URL}/functions/v1/signup`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', apikey: PUBLISHABLE_KEY },
       body: JSON.stringify({ name, password }),
