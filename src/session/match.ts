@@ -1,4 +1,5 @@
 import { FREE_FOR_ALL } from '../sim/sides';
+import { BOT_LEVELS, type BotLevel } from '../bots/skills';
 import type { Team } from '../map/types';
 import { SHOP, TICK_RATE } from '../sim/config';
 
@@ -18,10 +19,13 @@ export interface MatchRules {
   spawnShield: number;
   /** Ids dos mapas que entram na troca. Vazio: todos. */
   maps: readonly string[];
+  /** Bots controlados pelo host. */
+  bots: boolean;
+  botLevel: Exclude<BotLevel, 'parado'>;
 }
 
 /** No kart, rounds é a quantidade de voltas, e o tempo não conta. */
-export const DEFAULT_RULES: MatchRules = { mode: 'mata-mata', rounds: 3, minutes: 5, changeMap: true, spawnShield: 2, maps: [] };
+export const DEFAULT_RULES: MatchRules = { mode: 'mata-mata', rounds: 3, minutes: 5, changeMap: true, spawnShield: 2, maps: [], bots: false, botLevel: 'normal' };
 const MAX_MAPS = 40;
 const LIMITS = { rounds: [1, 24], minutes: [1, 20] } as const;
 
@@ -38,6 +42,8 @@ export function cleanRules(data: unknown): MatchRules {
     changeMap: saved.changeMap !== false,
     spawnShield: Number.isFinite(Number(saved.spawnShield)) ? Math.min(10, Math.max(0, Math.round(Number(saved.spawnShield)))) : DEFAULT_RULES.spawnShield,
     maps: Array.isArray(saved.maps) ? saved.maps.filter((id) => typeof id === 'string').slice(0, MAX_MAPS) : [],
+    bots: saved.bots === true,
+    botLevel: (BOT_LEVELS.find((level) => level !== 'parado' && level === saved.botLevel) ?? DEFAULT_RULES.botLevel) as Exclude<BotLevel, 'parado'>,
   };
 }
 
