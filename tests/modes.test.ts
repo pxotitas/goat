@@ -42,7 +42,8 @@ describe('proteção de spawn', () => {
     host.enter();
     const seat = host['seats'].get(0)!;
     expect(seat.shieldUntil).toBe(5 * TICK_RATE);
-    host.advance(1);
+    for (let i = 0; i < 4; i++) host.advance(0.25);
+    expect(seat.combat.shots).toBeGreaterThan(0);
     expect(seat.shieldUntil).toBe(5 * TICK_RATE);
   });
 });
