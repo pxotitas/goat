@@ -12,8 +12,8 @@ const CODE_ATTEMPTS = 5;
 export type Channel = 'events' | 'state';
 
 /** Servidor que apresenta os jogadores. Por padrão o público do PeerJS; dá pra trocar no build. */
-function serverOptions(relayOnly: boolean): PeerOptions {
-  const config: RTCConfiguration = relayOnly ? { ...iceConfig, iceTransportPolicy: 'relay' } : iceConfig;
+function serverOptions(relayOnly: boolean, ice: RTCConfiguration): PeerOptions {
+  const config: RTCConfiguration = relayOnly ? { ...ice, iceTransportPolicy: 'relay' } : ice;
   const server = import.meta.env.VITE_PEER_SERVER as string | undefined;
   if (!server) return { config };
   const url = new URL(server);
@@ -26,9 +26,10 @@ function serverOptions(relayOnly: boolean): PeerOptions {
   };
 }
 
-function openPeer(id?: string, relayOnly = false): Promise<Peer> {
+async function openPeer(id?: string, relayOnly = false): Promise<Peer> {
+  const ice = await iceConfig();
   return new Promise((resolve, reject) => {
-    const peer = id ? new Peer(id, serverOptions(relayOnly)) : new Peer(serverOptions(relayOnly));
+    const peer = id ? new Peer(id, serverOptions(relayOnly, ice)) : new Peer(serverOptions(relayOnly, ice));
     const timer = setTimeout(() => fail(new NetError('o servidor de salas não respondeu. tente de novo.')), CONNECT_TIMEOUT);
     const fail = (error: Error) => {
       clearTimeout(timer);
