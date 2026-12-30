@@ -191,7 +191,9 @@ class HostRoom implements Room {
     const ids = this.rules.mode === 'kart'
       ? addRaceBots(session, this.rules.botLevel)
       : CREW.slice(0, BOTS.count).map((bot, i) => {
-        session.addDummy(bot.name, 'red', bot.look, this.squad!.brain(i), BOT_KITS[i]);
+        const hostTeam = session.members.find(({ id }) => id === session.selfId)!.team;
+        const botTeam = hostTeam === 'blue' ? 'red' : 'blue';
+        session.addDummy(bot.name, botTeam, bot.look, this.squad!.brain(i), BOT_KITS[i]);
         return session.members.at(-1)!.id;
       });
     this.botIds = new Set(ids);
@@ -276,7 +278,9 @@ class HostRoom implements Room {
       setTimeout(() => guest.close(), 1000);
       return;
     }
-    const { id } = this.session.addMember(account?.name ?? hello.name, hello.character, account !== null, account?.tags ?? [], account?.photo ?? null);
+    const member = this.session.addMember(account?.name ?? hello.name, hello.character, account !== null, account?.tags ?? [], account?.photo ?? null);
+    if (this.rules.bots) member.team = this.session.members.find(({ id }) => id === this.session.selfId)!.team;
+    const { id } = member;
     this.ids.set(guest, { id, heardAt: Date.now(), switchedAt: 0, second: 0, received: 0, said: [] });
     const { epoch, map, seed, members } = this.session;
     this.sentProfiles.set(guest, new Set(members.map((member) => member.id)));
@@ -351,6 +355,13 @@ class HostRoom implements Room {
 
   switchTeam(): void {
     this.session.switchTeam(this.session.selfId);
+    if (this.rules.bots) {
+      const hostTeam = this.session.members.find(({ id }) => id === this.session.selfId)!.team;
+      for (const member of this.session.members) {
+        const wanted = this.botIds.has(member.id) ? (hostTeam === 'blue' ? 'red' : 'blue') : hostTeam;
+        if (member.id !== this.session.selfId && member.team !== wanted) this.session.switchTeam(member.id);
+      }
+    }
     this.shareMembers();
   }
 
