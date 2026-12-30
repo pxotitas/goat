@@ -275,7 +275,9 @@ export class Arena {
     if (projectile!.push === 0) return;
     // Mola não é de time nenhum: joga todo mundo.
     const source = fighters.find(({ id }) => id === owner);
-    for (const hit of blast(this.world, at, projectile!, damage, source, fighters)) {
+    // Recém-nascido nem é empurrado, mas o próprio pulo de rojão continua valendo.
+    const exposed = fighters.filter((fighter) => fighter.id === owner || tick >= fighter.shieldUntil);
+    for (const hit of blast(this.world, at, projectile!, damage, source, exposed)) {
       this.referee.hurt(outcome, owner, hit.fighter, hit.damage, weapon, false, tick);
     }
     if (damage > 0) this.damageAt(at, projectile!.radius * 0.8, damage, owner, tick, (to) => {

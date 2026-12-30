@@ -5,11 +5,12 @@ import { stepSitting } from './sit';
 import { isSurfing, resolveSurf, slideOnSurf } from './surf';
 import type { PlayerInput, PlayerState, World } from './types';
 import { nearby } from './world';
+import { climbOut, soak } from './water';
 
 const CROUCH_DROP = PLAYER.height - PLAYER.crouchHeight;
 
 export function createPlayer(x: number, y: number, z: number): PlayerState {
-  return { x, y, z, vx: 0, vy: 0, vz: 0, grounded: false, crouched: false, groundTicks: 0, stamina: 1, winded: false, sitting: -1, carried: false, usedLast: false, ride: ON_FOOT, seat: 0, out: 0, heading: 0, wheel: 0, drift: 0, boost: 0, star: 0, spin: 0 };
+  return { x, y, z, vx: 0, vy: 0, vz: 0, grounded: false, crouched: false, groundTicks: 0, stamina: 1, winded: false, sitting: -1, carried: false, usedLast: false, wet: false, entryX: 0, entryZ: 0, ride: ON_FOOT, seat: 0, out: 0, heading: 0, wheel: 0, drift: 0, boost: 0, star: 0, spin: 0 };
 }
 
 export function heightOf(player: PlayerState): number {
@@ -163,7 +164,14 @@ export function stepPlayer(p: PlayerState, input: PlayerInput, world: World, dt:
     p.vx = p.vy = p.vz = 0;
     return;
   }
-  if (stepRide(p, input, world, dt) || stepSitting(p, input, world)) return;
+  if (input.use && !p.usedLast && p.wet && climbOut(p, world)) {
+    p.usedLast = true;
+    return;
+  }
+  if (stepRide(p, input, world, dt) || stepSitting(p, input, world)) {
+    p.wet = false;
+    return;
+  }
   const near = nearby(world, p);
   updateCrouch(p, input.crouch, near);
   const height = heightOf(p);
@@ -204,4 +212,5 @@ export function stepPlayer(p: PlayerState, input: PlayerInput, world: World, dt:
   moveVertical(p, near, height, wasGrounded, dt);
   resolveSurf(near, p, from, height);
   p.groundTicks = p.grounded ? p.groundTicks + 1 : 0;
+  soak(p, world);
 }

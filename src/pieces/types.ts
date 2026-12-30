@@ -1,3 +1,4 @@
+import type { WaterArea } from '../sim/water';
 import type { BufferGeometry } from 'three';
 import type { MaterialName } from '../render/materials';
 import type { Collider } from '../sim/types';
@@ -29,4 +30,5 @@ export interface Part {
 export interface PieceKind<P> {
   colliders(piece: P): Collider[];
   build(piece: P): Part[];
+  water?(piece: P): WaterArea | null;
 }

@@ -10,12 +10,12 @@ import { useKeyName } from './objectiveHud';
 /** Acima disto, em metros por segundo, a dica some. */
 const CRUISING = 3;
 
-/** Dica de sentar, levantar, dirigir e descer. */
+/** Dica de sair da água, sentar, levantar, dirigir e descer. */
 export class SitHint {
   private readonly root = find<HTMLElement>('#sit-hint');
 
   update(world: World, player: PlayerState, alive: boolean): void {
-    const text = !alive ? null : this.ofCar(world, player) ?? this.ofSeat(world, player);
+    const text = !alive ? null : player.wet ? `aperte ${useKeyName()} pra sair da água` : this.ofCar(world, player) ?? this.ofSeat(world, player);
     this.root.hidden = !text;
     if (text && this.root.textContent !== text) this.root.textContent = text;
   }

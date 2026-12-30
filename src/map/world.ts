@@ -1,4 +1,4 @@
-import { collidersOf } from '../pieces';
+import { collidersOf, waterOf } from '../pieces';
 import { traceWorld, type Ray } from '../sim/hitscan';
 import type { Collider, World } from '../sim/types';
 import { setCars } from '../sim/cars';
@@ -41,6 +41,7 @@ export function createWorld(map: GameMap): World {
   const world: World = {
     ...splitColliders([...edge, ...fixed.flatMap(collidersOf), ...fragile]),
     spots: sitSpotsOf(map),
+    water: map.pieces.flatMap((piece) => waterOf(piece) ?? []),
     gravity: map.gravity,
     looks: { edge, shells: [scenery, ...breakables] },
   };

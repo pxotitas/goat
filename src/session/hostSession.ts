@@ -325,7 +325,7 @@ export class HostSession implements Session {
       const seat = this.createSeat(id, member.name, member.character);
       seat.member = { ...member, playing: false, kills: 0, deaths: 0 };
       seat.loadout = loadout;
-      seat.carry = this.casual && state && combat.health > 0 ? combat : null;
+      seat.carry = this.casual && previous.casual && state && combat.health > 0 ? combat : null;
       this.seats.set(id, seat);
     }
   }

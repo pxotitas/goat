@@ -10,7 +10,7 @@ import { isVacant } from '../src/sim/combat';
 import { BOMB, SHOP, TICK, TICK_RATE } from '../src/sim/config';
 import { GEAR, priceOf, soften } from '../src/sim/prices';
 import { IDLE_INPUT, type PlayerInput } from '../src/sim/types';
-import { WEAPONS, weaponIndex } from '../src/sim/weapons';
+import { DEFAULT_LOADOUT, WEAPONS, weaponIndex, type Loadout } from '../src/sim/weapons';
 
 const nothing = () => {};
 const hooks: SessionHooks = { onRespawn: nothing, onStep: nothing, onShot: nothing, onHurt: nothing, onHit: nothing, onKill: nothing, onBlast: nothing };
@@ -332,5 +332,15 @@ describe('casual: dinheiro e loja', () => {
     expect(soften(vest, 40, RIFLE, false)).toBe(30);
     expect(vest.vest).toBeLessThan(100);
     expect(soften({ vest: 100, helmet: true }, 40, RIFLE, true)).toBe(30);
+  });
+
+  it('quem vem de outro modo não traz a arma pro casual', () => {
+    const free = new HostSession(vila, 1, { name: 'azul', character: 0 }, { read: () => ({ pitch: 0, input: IDLE_INPUT }) }, hooks, undefined, false, DEFAULT_RULES);
+    free.arm([weaponIndex('rojao'), ...DEFAULT_LOADOUT.slice(1)] as unknown as Loadout);
+    free.enter();
+    const next = new HostSession(vila, 2, { name: 'azul', character: 0 }, { read: () => ({ pitch: 0, input: IDLE_INPUT }) }, hooks, undefined, false, { ...DEFAULT_RULES, mode: 'casual' });
+    next.adopt(free);
+    next.enter();
+    expect(next.combat.loadout).not.toContain(weaponIndex('rojao'));
   });
 });

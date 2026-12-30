@@ -3,7 +3,7 @@ import { bareHead, curl, forelock, horns, kidHorns, tail, teamed, TRUNK } from '
 import { dye, flat, hide, horn, plate, ring, square, tuft, type Knot } from './furry';
 import type { Color } from './palette';
 import { both, loosen, type Prop, type Vec } from './prop';
-import { bandana, ear, eye, face, fleece, limbs, skull } from './sheep';
+import { bandana, ear, eye, face, fleece, limbs, skull, skullCap } from './sheep';
 
 const circle = (count: number, at: (cos: number, sin: number) => Vec): Vec[] => Array.from({ length: count }, (_, i) => at(Math.cos((i / count) * Math.PI * 2), Math.sin((i / count) * Math.PI * 2)));
 const belt = (color: Color, y: number, tall: number, radius: number, x = 0): Prop => flat('torso', color, [...ring(8, y, radius, x, 0.02), ...ring(8, y + tall, radius, x, 0.02)]);
@@ -166,7 +166,7 @@ const rockstar = (): Prop[] => dye([
   flat('torso', 'madeira', [[0.0, 0.16], [0.06, 0.12], [0.3, 0.8], [0.35, 0.78]].flatMap(([x, y]): Vec[] => [[x, y, 0.37], [x, y, 0.42]])),
   flat('torso', 'vermelho', [[0.28, 0.78], [0.38, 0.75], [0.3, 0.96], [0.46, 0.88]].flatMap(([x, y]): Vec[] => [[x, y, 0.35], [x, y, 0.41]])),
   flat('torso', 'branco', [[-0.03, 0.06], [0.05, 0.04], [0.0, 0.14], [0.08, 0.12]].flatMap(([x, y]): Vec[] => [[x, y, 0.38], [x, y, 0.425]])),
-  ...bandana(), ...skull(), ...both(ear), ...horns((s) => [[s * 0.1, 0.4, -0.1, 0.055], [s * 0.2, 0.52, -0.06, 0.046], [s * 0.26, 0.68, -0.08, 0.03], [s * 0.22, 0.82, -0.14, 0]]),
+  ...bandana(), ...skull(), skullCap(), ...both(ear), ...horns((s) => [[s * 0.1, 0.4, -0.1, 0.055], [s * 0.2, 0.52, -0.06, 0.046], [s * 0.26, 0.68, -0.08, 0.03], [s * 0.22, 0.82, -0.14, 0]]),
   // Óculos de estrela.
   ...both((s) => [
     ...circle(5, (c, n) => [n, c, 0]).map(([dx, dy]): Prop => flat('head', 'laranja', plate([[s * 0.105 + dx * 0.11, 0.275 + dy * 0.11, -0.34], [s * 0.105 + dy * 0.05 - dx * 0.02, 0.275 - dx * 0.05 - dy * 0.02, -0.34], [s * 0.105 - dy * 0.05 - dx * 0.02, 0.275 + dx * 0.05 - dy * 0.02, -0.34]], 0.02))),

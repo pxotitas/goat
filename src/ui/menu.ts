@@ -1,3 +1,4 @@
+import { version } from '../../package.json';
 import './config.css';
 import { find } from './dom';
 
@@ -19,6 +20,7 @@ export class Menu {
   constructor(onPlay: () => void, onHome: () => void) {
     for (const tab of this.tabs) tab.addEventListener('click', () => this.openPage(tab.dataset.page as Page));
     this.openPage('play-page');
+    find('#version').textContent = `goat v${version}`;
     this.play.addEventListener('click', onPlay);
     find('#resume').addEventListener('click', onPlay);
     find('#home').addEventListener('click', onHome);

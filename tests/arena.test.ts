@@ -314,3 +314,15 @@ describe('janela de casa', () => {
     }
   });
 });
+
+describe('proteção de spawn contra empurrão', () => {
+  it('a explosão dos outros não joga quem acabou de nascer', () => {
+    const { fighter, run, launch } = setup();
+    const owner = fighter(1, 'blue', 0, 0);
+    const newborn = { ...fighter(2, 'red', 0, -8), shieldUntil: Infinity };
+    launch(owner, 'rojao', 0, -0.2);
+    run(2, [owner, newborn]);
+    expect([newborn.body.vx, newborn.body.vy, newborn.body.vz]).toEqual([0, 0, 0]);
+    expect(newborn.combat.health).toBe(100);
+  });
+});

@@ -18,7 +18,7 @@ import { cleanCharacter } from '../sim/characters';
 import { SLOTS, WEAPONS, type Loadout, type Slot } from '../sim/weapons';
 
 /** Aumente quando mudar mensagem, mapa ou física: versões diferentes não jogam juntas. */
-export const PROTOCOL_VERSION = 39;
+export const PROTOCOL_VERSION = 40;
 export const MAX_PLAYERS = 10;
 export const NAME_LENGTH = 16;
 /** Até esta quantidade de convidados, o host manda o estado a cada tick. Com mais gente, a cada dois, pra não encher a internet dele. */
@@ -68,7 +68,7 @@ export type HostEvent =
 /** seq, teclas, yaw, pitch */
 type PackedCommand = [number, number, number, number];
 /** x, y, z, vx, vy, vz, flags, ticks no chão, fôlego, carro, rumo, derrapagem, turbo, invencível, rodando, banco, ticks pra fora da janela */
-type PackedState = [number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number];
+type PackedState = [number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number];
 /** id, x, y, z, yaw, pitch, flags, arma na mão, rumo do carro, marcha (gear.ts), quanto do corpo tá pra fora da janela */
 export type PackedOther = [number, number, number, number, number, number, number, number, number, number, number];
 /** Só os carros fora da vaga ou estragados: qual, x, y, z, rumo, quem dirige mais um, bancos ocupados e o que quebrou. */
@@ -207,16 +207,16 @@ export function unpackFlags(flags: number): { grounded: boolean; crouched: boole
 }
 
 function packState(p: PlayerState): PackedState {
-  return [p.x, p.y, p.z, p.vx, p.vy, p.vz, packFlags(p) | (p.winded ? WINDED : 0), p.groundTicks, p.stamina, p.ride, p.heading, p.wheel, p.drift, p.boost, p.star, p.spin, p.seat, p.out];
+  return [p.x, p.y, p.z, p.vx, p.vy, p.vz, packFlags(p) | (p.winded ? WINDED : 0), p.groundTicks, p.stamina, p.ride, p.heading, p.wheel, p.drift, p.boost, p.star, p.spin, p.seat, p.out, Number(p.wet), p.entryX, p.entryZ];
 }
 
-function unpackState([x, y, z, vx, vy, vz, flags, groundTicks, stamina, ride, heading, wheel, drift, boost, star, spin, seat, out]: PackedState): PlayerState {
+function unpackState([x, y, z, vx, vy, vz, flags, groundTicks, stamina, ride, heading, wheel, drift, boost, star, spin, seat, out, wet, entryX, entryZ]: PackedState): PlayerState {
   const { grounded, crouched, sitting, carried } = unpackFlags(flags);
-  return { x, y, z, vx, vy, vz, grounded, crouched, winded: (flags & WINDED) > 0, groundTicks, stamina, sitting, carried, usedLast: (flags & USED) > 0, ride, heading, wheel, drift, boost, star, spin, seat, out };
+  return { x, y, z, vx, vy, vz, grounded, crouched, winded: (flags & WINDED) > 0, groundTicks, stamina, sitting, carried, usedLast: (flags & USED) > 0, ride, heading, wheel, drift, boost, star, spin, seat, out, wet: wet > 0, entryX, entryZ };
 }
 
-const STATE_LENGTH = 18;
-const SELF_LENGTH = 44;
+const STATE_LENGTH = 21;
+const SELF_LENGTH = 47;
 /** Começo da lista de armas dentro de self: vem logo depois da vida. */
 const LOADOUT_AT = STATE_LENGTH + 1;
 

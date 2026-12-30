@@ -17,6 +17,7 @@ import type { PlayerState } from '../sim/types';
 import type { ShotSound, WeaponKind } from '../sim/weapons';
 import { applyLook, type Look } from './blockMaterial';
 import { armGeometry } from './characterModel';
+import { idle, strike, twirl } from './meleeMoves';
 import { sightOf } from './sights';
 import { modelOf, pairOffset, weaponGeometry } from './weaponMesh';
 
@@ -76,6 +77,7 @@ export class ViewModel {
   /** A próxima vez é da esquerda. */
   private leftTurn = false;
   private striking = this.rightHand;
+  private backhand = false;
   private sway = { x: 0, y: 0 };
   private lastLook = { yaw: 0, pitch: 0 };
 
@@ -116,6 +118,7 @@ export class ViewModel {
     (left ? this.offGun : this.gun).add(this.flash);
     const melee = WEAPONS[weapon].slot >= MELEE;
     this.swing = melee ? SWING_TIME : 0;
+    this.backhand = melee && !this.backhand && modelOf(weapon).support !== null;
     this.recoil = melee ? 0 : 1;
     this.flashFor = melee ? 0 : FLASH_TIME;
     this.flash.rotation.z = Math.random() * Math.PI;
@@ -144,6 +147,7 @@ export class ViewModel {
     if (offset !== null) this.offGun.geometry = weaponGeometry(weapon, 'left');
     this.leftTurn = false;
     this.striking = this.rightHand;
+    this.backhand = false;
     const [y, z] = modelOf(weapon).muzzle;
     this.flash.position.set(0, y, z - 0.03);
     const sight = sightOf(weapon);
@@ -185,7 +189,6 @@ export class ViewModel {
     const bounce = Math.abs(Math.cos(this.stride)) * this.run;
     const reload = combat.reload > 0 ? 1 - combat.reload / (weapon.reload * TICK_RATE) : 0;
     const tilt = Math.sin(Math.min(1, reload * 1.15) * Math.PI) ** 0.6 || 0;
-    const slash = Math.sin((this.swing / SWING_TIME) * Math.PI);
     const offset = pairOffset(this.weapon);
     // Numa arma só, o corpo todo acompanha o golpe e o coice.
     const acting = offset === null ? this.rig : this.striking;
@@ -212,20 +215,32 @@ export class ViewModel {
       this.sprint * 0.25 + tilt * 0.4 + (weapon.kind === 'arco' ? BOW_ROLL * aim : 0),
     );
 
-    const side = acting === this.leftHand ? -1 : 1;
     this.rightHand.position.set(0, 0, 0);
     this.leftHand.position.set(offset ?? 0, 0, 0);
     for (const hand of [this.rightHand, this.leftHand]) hand.rotation.set(0, 0, 0);
-    acting.position.x -= slash * 0.16 * side;
-    acting.position.y += slash * 0.04;
-    acting.position.z += this.recoil * 0.055 - slash * 0.14;
-    acting.rotation.x += this.recoil * 0.07 * loose - slash * 0.3;
-    acting.rotation.y += slash * 0.9 * side;
-    acting.rotation.z += slash * 0.5 * side;
+    acting.position.z += this.recoil * 0.055;
+    acting.rotation.x += this.recoil * 0.07 * loose;
+    this.animateMelee(weapon.kind === 'faca' ? weapon.id : null, acting);
 
     this.right.position.set(0.004, -0.028, 0.03);
     this.right.rotation.set(0.28, 0.22, 0);
     this.poseLeft(reload, step);
+  }
+
+  private animateMelee(id: string | null, acting: Group): void {
+    this.gun.rotation.set(0, 0, 0);
+    if (id === null) return;
+    const time = performance.now() / 1000;
+    const spin = twirl(id, time);
+    this.gun.rotation.set(spin.rx, spin.ry, spin.rz);
+    const side = acting === this.leftHand || this.backhand ? -1 : 1;
+    const { x, y, z, rx, ry, rz } = this.swing > 0 ? strike(id, 1 - this.swing / SWING_TIME, side) : idle(id, time);
+    acting.position.x += x;
+    acting.position.y += y;
+    acting.position.z += z;
+    acting.rotation.x += rx;
+    acting.rotation.y += ry;
+    acting.rotation.z += rz;
   }
 
   private poseLeft(reload: number, step: number): void {
