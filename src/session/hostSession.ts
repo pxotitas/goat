@@ -663,7 +663,6 @@ export class HostSession implements Session {
   }
 
   private resolve(shooter: Seat, shot: Shot): void {
-    shooter.shieldUntil = 0;
     const self = this.fighterOf(shooter);
     this.wrath.provoke(self.id, shot.weapon, shot.rays, this.tickCount);
     if (WEAPONS[shot.weapon].projectile) {

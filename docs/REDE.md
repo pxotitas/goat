@@ -102,8 +102,8 @@ o chat passa pelo host, que limpa o texto, limita a 5 mensagens a cada 6 segundo
 - janela coberta ou minimizada: o navegador para de desenhar. o `BackgroundTicker` assume depois de 50 ms sem quadro.
 - pausa: numa sala, o menu não para a partida. sozinho, para.
 - ping alto: o F3 mostra o ping da rede, a resposta (que soma os quadros dos dois lados) e se a conexão passa por servidor intermediário. os do peerjs ficam nos eua e na europa, então pra quem está no brasil isso soma uns 200 ms. host com fps baixo também atrasa todo mundo.
-- redes difíceis: CGNAT e redes de escola podem bloquear a conexão direta. `src/net/dial.ts` tenta três vezes, a última só pelo servidor intermediário, e explica na tela o que a rede não deixou. o peerjs traz servidores TURN públicos por padrão, por udp e tcp, sem garantia. se alguém continuar de fora, o próximo passo é um TURN nosso.
-- **chave de TURN não vai pro repo.** tudo que o site usa fica visível pra quem abre.
+- redes difíceis: CGNAT e redes de escola podem bloquear a conexão direta. `src/net/dial.ts` tenta três vezes, a última só pelo servidor intermediário.
+- o jogo pede credenciais temporárias ao endpoint `turn-credentials` do supabase. ele usa Cloudflare Realtime TURN, com validade de 12 horas; a chave permanente fica só nos secrets da Edge Function. se o serviço não estiver configurado ou falhar, o jogo continua com os relays padrão do PeerJS.
 
 ## como testar
 
@@ -116,3 +116,5 @@ no navegador:
 3. dois pcs em internets diferentes. **só esse teste prova que funciona.**
 
 pra usar um servidor de salas próprio, rode `npx peer --port 9000` e faça o build com `VITE_PEER_SERVER=http://localhost:9000/`.
+
+para ativar o relay próprio, crie uma chave em **Cloudflare Dashboard → Realtime → TURN Server**. configure `TURN_KEY_ID` e `TURN_KEY_SECRET` como secrets da Edge Function `turn-credentials` no projeto Supabase. aplique `0009_signup_and_turn_rate_limits.sql` e publique `supabase/functions/turn-credentials/index.ts` com `verify_jwt=false`. a função valida a origem, limita pedidos por IP e gera credenciais temporárias; a chave nunca chega ao navegador. sem esses secrets, o jogo usa os relays padrão do PeerJS.

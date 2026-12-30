@@ -57,7 +57,7 @@ export const SPRINT = {
 export const COMBAT = {
   health: 100,
   respawnTime: 3,
-  /** Segundos sem levar dano depois de nascer. Atirar cancela. */
+  /** Segundos sem levar dano depois de nascer, mesmo se atirar. */
   spawnShield: 2,
   /** Trocar de arma depois disto só vale no próximo respawn. */
   armoryTime: 15,

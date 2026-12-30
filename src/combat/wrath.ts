@@ -44,8 +44,7 @@ export class Wrath {
     if (!active.struck && tick >= active.strikeAt) {
       active.struck = true;
       const victim = fighters.find(({ id }) => id === active.target);
-      // Nem a proteção de quem acabou de nascer segura.
-      if (victim) this.referee.hurt(outcome, victim.id, { ...victim, shieldUntil: 0 }, WEAPONS[SKY_WEAPON].damage, SKY_WEAPON, false, tick);
+      if (victim) this.referee.hurt(outcome, victim.id, victim, WEAPONS[SKY_WEAPON].damage, SKY_WEAPON, false, tick);
     }
     if (tick >= active.endsAt) this.active = null;
     return outcome;

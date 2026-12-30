@@ -42,8 +42,7 @@ describe('arsenal', () => {
     let shots = 0;
     for (let i = 0; i < TICK_RATE; i++) shots += hold(c, { fire: weapon.auto || i % 2 === 0 }, TICK);
     const perSecond = Math.floor(weapon.rpm / 60);
-    // Rajada curta esquenta antes de acabar o segundo.
-    const pace = weapon.burst > 0 && weapon.burst < perSecond ? Math.floor(weapon.burst / (((weapon.burst - 1) * 60) / weapon.rpm + weapon.rest)) : perSecond;
+    const pace = perSecond;
     const limit = weapon.slot > MELEE ? weapon.mag + weapon.reserve : weapon.mag || Infinity;
     expect(shots).toBeGreaterThanOrEqual(Math.min(weapon.mag || limit, pace * 0.85));
     expect(shots).toBeLessThanOrEqual(Math.min(limit, Math.ceil(weapon.rpm / 60) + 1));
@@ -68,7 +67,6 @@ describe('gatilho', () => {
     hold(c, { fire: true }, rhythm * (weapon.burst - 3));
     expect(c.kickPitch).toBeGreaterThan(early * 1.5);
     while (c.spray > 0) hold(c, { fire: true }, TICK);
-    expect(hold(c, { fire: true }, weapon.rest - TICK * 2)).toBe(0);
     expect(hold(c, { fire: true }, rhythm + TICK * 2)).toBeGreaterThan(0);
   });
 

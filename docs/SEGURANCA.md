@@ -9,7 +9,7 @@ nome, senha embaralhada pelo supabase (a gente nunca vê), opções do jogo, ami
 | proteção | onde |
 |---|---|
 | cada pessoa só lê e muda o que é dela (RLS em todas as tabelas) | `supabase/migrations/` |
-| só dá pra se cadastrar pela função `signup`, que confere origem, nome, tamanho da senha e limite por IP. o banco só aceita o usuário que ela anunciou no último minuto | `supabase/functions/signup/`, `0003_fix_signup_guard.sql` |
+| só dá pra se cadastrar pela função `signup`, que confere origem, nome, tamanho da senha e limite por IP (20 por hora por IP e 200 por dia no total) | `supabase/functions/signup/`, `0003_fix_signup_guard.sql`, `0009_signup_and_turn_rate_limits.sql` |
 | foto e conquistas: só a própria pessoa muda, e só amigo aceito vê. o banco recusa o que não for imagem embutida e pequena, e o jogo confere de novo antes de mostrar | `0004_showcases.sql`, `src/account/photo.ts` |
 | adicionar amigo e pedir bilhete têm limite de tentativas | `limit_rate`, na migração 0001 |
 | trocar a senha e apagar a conta pedem a senha atual | `src/account/client.ts` |
@@ -17,6 +17,11 @@ nome, senha embaralhada pelo supabase (a gente nunca vê), opções do jogo, ami
 | cada pessoa escolhe tags comuns; só pxotitas e boruto criam, editam, apagam e atribuem cargos | `0005_account_tags_and_presence.sql`, `0006_tag_management.sql`; as operações administrativas conferem a conta no banco |
 
 a chave que aparece em `src/account/client.ts` é a publicável, feita pra ficar no navegador mesmo. quem protege os dados é o RLS. já a chave de serviço (`service_role` ou `sb_secret`) passa por cima dele, então **nunca** vai pro repo nem pro navegador.
+
+## rede
+
+- a chave permanente do Cloudflare TURN fica nos secrets da função `turn-credentials` do supabase. o navegador recebe só credenciais temporárias de 12 horas.
+- a função limita a emissão por IP e não devolve a chave permanente.
 
 ## salas
 

@@ -619,7 +619,7 @@ export async function createApp(settings: Settings, menu: Menu, audio: GameAudio
     },
     play,
     leave: goHome,
-    createRoom: async (map, rules, name, gate) => enterRoom((await network()).hostRoom(map, rules, { name, character: wardrobe.character }, controls, hooks, roomEvents, gate)),
+    createRoom: async (map, rules, name, gate) => enterRoom((await network()).hostRoom(map, rules, { name, character: wardrobe.character }, controls, hooks, roomEvents, gate, navigate)),
     joinRoom: async (code, name, ticket) => enterRoom((await network()).joinRoom(code, { name, character: wardrobe.character, ticket }, controls, hooks, roomEvents)),
     restartRoom: (map, rules) => room?.restart(map, rules),
     leaveRoom: closeRoom,

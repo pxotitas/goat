@@ -1,4 +1,5 @@
 import type { Visibility } from '../account/gate';
+import type { BotLevel } from '../bots/skills';
 import { loadText, saveText } from '../browser/storage';
 import { mapsFor } from '../map';
 import type { GameMap } from '../map/types';
@@ -12,6 +13,7 @@ const ROUNDS = [1, 3, 5, 7, 10, 15];
 const CASUAL_ROUNDS = [6, 8, 12, 16, 24];
 const CASUAL = { rounds: 12, minutes: 2 };
 const MINUTES = [1, 2, 3, 5, 10, 20];
+const ROOM_BOT_LEVELS: Exclude<BotLevel, 'parado'>[] = ['fácil', 'normal', 'difícil'];
 const HINTS: Record<Visibility, string> = {
   private: 'só entra quem tiver o convite.',
   friends: 'aparece pros seus amigos, e só eles entram.',
@@ -60,6 +62,11 @@ export class MatchForm {
     }, visibility)));
     find('#create-change-map').addEventListener('change', (e) => this.change({ changeMap: (e.target as HTMLInputElement).checked }));
     find('#create-spawn-shield').append(...Array.from({ length: 11 }, (_, seconds) => this.chip('spawn-shield', `${seconds}s`, () => this.change({ spawnShield: seconds }), String(seconds))));
+    find('#create-bots').append(
+      this.chip('bots', 'sim', () => this.change({ bots: true }), 'true'),
+      this.chip('bots', 'não', () => this.change({ bots: false }), 'false'),
+    );
+    find('#create-bot-level').append(...ROOM_BOT_LEVELS.map((level) => this.chip('bot-level', level, () => this.change({ botLevel: level }))));
     this.submit.addEventListener('click', () => this.onSubmit({ map: this.map, rules: this.rules, visibility: this.visibility }));
     find('#create-back').addEventListener('click', () => this.onBack());
     this.show();
@@ -155,7 +162,7 @@ export class MatchForm {
   private show(): void {
     this.offerMaps();
     this.offerRounds();
-    const { mode, rounds, minutes, changeMap, spawnShield, maps } = this.rules;
+    const { mode, rounds, minutes, changeMap, spawnShield, maps, bots, botLevel } = this.rules;
     const racing = mode === 'kart';
     const check = (name: string, value: string) => {
       for (const input of this.root.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`)) input.checked = input.value === value;
@@ -167,7 +174,10 @@ export class MatchForm {
     check('create-visibility', this.visibility);
     find<HTMLInputElement>('#create-change-map').checked = changeMap;
     check('create-spawn-shield', String(spawnShield));
+    check('create-bots', String(bots));
+    check('create-bot-level', botLevel);
     find<HTMLElement>('#create-shield-row').hidden = racing;
+    find<HTMLElement>('#create-bot-level-row').hidden = !bots;
     this.rotation.hidden = !changeMap || racing;
     find('#create-rounds-title').textContent = racing ? 'voltas' : 'rounds';
     find<HTMLElement>('#create-minutes').parentElement!.hidden = racing;
@@ -177,6 +187,6 @@ export class MatchForm {
     find<HTMLElement>('#create-who').hidden = this.inRoom;
     this.submit.disabled = locked || this.busy;
     this.submit.textContent = this.inRoom ? 'trocar e recomeçar' : 'criar partida';
-    this.summary.textContent = `${mode} em ${this.map.name}, ${racing ? `${rounds} ${rounds === 1 ? 'volta' : 'voltas'}` : `${rounds} ${rounds === 1 ? 'round' : 'rounds'} de ${minutes} min`}${this.inRoom ? '' : `, sala ${NAMES[this.visibility]}`}`;
+    this.summary.textContent = `${mode} em ${this.map.name}, ${racing ? `${rounds} ${rounds === 1 ? 'volta' : 'voltas'}` : `${rounds} ${rounds === 1 ? 'round' : 'rounds'} de ${minutes} min`}${this.inRoom ? '' : `, sala ${NAMES[this.visibility]}`}${bots ? `, bots ${botLevel}` : ''}`;
   }
 }
