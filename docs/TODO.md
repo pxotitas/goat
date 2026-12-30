@@ -169,3 +169,16 @@ regras que continuam: o lugar de acertar não muda, a cor do time aparece de fre
 nenhum por enquanto. se achar um, anota aqui o que você fez, o que aconteceu, o que devia acontecer e a posição do F3.
 
 - `kart-oasis` e `kart-bosque` usam por enquanto a música do curral. falta a música própria.
+
+## água, armas e acabamento
+
+- [x] rojão não passa mais de outro modo pro casual
+- [x] chafariz é água de verdade, com saída pela tecla de usar. poças ondulam, e o lago da neve virou gelo
+- [x] nuca das cabeças que estavam abertas
+- [x] texturas e animações próprias nas armas brancas
+- [x] versão no menu de pausa
+- [x] proteção de nascer também segura empurrão
+- [ ] testar no navegador e numa sala: água, animações, nuca e menu de pausa
+- [ ] animação das armas brancas só aparece em primeira pessoa
+- [ ] dois testes já falhavam antes: troca de lado no casual e bhop
+- [ ] criar a tag `v0.2.0` depois do merge

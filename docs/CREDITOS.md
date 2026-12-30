@@ -118,3 +118,7 @@ todas em SIL Open Font License 1.1, pelo pacote do Fontsource:
 as da direita são pagas, então não estão no repo. quem tem elas instaladas no computador vê as originais.
 
 `vizinhanca` é um arranjo nosso, em MIT, do tema das seis variações opus 76 de Beethoven (1809), o mesmo da Marcha Turca. as notas vieram da partitura do [Mutopia Project](https://github.com/MutopiaProject/MutopiaProject), digitada por Stelios Samelis e em domínio público.
+
+## texturas das armas brancas
+
+`sausage`, `sole`, `biriba`, `gourd`, `leather` e `steel` foram desenhadas pixel a pixel pra este jogo. `ice` é uma cópia da água do Pixel Perfection, com a mesma licença.
