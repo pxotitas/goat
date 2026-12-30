@@ -1,36 +1,14 @@
 import { util, type DataConnection } from 'peerjs';
-import { PUBLISHABLE_KEY, SUPABASE_URL } from '../account/client';
 
 /** Canal combinado dos dois lados, então não precisa de outra conexão só pra ele. */
 const STATE_CHANNEL = 100;
 /** Mais um endereço pra descobrir o caminho direto. Quanto mais gente conecta direto, menos ping. */
 const EXTRA_STUN = { urls: 'stun:stun.cloudflare.com:3478' };
 
-/** O intermediário do PeerJS também por TCP: tem rede que bloqueia UDP. */
-const RELAY_BY_TCP = util.defaultConfig.iceServers.flatMap((server) => {
-  const urls = [server.urls].flat().filter((url) => url.startsWith('turn:'));
-  return urls.length > 0 ? [{ ...server, urls: urls.map((url) => `${url}?transport=tcp`) }] : [];
-});
+const DEFAULT_ICE = { ...util.defaultConfig, iceServers: [...util.defaultConfig.iceServers, EXTRA_STUN] };
 
-const DEFAULT_ICE = { ...util.defaultConfig, iceServers: [...util.defaultConfig.iceServers, EXTRA_STUN, ...RELAY_BY_TCP] };
-
-/** Credenciais Cloudflare temporárias. Se o serviço não estiver configurado, mantém o relay do PeerJS. */
-export async function iceConfig(): Promise<RTCConfiguration> {
-  try {
-    const response = await fetch(`${SUPABASE_URL}/functions/v1/turn-credentials`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', apikey: PUBLISHABLE_KEY },
-      body: '{}',
-    });
-    if (!response.ok) return DEFAULT_ICE;
-    const result = await response.json() as { iceServers?: RTCIceServer[] };
-    const turn = (result.iceServers ?? []).filter(({ urls }) =>
-      [urls].flat().some((url) => typeof url === 'string' && /^(turn|turns):/.test(url)),
-    );
-    return { ...DEFAULT_ICE, iceServers: [...DEFAULT_ICE.iceServers, ...turn] };
-  } catch {
-    return DEFAULT_ICE;
-  }
+export function iceConfig(): RTCConfiguration {
+  return DEFAULT_ICE;
 }
 
 /** O estado da partida envelhece rápido: pacote perdido não é reenviado, o próximo já traz tudo. */
