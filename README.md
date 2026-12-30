@@ -126,7 +126,7 @@ o que ajuda ela a acertar:
 
 já tá configurada. todo push na `main` atualiza https://goat-fps.vercel.app sozinho, então roda o `npm run check` antes.
 
-o jogo é um site estático (framework vite, build `npm run build`, saída `dist`) e funciona sem variável de ambiente. só existe uma, a `VITE_PEER_SERVER`, que é opcional e tá explicada em [docs/REDE.md](docs/REDE.md). as contas ficam num projeto supabase, veja [docs/SEGURANCA.md](docs/SEGURANCA.md).
+o jogo é um site estático (framework vite, build `npm run build`, saída `dist`) e funciona sem variável de ambiente. `VITE_PEER_SERVER` é opcional; `VITE_TURN_URL`, `VITE_TURN_USERNAME` e `VITE_TURN_CREDENTIAL` também são opcionais e permitem acrescentar um relay TURN próprio. veja [docs/REDE.md](docs/REDE.md). as contas ficam num projeto supabase, veja [docs/SEGURANCA.md](docs/SEGURANCA.md).
 
 ## documentação
 
