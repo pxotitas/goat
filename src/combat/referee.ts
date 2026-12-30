@@ -62,7 +62,7 @@ export class Referee {
     for (const [id, { amount, head }] of damage) {
       const victim = enemies.find((f) => f.id === id)!;
       const [ray] = shot.rays;
-      if (knock > 0 && victim.body) shove(victim.body, { x: ray.dx, y: 0.6, z: ray.dz }, knock * (shot.heavy ? 1.4 : 1));
+      if (knock > 0 && victim.body && tick >= victim.shieldUntil) shove(victim.body, { x: ray.dx, y: 0.6, z: ray.dz }, knock * (shot.heavy ? 1.4 : 1));
       this.hurt(verdict, shooter.id, victim, amount, shot.weapon, head, tick);
     }
     return verdict;

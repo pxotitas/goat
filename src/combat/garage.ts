@@ -192,7 +192,7 @@ export class Garage {
     if (speed < TRAMPLE.from) return;
     for (const victim of fighters) {
       const { id, body, combat, team } = victim;
-      if (!body || id === driver.id || combat.health <= 0 || this.cars[body.ride]) continue;
+      if (!body || id === driver.id || combat.health <= 0 || tick < victim.shieldUntil || this.cars[body.ride]) continue;
       const { ahead, side } = aside({ x, y: base, z, heading }, body);
       if (Math.abs(ahead) > TRAMPLE.halfLength || Math.abs(side) > TRAMPLE.halfWidth || Math.abs(body.y - base) > TRAMPLE.height) continue;
       if (tick < (this.struck.get(id) ?? 0)) continue;
