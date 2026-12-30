@@ -12,7 +12,7 @@ import type { LocalInput, Session, SessionHooks } from './session';
 /** Semente dos quadros sorteados. O host manda a dele pra todos. */
 export const newSeed = () => Math.floor(Math.random() * 100000);
 
-const CREW = (
+export const CREW = (
   [
     ['sargento lã', 'ovelha soldado'],
     ['seu bode', 'bode velho'],
