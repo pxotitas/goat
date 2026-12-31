@@ -44,6 +44,7 @@ export class Bot {
   private lob: { at: Point; until: number } | null = null;
   private lobAgainAt = 0;
   private aimHigh = false;
+  private potatoHolder = -2;
 
   constructor(private readonly squad: Squad, private readonly index: number) {
     this.memory = new Memory(squad);
@@ -73,6 +74,11 @@ export class Bot {
     const input: PlayerInput = { ...IDLE_INPUT };
     const holder = fighters.find((fighter) => fighter.id === potatoHolder && fighter.body);
     const carrying = potatoHolder === id;
+    if (this.potatoHolder !== potatoHolder) {
+      this.potatoHolder = potatoHolder;
+      this.goal = null;
+      this.pilot.stop();
+    }
     if (!navigator || !holder?.body || combat.health <= 0) {
       this.pilot.stop();
       return { pitch: this.aim.pitch, input: { ...input, yaw: this.aim.yaw } };
@@ -90,6 +96,7 @@ export class Bot {
         const weapon = currentWeapon(combat);
         const left = this.aim.turn(yawTo(eyes, spot), pitchTo(eyes, spot), 7);
         if (gap > (weapon.range ?? 2.1) * 0.82) {
+          this.goal = target.body;
           this.pilot.go(target.body, body, navigator, tick);
           heading = this.pilot.step(body, tick);
         } else {
@@ -98,14 +105,16 @@ export class Bot {
         }
       }
     } else {
-      const escape = navigator.spots
-        .filter((spot) => navigator.stands(spot))
-        .sort((a, b) =>
-          (flatGap(b, holder.body!) - flatGap(b, body) * 0.35) -
-          (flatGap(a, holder.body!) - flatGap(a, body) * 0.35),
-        )[0];
-      if (escape) {
-        this.pilot.go(escape, body, navigator, tick);
+      if (!this.goal || !this.pilot.moving) {
+        this.goal = navigator.spots
+          .filter((spot) => navigator.stands(spot))
+          .sort((a, b) =>
+            (flatGap(b, holder.body!) - flatGap(b, body) * 0.35) -
+            (flatGap(a, holder.body!) - flatGap(a, body) * 0.35),
+          )[0] ?? null;
+      }
+      if (this.goal) {
+        this.pilot.go(this.goal, body, navigator, tick);
         heading = this.pilot.step(body, tick);
       }
       const eyes = eyesOf(body);
