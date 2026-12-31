@@ -109,8 +109,7 @@ export class Account {
     saveText(HINT_KEY, this.name ? '1' : '');
     this.photo = null;
     this.shown = '';
-    if (this.name) await this.pullSettings();
-    if (this.name) await this.pullShowcase();
+    if (this.name) await Promise.all([this.pullSettings(), this.pullShowcase()]);
     this.onChange();
   }
 
