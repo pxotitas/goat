@@ -161,7 +161,7 @@ class HostRoom implements Room {
   private createSession(map: GameMap): HostSession {
     let session: HostSession;
     let squad: Squad | null = null;
-    if (this.rules.bots && this.rules.mode !== 'kart') {
+    if (this.rules.bots && this.rules.botCount > 0 && this.rules.mode !== 'kart') {
       squad = new Squad(() => this.rules.botLevel, () => {
         void this.navigate(map, session.world).then(
           (navigator) => {
@@ -189,7 +189,7 @@ class HostRoom implements Room {
   private addBots(session: HostSession): void {
     if (!this.rules.bots) return;
     const ids = this.rules.mode === 'kart'
-      ? addRaceBots(session, this.rules.botLevel)
+      ? addRaceBots(session, this.rules.botLevel, this.rules.botCount)
       : (() => {
         const humans = session.members.filter(({ id }) => !this.botIds.has(id));
         const teams = distributeBots(
