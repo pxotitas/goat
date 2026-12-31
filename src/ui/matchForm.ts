@@ -66,6 +66,7 @@ export class MatchForm {
       this.chip('bots', 'sim', () => this.change({ bots: true }), 'true'),
       this.chip('bots', 'não', () => this.change({ bots: false }), 'false'),
     );
+    find('#create-bot-count').append(...[0, 1, 2, 3, 4].map((count) => this.chip('bot-count', String(count), () => this.change({ botCount: count }))));
     find('#create-bot-level').append(...ROOM_BOT_LEVELS.map((level) => this.chip('bot-level', level, () => this.change({ botLevel: level }))));
     this.submit.addEventListener('click', () => this.onSubmit({ map: this.map, rules: this.rules, visibility: this.visibility }));
     find('#create-back').addEventListener('click', () => this.onBack());
@@ -162,7 +163,7 @@ export class MatchForm {
   private show(): void {
     this.offerMaps();
     this.offerRounds();
-    const { mode, rounds, minutes, changeMap, spawnShield, maps, bots, botLevel } = this.rules;
+    const { mode, rounds, minutes, changeMap, spawnShield, maps, bots, botLevel, botCount } = this.rules;
     const racing = mode === 'kart';
     const check = (name: string, value: string) => {
       for (const input of this.root.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`)) input.checked = input.value === value;
@@ -176,8 +177,10 @@ export class MatchForm {
     check('create-spawn-shield', String(spawnShield));
     check('create-bots', String(bots));
     check('create-bot-level', botLevel);
-    find<HTMLElement>('#create-shield-row').hidden = racing;
+    check('create-bot-count', String(botCount));
+    find<HTMLElement>('#create-bot-count-row').hidden = !bots;
     find<HTMLElement>('#create-bot-level-row').hidden = !bots;
+    find<HTMLElement>('#create-shield-row').hidden = racing;
     this.rotation.hidden = !changeMap || racing;
     find('#create-rounds-title').textContent = racing ? 'voltas' : 'rounds';
     find<HTMLElement>('#create-minutes').parentElement!.hidden = racing;
