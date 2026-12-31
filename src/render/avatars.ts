@@ -156,7 +156,7 @@ export class Avatars {
       body.rotation.set(lean?.pitch ?? 0, lean?.yaw ?? (rider && !armed ? rider.legs : view.carried ? view.heading : view.yaw), 0, 'YXZ');
       shadow.visible = view.grounded && !view.dead && view.sitting < 0 && !view.carried && !lean && !rider;
       tag.position.y = (view.crouched ? PLAYER.crouchHeight : PLAYER.height) + 0.16;
-      tag.visible = shouldShowNameTag(view, member.team, own);
+      tag.visible = shouldShowNameTag(view, member.team, own, mode);
     }
   }
 
