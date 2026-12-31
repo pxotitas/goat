@@ -1,7 +1,7 @@
 import { loadText, saveText } from '../browser/storage';
 import { ACHIEVEMENTS, COLLECTIONS, COUNTERS, type Achievement, type Collection, type Counter } from './list';
 
-export const PROGRESS_KEY = 'achievements';
+export const PROGRESS_KEY = 'achievements-v2';
 const MOST_ITEMS = 120;
 
 export interface Progress {
