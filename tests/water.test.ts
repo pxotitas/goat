@@ -22,14 +22,13 @@ describe('água', () => {
     expect(p.y).toBeCloseTo(0);
   });
 
-  it('usar devolve pra borda do lado por onde entrou', () => {
-    const p = createPlayer(1.3, 1, 0);
+  it('sai da água andando, sem botão de saída', () => {
+    const p = createPlayer(1.3, 0.1, 0);
     run(p, {}, 30);
-    run(p, { use: true }, 1);
-    run(p, {}, 30);
+    expect(p.wet).toBe(true);
+    run(p, { right: 1 }, 90);
     expect(p.wet).toBe(false);
-    expect(p.x).toBeGreaterThan(2.3);
-    expect(Math.abs(p.z)).toBeLessThan(0.5);
+    expect(p.x).toBeGreaterThan(1.9);
   });
 
   it('pular lá dentro não muda o ponto de entrada', () => {
