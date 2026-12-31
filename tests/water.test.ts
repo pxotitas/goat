@@ -48,8 +48,8 @@ describe('água', () => {
     expect([player.wet, player.entryX, player.entryZ]).toEqual([true, p.entryX, p.entryZ]);
   });
 
-  it('piscinas profundas chegam perto da altura da cabeça', () => {
-    expect(createWorld(egito).water?.some(({ top }) => top >= 1.6) ?? false).toBe(true);
+  it('a piscina é cavada no chão, com a superfície rente a ele', () => {
+    expect(createWorld(egito).water?.some(({ top }) => top < 0)).toBe(true);
   });
 
   it('lago congelado não é água', () => {

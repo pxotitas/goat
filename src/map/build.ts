@@ -3,6 +3,7 @@ import { opposite } from '../pieces/transform';
 import type { Placement } from '../pieces/types';
 import type { SolidMaterial } from '../render/materials';
 import type { Snack } from '../sim/snacks';
+import { relief } from './relief';
 import { house, type House } from './buildings';
 import { weaken } from './fragile';
 import { bothHalves, bothSnacks, bothSpawns } from './symmetry';
@@ -105,7 +106,10 @@ export interface MapPlan {
 /** Monta um mapa a partir da metade azul: espelha, cerca, e acha lugar pros quadros. */
 export function plan({ id, name, about, half: [x, z], ground, wall, blue, center = [], scenery = [], snacks, air, screen, posters = [], indoor, buzzing, haunted, patrol }: MapPlan): GameMap {
   const telao: Piece = { kind: 'picture', size: [3, 2.8], image: 'baldi', frame: 0.18, ...(screen ?? { at: [-x + 0.12, 0.4, z - 5.5], turn: 3 }) };
-  const pieces = [...bothHalves([...(wall ? perimeter(x, z, wall.height, wall.material) : []), telao, ...blue]), ...center];
+  const base = [...(wall ? perimeter(x, z, wall.height, wall.material) : []), telao, ...blue];
+  const spawns = [0, -2, 2, -4, 4].map((side) => [side, z - 2.5] as const);
+  const hills = ground && !indoor ? relief({ id, half: [x, z], ground, pieces: [...bothHalves(base), ...center], spawns }) : [];
+  const pieces = [...bothHalves([...base, ...hills]), ...center];
   const solid = weaken(pieces, bothSnacks(snacks));
   const spots = findPosterSpots(pieces, x, z, posters);
   return {
@@ -128,10 +132,18 @@ export function plan({ id, name, about, half: [x, z], ground, wall, blue, center
   };
 }
 
-/** Laguinho raso com beirada. */
+/** Fundo da piscina: a água chega no pescoço. */
+const POOL_DEPTH = 1.45;
+const LEDGE = 0.4;
+
+/** Piscina cavada no chão, com dois degraus em volta pra entrar e sair andando. */
 export const pond = (x: number, z: number, w: number, d: number): Piece[] => [
+  block([x, -POOL_DEPTH - 0.5, z], [w, 0.5, d], 'stone', 0),
+  { kind: 'ring', at: [x, -POOL_DEPTH, z], size: [w + 0.4, POOL_DEPTH - 0.02, d + 0.4], thick: 0.2, material: 'stone_bricks' },
+  { kind: 'ring', at: [x, -POOL_DEPTH, z], size: [w, 0.45, d], thick: LEDGE * 2, material: 'stone_bricks' },
+  { kind: 'ring', at: [x, -0.5 - 0.45, z], size: [w, 0.45, d], thick: LEDGE, material: 'stone_bricks' },
   { kind: 'floor', at: [x, 0, z], size: [w, d], material: 'water', deep: true },
-  { kind: 'ring', at: [x, 0, z], size: [w + 0.4, 0.5, d + 0.4], thick: 0.5, material: 'stone' },
+  { kind: 'ring', at: [x, -0.08, z], size: [w + 0.8, 0.12, d + 0.8], thick: 0.4, material: 'stone' },
 ];
 
 const TILE = 26;

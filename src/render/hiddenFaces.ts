@@ -1,3 +1,4 @@
+import type { Rect } from '../map/pools';
 import { collidersOf, type Piece } from '../pieces';
 import { blockCut } from '../pieces/block';
 import { DEFAULT_CUT } from '../pieces/geometry';
@@ -27,6 +28,7 @@ export class HiddenFaces {
   constructor(
     pieces: readonly Piece[],
     private readonly hasGround: boolean,
+    private readonly pools: readonly Rect[] = [],
   ) {
     for (const piece of pieces) {
       if (!FILLED.includes(piece.kind)) continue;
@@ -47,7 +49,7 @@ export class HiddenFaces {
   }
 
   private covered(x: number, y: number, z: number): boolean {
-    if (this.hasGround && y < 0) return true;
+    if (this.hasGround && y < 0 && !this.pools.some((p) => x > p.minX && x < p.maxX && z > p.minZ && z < p.maxZ)) return true;
     const cell = this.cells.get((Math.floor(x / CELL) + 512) * 1024 + Math.floor(z / CELL) + 512);
     if (!cell) return false;
     for (const c of cell) {

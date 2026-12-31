@@ -12,7 +12,8 @@ export interface Floor extends Placement {
   deep?: boolean;
 }
 
-const WATER_SURFACE = 1.62;
+/** Um pouco abaixo do chão: a água fica num buraco. */
+const WATER_SURFACE = -0.08;
 
 export const floor: PieceKind<Floor> = {
   colliders: () => [],
@@ -33,7 +34,7 @@ export const floor: PieceKind<Floor> = {
       return [
         [x - sx * cut(), z],
         [x, z - sz * cut()],
-      ].flatMap(([px, pz]) => [[px, top, pz] as const, [px, -0.1, pz] as const]);
+      ].flatMap(([px, pz]) => [[px, top, pz] as const, [px, Math.min(-0.1, top - 0.02), pz] as const]);
     });
     return [{ geometry: convex(points), material }];
   },
