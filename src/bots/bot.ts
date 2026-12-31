@@ -94,7 +94,7 @@ export class Bot {
         const spot = chestOf(target.body);
         const gap = flatGap(eyes, spot);
         const weapon = currentWeapon(combat);
-        const left = this.aim.turn(yawTo(eyes, spot), pitchTo(eyes, spot), 7);
+        const left = this.aim.turn(yawTo(eyes, spot), pitchTo(eyes, spot), 12);
         if (gap > (weapon.range ?? 2.1) * 0.82) {
           this.goal = target.body;
           this.pilot.go(target.body, body, navigator, tick);
@@ -118,7 +118,7 @@ export class Bot {
         heading = this.pilot.step(body, tick);
       }
       const away = Math.atan2(body.x - holder.body.x, body.z - holder.body.z);
-      this.aim.turn(away, 0, 4.5);
+      this.aim.turn(away, 0, 12);
     }
 
     this.steer(input, body, heading, false);
