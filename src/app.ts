@@ -395,7 +395,6 @@ export async function createApp(settings: Settings, menu: Menu, audio: GameAudio
     advance();
     others = session.others();
     const { player, combat } = session;
-    tracker.setEnabled(eligibleMatch());
     tracker.frame(session, dt);
     if (player.winded) controls.sprint = false;
     controls.holding(combat.slot);
@@ -450,6 +449,7 @@ export async function createApp(settings: Settings, menu: Menu, audio: GameAudio
   function useSession(next: Session): void {
     const changed = session?.map !== next.map || session?.seed !== next.seed;
     session = next;
+    tracker.setEnabled(eligibleMatch());
     advancedAt = performance.now();
     others = [];
     snacksTaken = next.snacksTaken;
@@ -475,7 +475,10 @@ export async function createApp(settings: Settings, menu: Menu, audio: GameAudio
 
   const roomEvents: RoomEvents = {
     onSession: useSession,
-    onMembers: (members) => events.onMembers(members, session.selfId, modeName(), room?.relayed ?? false),
+    onMembers: (members) => {
+      tracker.setEnabled(room !== null && members.length >= 2 && members.every(({ bot }) => !bot));
+      events.onMembers(members, session.selfId, modeName(), room?.relayed ?? false);
+    },
     onChat: (from, text, team) => showChat(from, text, team),
     onProgress: (text) => events.onProgress(text),
     onEnd(reason) {
@@ -489,6 +492,7 @@ export async function createApp(settings: Settings, menu: Menu, audio: GameAudio
     if (!room) return;
     room.close();
     room = null;
+    tracker.setEnabled(false);
     background.setRunning(false);
     chat.clear();
     goHome();
@@ -506,6 +510,7 @@ export async function createApp(settings: Settings, menu: Menu, audio: GameAudio
 
   async function enterRoom(opening: Promise<Room>): Promise<void> {
     room = await opening;
+    tracker.setEnabled(eligibleMatch());
     started = false;
     audio.leaveMatch();
     background.setRunning(true);
