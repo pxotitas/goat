@@ -311,6 +311,7 @@ export class HostSession implements Session {
 
   addDummy(name: string, team: Team, character: number, brain: Brain, loadout: Loadout = DEFAULT_LOADOUT): void {
     const seat = this.seats.get(this.addMember(name, character).id)!;
+    seat.member.bot = true;
     seat.member.team = team;
     seat.loadout = loadout;
     seat.brain = brain;
