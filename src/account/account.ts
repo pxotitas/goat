@@ -155,6 +155,7 @@ export class Account {
     const showcase = await (await this.client()).ownShowcase().catch(() => null);
     this.photo = showcase?.photo ?? null;
     this.shown = showcase?.achievements.join(',') ?? '';
+    this.onChange();
   }
 
   private async publishAchievements(): Promise<void> {
