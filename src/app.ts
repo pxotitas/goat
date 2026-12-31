@@ -198,6 +198,7 @@ export async function createApp(settings: Settings, menu: Menu, audio: GameAudio
     onHurt: (event) => presenter.onHurt(event),
     onHit: (event) => presenter.onHit(event),
     onKill(event) {
+      tracker.setEnabled(eligibleMatch());
       const victim = others.find(({ id }) => id === event.victim);
       tracker.kill(event, session, victim ? Math.hypot(victim.x - session.player.x, victim.z - session.player.z) : 0);
       presenter.onKill(event);
@@ -380,6 +381,7 @@ export async function createApp(settings: Settings, menu: Menu, audio: GameAudio
 
   const modeName = () => (session.race ? 'kart' : session.match ? MODES[session.match[1]] : null);
   const self = () => session.members.find((member) => member.id === session.selfId);
+  const eligibleMatch = () => room !== null && session.members.length >= 2 && session.members.every(({ bot }) => !bot);
   const ownTeam = () => self()?.team ?? 'blue';
 
   function describeNetwork(): string {
@@ -393,6 +395,7 @@ export async function createApp(settings: Settings, menu: Menu, audio: GameAudio
     advance();
     others = session.others();
     const { player, combat } = session;
+    tracker.setEnabled(eligibleMatch());
     tracker.frame(session, dt);
     if (player.winded) controls.sprint = false;
     controls.holding(combat.slot);
