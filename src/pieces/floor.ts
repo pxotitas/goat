@@ -12,7 +12,7 @@ export interface Floor extends Placement {
   deep?: boolean;
 }
 
-const WATER_SURFACE = 0.45;
+const WATER_SURFACE = 1.62;
 
 export const floor: PieceKind<Floor> = {
   colliders: () => [],
