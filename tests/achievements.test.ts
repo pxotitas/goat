@@ -18,6 +18,7 @@ const started = () => {
 describe('conquistas', () => {
   it('cada uma tem id próprio que o banco aceita, e figura que existe', () => {
     const ids = ACHIEVEMENTS.map(({ id }) => id);
+    expect(ACHIEVEMENTS).toHaveLength(51);
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids.join(',').length).toBeLessThan(2000);
     for (const { id, icon, goal } of ACHIEVEMENTS) {
