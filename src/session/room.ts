@@ -24,6 +24,7 @@ import {
 } from '../net/protocol';
 import { cleanCharacter } from '../sim/characters';
 import { cleanLoadout } from '../sim/weapons';
+import { isSolo } from '../sim/sides';
 import { ClientSession } from './clientSession';
 import { HostSession } from './hostSession';
 import type { MatchRules } from './match';
@@ -208,7 +209,7 @@ class HostRoom implements Room {
 
   /** Recalcula os times dos bots quando alguém entra, sai ou troca de lado. */
   private balanceBots(): void {
-    if (!this.rules.bots || this.rules.mode === 'kart' || this.botIds.size === 0) return;
+    if (!this.rules.bots || this.rules.mode === 'kart' || isSolo(this.rules.mode) || this.botIds.size === 0) return;
     const humans = this.session.members.filter(({ id }) => !this.botIds.has(id));
     const teams = distributeBots(
       humans.filter(({ team }) => team === 'blue').length,
