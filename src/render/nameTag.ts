@@ -3,6 +3,7 @@ import type { Team } from '../map/types';
 import type { Member } from '../net/protocol';
 import type { RemoteView } from '../net/interpolation';
 import { inKart } from '../sim/drive';
+import { isSolo } from '../sim/sides';
 
 const COLORS: Record<Team, string> = { blue: '#a9cdff', red: '#ffb3a6' };
 const HEIGHT = 48;
@@ -10,8 +11,8 @@ const HEIGHT = 48;
 /** Nome em cima da cabeça. Some atrás das paredes, pra não entregar ninguém. */
 export const createNameTag = (name: string, team: Team): Sprite => createLabel(name, COLORS[team]);
 
-export function shouldShowNameTag(view: Pick<RemoteView, 'id' | 'dead' | 'ride'>, team: Team, own: Pick<Member, 'id' | 'team'>): boolean {
-  return !view.dead && view.id !== own.id && (team === own.team || inKart(view));
+export function shouldShowNameTag(view: Pick<RemoteView, 'id' | 'dead' | 'ride'>, team: Team, own: Pick<Member, 'id' | 'team'>, mode?: string | null): boolean {
+  return !view.dead && view.id !== own.id && !isSolo(mode) && (team === own.team || inKart(view));
 }
 
 export function createLabel(name: string, color: string, grow = 1): Sprite {
