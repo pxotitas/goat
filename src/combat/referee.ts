@@ -23,6 +23,8 @@ export interface Fighter {
   helm?: { turn: number; dive: boolean; climb: boolean };
   /** Tick até quando não leva dano. */
   shieldUntil: number;
+  /** Golpe de mão só encosta, sem tirar vida. */
+  tagOnly?: boolean;
 }
 
 export interface Verdict {
@@ -72,6 +74,10 @@ export class Referee {
   hurt(into: Pick<Verdict, 'hits' | 'kills'>, attacker: number, victim: Fighter, amount: number, weapon: number, head: boolean, tick: number, picture?: number): void {
     const { combat, id } = victim;
     if (tick < victim.shieldUntil || combat.health <= 0) return;
+    if (victim.tagOnly && WEAPONS[weapon].kind === 'faca') {
+      into.hits.push({ attacker, victim: id, damage: 0, head });
+      return;
+    }
     const damage = Math.min(combat.health, Math.max(1, Math.round(victim.armor ? soften(victim.armor, amount, weapon, head) : amount)));
     combat.health -= damage;
     into.hits.push({ attacker, victim: id, damage, head });

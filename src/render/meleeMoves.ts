@@ -35,7 +35,7 @@ export function strike(id: string, t: number, side: number): Motion {
     case 'estocada':
       return { x: -0.07 * reach, y: 0.03 * reach, z: 0.06 * Math.max(0, wind) - 0.3 * reach, rx: -0.08 * reach, ry: 0.15 * reach, rz: 0 };
     case 'soco':
-      return { x: -0.1 * reach * side, y: 0.06 * reach, z: -0.34 * reach, rx: 0.1 * reach, ry: 0.12 * reach * side, rz: -0.3 * reach * side };
+      return { x: -0.1 * reach * side, y: 0.06 * reach, z: -0.34 * reach, rx: 0.35 * wind, ry: 0.12 * reach * side, rz: -0.3 * reach * side };
     case 'tapa':
       return { x: -0.14 * reach * side, y: 0.03 * reach, z: -0.12 * reach, rx: -0.15 * reach, ry: 0.5 * reach * side, rz: 1.1 * wind * side };
     case 'varrida':

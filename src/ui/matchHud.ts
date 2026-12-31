@@ -2,7 +2,7 @@ import type { GameAudio } from '../audio/audio';
 import { BOMB_STATE, type BombView } from '../combat/bomb';
 import type { Team } from '../map/types';
 import { leaderOf } from '../session/ffa';
-import { FREE_FOR_ALL } from '../sim/sides';
+import { isSolo } from '../sim/sides';
 import { LADDER } from '../session/ladder';
 import { MODES, PHASE, REASONS, WINNERS, type Reason, type MatchMode, type MatchView } from '../session/match';
 import { FLAGS } from '../sim/config';
@@ -55,8 +55,10 @@ export class MatchHud {
       return;
     }
     const armed = bomb?.[0] === BOMB_STATE.armed;
-    const solo = MODES[match[1]] === FREE_FOR_ALL;
-    const leader = solo ? leaderOf(members) : null;
+    const solo = isSolo(MODES[match[1]]);
+    // Na escadinha sem time quem lidera é o degrau, não o número de abates.
+    const climbing = MODES[match[1]] === 'escadinha ffa';
+    const leader = !solo ? null : climbing ? (members.find((one) => one.id === match[7] - 1) ?? null) : leaderOf(members);
     const own = members.find((one) => one.id === selfId)?.kills ?? 0;
     const key = `${match.join()}${armed ? bomb[6] : ''}${solo ? `${own}|${leader?.name}|${leader?.kills}` : ''}`;
     if (key === this.shown) return;
@@ -76,7 +78,11 @@ export class MatchHud {
         element.append(Object.assign(document.createElement('b'), { textContent: String(value) }), caption);
         return element;
       };
-      this.bar.replaceChildren(score(own, 'seus abates'), middle, score(leader?.kills ?? 0, leader ? `líder: ${leader.name}` : 'sem líder'));
+      this.bar.replaceChildren(score(own, 'seus abates'), middle, score(leader?.kills ?? 0, leader ? `líder: ${leader.name}${climbing ? `, degrau ${redPoints} de ${LADDER.length}` : ''}` : 'sem líder'));
+      if (MODES[mode] === 'batata quente' && phase === PHASE.playing && bluePoints > 0) {
+        const holder = members.find((one) => one.id === bluePoints - 1);
+        middle.lastChild!.textContent = bluePoints - 1 === selfId ? `a batata é sua! passa em ${redPoints}` : `batata com ${holder?.name ?? 'alguém'}: ${redPoints}`;
+      }
     }
     this.bar.classList.toggle('ending', phase === PHASE.playing && (armed || seconds <= 10));
     this.changePhase(phase, round, rounds, winner, team, seconds, MODES[mode] === 'casual', reason, bomb);

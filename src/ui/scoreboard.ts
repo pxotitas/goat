@@ -1,6 +1,6 @@
 import type { Member } from '../net/protocol';
 import type { Team } from '../map/types';
-import { FREE_FOR_ALL } from '../sim/sides';
+import { isSolo } from '../sim/sides';
 import { find } from './dom';
 import { price } from './shop';
 import { makeTagBadge } from './tagBadge';
@@ -49,7 +49,7 @@ export class Scoreboard {
     this.drawnAt = performance.now();
     this.root.replaceChildren(
       this.header(info, members.length),
-      ...(info.mode === FREE_FOR_ALL ? [null] : (['blue', 'red'] as const)).map((team) => this.table(team, members, selfId, info)),
+      ...(isSolo(info.mode) ? [null] : (['blue', 'red'] as const)).map((team) => this.table(team, members, selfId, info)),
     );
   }
 
@@ -69,7 +69,7 @@ export class Scoreboard {
     const table = document.createElement('table');
     const caption = table.createCaption();
     caption.className = team ? `${team}-name` : '';
-    if (!team) caption.append('cada um por si');
+    if (!team) caption.append('sem time');
     else caption.append(TEAMS[team], Object.assign(document.createElement('b'), { textContent: String(list.reduce((sum, m) => sum + m.kills, 0)) }));
     const head = table.createTHead().insertRow();
     const rich = list.some(({ id }) => money.has(id));
