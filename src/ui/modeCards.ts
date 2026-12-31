@@ -65,10 +65,11 @@ export function modeCards(onPick: (mode: MatchMode) => void): HTMLLabelElement[]
     const card = document.createElement('label');
     const input = Object.assign(document.createElement('input'), { type: 'radio', name: 'mode', value: mode });
     input.addEventListener('change', () => onPick(mode));
+    const title = mode === 'cada um por si' ? 'escadinha: cada um por si' : mode;
     card.append(
       input,
       modeIcon(mode),
-      Object.assign(document.createElement('strong'), { textContent: mode }),
+      Object.assign(document.createElement('strong'), { textContent: title }),
       Object.assign(document.createElement('p'), { textContent: MODE_INFO[mode].win }),
       Object.assign(document.createElement('small'), { textContent: `morreu? ${MODE_INFO[mode].death}` }),
     );
