@@ -5,7 +5,7 @@ import { stepSitting } from './sit';
 import { isSurfing, resolveSurf, slideOnSurf } from './surf';
 import type { PlayerInput, PlayerState, World } from './types';
 import { nearby } from './world';
-import { climbOut, soak } from './water';
+import { soak } from './water';
 
 const CROUCH_DROP = PLAYER.height - PLAYER.crouchHeight;
 
@@ -162,10 +162,6 @@ export function stepPlayer(p: PlayerState, input: PlayerInput, world: World, dt:
   // Montado no rojão, quem move o corpo é o foguete.
   if (p.carried) {
     p.vx = p.vy = p.vz = 0;
-    return;
-  }
-  if (input.use && !p.usedLast && p.wet && climbOut(p, world)) {
-    p.usedLast = true;
     return;
   }
   if (stepRide(p, input, world, dt) || stepSitting(p, input, world)) {
