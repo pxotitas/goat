@@ -39,7 +39,7 @@ import { stepSoldier } from '../sim/soldier';
 import type { PlayerInput, PlayerState, World } from '../sim/types';
 import { DEFAULT_LOADOUT, MELEE, weaponIndex, WEAPONS, type Loadout } from '../sim/weapons';
 import { TickClock } from './clock';
-import { Match, type MatchRules } from './match';
+import { Match, type MatchMode, type MatchRules } from './match';
 import type { LocalInput, LooseThings, Session, SessionHooks } from './session';
 import type { Burnt } from './hotPotato';
 import { bombDamage, Objective } from './objective';
