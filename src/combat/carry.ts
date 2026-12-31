@@ -78,7 +78,9 @@ export function steer(thing: Airborne, helm: Fighter['helm'], cruise: number): n
   let pitch = Math.atan2(thing.vy, flat);
   const step = STEER.pitch * TICK;
   if (helm?.dive) pitch = Math.max(pitch - step, Math.min(pitch, -STEER.dive));
+  else if (helm?.climb) pitch = Math.min(pitch + step, STEER.dive);
   else if (pitch < 0) pitch = Math.min(0, pitch + step);
+  else if (pitch > 0) pitch = Math.max(0, pitch - step);
   const scale = (cruise * Math.cos(pitch)) / flat;
   thing.vx *= scale;
   thing.vz *= scale;
