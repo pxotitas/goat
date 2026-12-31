@@ -3,6 +3,7 @@ import { opposite } from '../pieces/transform';
 import type { Placement } from '../pieces/types';
 import type { SolidMaterial } from '../render/materials';
 import type { Snack } from '../sim/snacks';
+import { relief } from './relief';
 import { house, type House } from './buildings';
 import { weaken } from './fragile';
 import { bothHalves, bothSnacks, bothSpawns } from './symmetry';
@@ -105,7 +106,10 @@ export interface MapPlan {
 /** Monta um mapa a partir da metade azul: espelha, cerca, e acha lugar pros quadros. */
 export function plan({ id, name, about, half: [x, z], ground, wall, blue, center = [], scenery = [], snacks, air, screen, posters = [], indoor, buzzing, haunted, patrol }: MapPlan): GameMap {
   const telao: Piece = { kind: 'picture', size: [3, 2.8], image: 'baldi', frame: 0.18, ...(screen ?? { at: [-x + 0.12, 0.4, z - 5.5], turn: 3 }) };
-  const pieces = [...bothHalves([...(wall ? perimeter(x, z, wall.height, wall.material) : []), telao, ...blue]), ...center];
+  const base = [...(wall ? perimeter(x, z, wall.height, wall.material) : []), telao, ...blue];
+  const spawns = [0, -2, 2, -4, 4].map((side) => [side, z - 2.5] as const);
+  const hills = ground && !indoor ? relief({ id, half: [x, z], ground, pieces: [...bothHalves(base), ...center], spawns }) : [];
+  const pieces = [...bothHalves([...base, ...hills]), ...center];
   const solid = weaken(pieces, bothSnacks(snacks));
   const spots = findPosterSpots(pieces, x, z, posters);
   return {
