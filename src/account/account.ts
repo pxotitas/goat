@@ -20,6 +20,7 @@ export class Account {
   /** As conquistas que o servidor já sabe. */
   private shown = '';
   onChange: () => void = () => {};
+  onProfileChange: () => void = () => {};
   /** A conta trouxe opções diferentes das deste navegador. */
   onSettings: () => void = () => {};
   private loading: Promise<AccountClient> | undefined;
@@ -155,6 +156,7 @@ export class Account {
     const showcase = await (await this.client()).ownShowcase().catch(() => null);
     this.photo = showcase?.photo ?? null;
     this.shown = showcase?.achievements.join(',') ?? '';
+    this.onProfileChange();
     this.onChange();
   }
 
