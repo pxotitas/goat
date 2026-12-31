@@ -89,7 +89,7 @@ export class Bot {
         const gap = flatGap(eyes, spot);
         const weapon = currentWeapon(combat);
         const left = this.aim.turn(yawTo(eyes, spot), pitchTo(eyes, spot), 7);
-        if (gap > weapon.range * 0.82) {
+        if (gap > (weapon.range ?? 2.1) * 0.82) {
           this.pilot.go(target.body, body, navigator, tick);
           heading = this.pilot.step(body, tick);
         } else {
