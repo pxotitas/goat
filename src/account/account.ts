@@ -109,7 +109,10 @@ export class Account {
     saveText(HINT_KEY, this.name ? '1' : '');
     this.photo = null;
     this.shown = '';
-    if (this.name) await Promise.all([this.pullSettings(), this.pullShowcase()]);
+    if (this.name) {
+      await Promise.all([this.pullSettings(), this.pullShowcase()]);
+      await this.publishAchievements();
+    }
     this.onChange();
   }
 
@@ -151,7 +154,6 @@ export class Account {
     const showcase = await (await this.client()).ownShowcase().catch(() => null);
     this.photo = showcase?.photo ?? null;
     this.shown = showcase?.achievements.join(',') ?? '';
-    await this.publishAchievements();
   }
 
   private async publishAchievements(): Promise<void> {
