@@ -295,8 +295,10 @@ describe('partida', () => {
   });
 
   it('salva bots e aceita só as três dificuldades de sala', () => {
-    expect(cleanRules({ bots: true, botLevel: 'difícil' })).toMatchObject({ bots: true, botLevel: 'difícil' });
+    expect(cleanRules({ bots: true, botLevel: 'difícil', botCount: 3 })).toMatchObject({ bots: true, botLevel: 'difícil', botCount: 3 });
     expect(cleanRules({ bots: true, botLevel: 'parado' }).botLevel).toBe('normal');
+    expect(cleanRules({ botCount: 99 }).botCount).toBe(4);
+    expect(cleanRules({ botCount: -2 }).botCount).toBe(0);
   });
 });
 
