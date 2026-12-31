@@ -6,7 +6,7 @@ import { Backdrop } from './backdrop';
 import { applyAtmosphere, createBlockMaterial, createLighting, fogFor, applyLook } from './blockMaterial';
 import { createMapMesh, disposeMapMesh, type MapMesh } from './mapMesh';
 import { Effects } from './effects';
-import { nightAt } from '../sim/daylight';
+import { nightAt, type DayNightLock } from '../sim/daylight';
 import { drawIcons, type Icons } from './icons';
 import { QUALITY, type Graphics } from './quality';
 import { computeViewport, type ResolutionOptions, type Viewport } from './resolution';
@@ -121,6 +121,17 @@ export class Stage {
     return (this.table ??= new Turntable(this.renderer, this.lighting, this.assets.skins));
   }
 
+  private dayNightLock: DayNightLock = 'normal';
+
+  private currentNight(): number {
+    return this.dayNightLock === 'dia' ? 0 : this.dayNightLock === 'noite' ? 1 : nightAt(Date.now());
+  }
+
+  setDayNightLock(lock: DayNightLock): void {
+    this.dayNightLock = lock;
+    this.setNight(this.currentNight());
+  }
+
   setMap(map: GameMap, seed: number): void {
     if (this.mesh) disposeMapMesh(this.mesh);
     const mesh = createMapMesh(map, this.assets, this.materials, seed);
@@ -135,7 +146,7 @@ export class Stage {
     this.blasts.clear();
     this.pets.clear();
     this.beam.clear();
-    this.setNight(nightAt(Date.now()));
+    this.setNight(this.currentNight());
     this.lighting.fogRange.value = [...map.atmosphere.fog];
     this.castShadow();
     this.backdrop.capture(this.renderer, [createSky(map.atmosphere)]);
@@ -279,7 +290,7 @@ export class Stage {
     this.cullByDistance();
     this.lighting.time.value = performance.now() / 1000;
     rainbowAt(Date.now() / 1000, this.lighting.rainbow.value);
-    const night = nightAt(Date.now());
+    const night = this.currentNight();
     if (night !== this.night) this.setNight(night);
     this.avatars.hideBeyond(this.camera.position, this.lighting.fogRange.value[1]);
     renderer.info.reset();
