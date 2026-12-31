@@ -142,14 +142,14 @@ export class Stage {
     this.scene.add(mesh.group);
     this.applyFog();
     // Manda tudo pra placa de vídeo agora, senão o primeiro giro de câmera engasga.
-    this.renderer.compile(this.scene, this.camera);
+    void this.renderer.compileAsync(this.scene, this.camera);
   }
 
   setNight(night: number): void {
     this.night = night;
     if (!this.map) return;
     applyAtmosphere(this.lighting, this.map.atmosphere, this.map.indoor ? 0 : night);
-    this.backdrop.setNight(night);
+    this.backdrop.setNight(night, this.map.id !== 'lua');
     this.blasts.setNight(night);
     this.fog.color.copy(this.lighting.fogColor.value);
     this.backdrop.setHaze(this.lighting.fogColor.value, 1 - this.lighting.fogRange.value[1] / this.map.atmosphere.fog[1]);
