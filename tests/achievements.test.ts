@@ -12,7 +12,9 @@ import { DEFAULT_LOADOUT, WEAPONS, weaponIndex } from '../src/sim/weapons';
 const session = () => ({ map: { id: 'favela' }, player: { ...createPlayer(0, 0, 0), grounded: true }, combat: createCombat(DEFAULT_LOADOUT), match: null, race: null, selfId: 0, members: [{ id: 0, team: 'blue' }] }) as unknown as Session;
 const started = () => {
   const won: string[] = [];
-  return { won, tracker: new Tracker((one: Achievement) => won.push(one.id)), game: session() };
+  const tracker = new Tracker((one: Achievement) => won.push(one.id));
+  tracker.setEnabled(true);
+  return { won, tracker, game: session() };
 };
 
 describe('conquistas', () => {
