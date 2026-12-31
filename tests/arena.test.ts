@@ -114,7 +114,7 @@ describe('projéteis', () => {
       launch(self, 'rojao', 0, -0.05);
       run(0.3, [self, friend]);
       const start = friend.body.x;
-      friend.helm = { turn, dive: false };
+      friend.helm = { turn, dive: false, climb: false };
       run(0.2, [self, friend]);
       return friend.body.x - start;
     };
@@ -125,13 +125,28 @@ describe('projéteis', () => {
   it('S desce aos poucos, e soltando o rojão volta a voar reto', () => {
     const thing = { x: 0, y: 10, z: 0, vx: 0, vy: 0, vz: -24 } as Parameters<typeof steer>[0];
     const hold = (dive: boolean, ticks: number) => {
-      for (let n = 0; n < ticks; n++) steer(thing, { turn: 0, dive }, 24);
+      for (let n = 0; n < ticks; n++) steer(thing, { turn: 0, dive, climb: false }, 24);
     };
     hold(true, 1);
     expect(thing.vy).toBeLessThan(0);
     expect(thing.vy).toBeGreaterThan(-1);
     hold(true, TICK_RATE * 2);
     expect(thing.vy).toBeCloseTo(-24 * Math.sin(0.45));
+    expect(Math.hypot(thing.vy, thing.vz)).toBeCloseTo(24);
+    hold(false, TICK_RATE);
+    expect(thing.vy).toBeCloseTo(0);
+  });
+
+  it('W sobe aos poucos, e soltando o rojão volta a voar reto', () => {
+    const thing = { x: 0, y: 10, z: 0, vx: 0, vy: 0, vz: -24 } as Parameters<typeof steer>[0];
+    const hold = (climb: boolean, ticks: number) => {
+      for (let n = 0; n < ticks; n++) steer(thing, { turn: 0, dive: false, climb }, 24);
+    };
+    hold(true, 1);
+    expect(thing.vy).toBeGreaterThan(0);
+    expect(thing.vy).toBeLessThan(1);
+    hold(true, TICK_RATE * 2);
+    expect(thing.vy).toBeCloseTo(24 * Math.sin(0.45));
     expect(Math.hypot(thing.vy, thing.vz)).toBeCloseTo(24);
     hold(false, TICK_RATE);
     expect(thing.vy).toBeCloseTo(0);
