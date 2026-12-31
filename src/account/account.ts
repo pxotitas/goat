@@ -109,11 +109,12 @@ export class Account {
     saveText(HINT_KEY, this.name ? '1' : '');
     this.photo = null;
     this.shown = '';
-    if (this.name) {
-      await Promise.all([this.pullSettings(), this.pullShowcase()]);
-      await this.publishAchievements();
-    }
     this.onChange();
+    if (this.name) {
+      void Promise.all([this.pullSettings(), this.pullShowcase()])
+        .then(() => this.publishAchievements())
+        .catch(() => undefined);
+    }
   }
 
   private blockSession(): void {
