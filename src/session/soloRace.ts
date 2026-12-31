@@ -22,7 +22,7 @@ const PACES: Record<BotLevel, readonly [slowest: number, fastest: number]> = { p
 const DRIFTS: Record<BotLevel, number> = { parado: 9, fácil: 0.6, normal: 0.42, difícil: 0.3 };
 
 /** Corrida contra sete bots. A dificuldade é a mesma das opções. */
-export function addRaceBots(session: HostSession, level: BotLevel, count = CREW.length): number[] {
+export function addRaceBots(session: HostSession, level: BotLevel, count: number = CREW.length): number[] {
   const [slowest, fastest] = PACES[level];
   const crew = CREW.slice(0, Math.max(0, Math.min(CREW.length, count)));
   return crew.map(([name, look], i) => {
