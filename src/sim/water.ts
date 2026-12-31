@@ -15,7 +15,6 @@ export interface WaterArea {
 }
 
 const DEPTH = PLAYER.height;
-const TURNS = [0, 1, -1, 2, -2, 3, -3, 4].map((n) => (n * Math.PI) / 4);
 
 function covers({ x, z, halfX, halfZ, round }: WaterArea, px: number, pz: number): boolean {
   return round ? Math.hypot(px - x, pz - z) <= halfX : Math.abs(px - x) <= halfX && Math.abs(pz - z) <= halfZ;
