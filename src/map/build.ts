@@ -128,10 +128,18 @@ export function plan({ id, name, about, half: [x, z], ground, wall, blue, center
   };
 }
 
-/** Laguinho raso com beirada. */
+/** Fundo da piscina: a água chega no pescoço. */
+const POOL_DEPTH = 1.45;
+const LEDGE = 0.4;
+
+/** Piscina cavada no chão, com dois degraus em volta pra entrar e sair andando. */
 export const pond = (x: number, z: number, w: number, d: number): Piece[] => [
+  block([x, -POOL_DEPTH - 0.5, z], [w, 0.5, d], 'stone', 0),
+  { kind: 'ring', at: [x, -POOL_DEPTH, z], size: [w + 0.4, POOL_DEPTH - 0.02, d + 0.4], thick: 0.2, material: 'stone_bricks' },
+  { kind: 'ring', at: [x, -POOL_DEPTH, z], size: [w, 0.45, d], thick: LEDGE * 2, material: 'stone_bricks' },
+  { kind: 'ring', at: [x, -0.5 - 0.45, z], size: [w, 0.45, d], thick: LEDGE, material: 'stone_bricks' },
   { kind: 'floor', at: [x, 0, z], size: [w, d], material: 'water', deep: true },
-  { kind: 'ring', at: [x, 0, z], size: [w + 0.4, 0.5, d + 0.4], thick: 0.5, material: 'stone' },
+  { kind: 'ring', at: [x, -0.08, z], size: [w + 0.8, 0.12, d + 0.8], thick: 0.4, material: 'stone' },
 ];
 
 const TILE = 26;

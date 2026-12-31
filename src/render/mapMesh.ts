@@ -1,3 +1,4 @@
+import { carve, poolsOf } from '../map/pools';
 import {
   BufferGeometry,
   Float32BufferAttribute,
@@ -50,15 +51,19 @@ export interface MapMaterials {
 
 /** Chão em ladrilhos de poucos metros, com o tom variando de um pro outro. */
 function groundParts(map: GameMap): { part: Part; tint: number }[] {
+  const pools = poolsOf(map.pieces);
   if (!map.ground) return [];
   const random = seeded(67);
   const parts = [];
   const [reachX, reachZ] = map.halfSize.map((half) => Math.ceil((half + 1) / GROUND_CELL) * GROUND_CELL);
   for (let x = -reachX; x < reachX; x += GROUND_CELL) {
     for (let z = -reachZ; z < reachZ; z += GROUND_CELL) {
-      const tile = new PlaneGeometry(GROUND_CELL, GROUND_CELL).rotateX(-Math.PI / 2).toNonIndexed();
-      projectUv(tile).translate(x + GROUND_CELL / 2, 0, z + GROUND_CELL / 2);
-      parts.push({ part: { geometry: tile, material: map.ground }, tint: 0.88 + random() * 0.06 });
+      const tint = 0.88 + random() * 0.06;
+      for (const { minX, maxX, minZ, maxZ } of carve({ minX: x, maxX: x + GROUND_CELL, minZ: z, maxZ: z + GROUND_CELL }, pools)) {
+        const tile = new PlaneGeometry(maxX - minX, maxZ - minZ).rotateX(-Math.PI / 2).toNonIndexed();
+        projectUv(tile).translate((minX + maxX) / 2, 0, (minZ + maxZ) / 2);
+        parts.push({ part: { geometry: tile, material: map.ground }, tint });
+      }
     }
   }
   return parts;
@@ -111,7 +116,7 @@ function facesAway(map: GameMap) {
 export function createMapMesh(map: GameMap, assets: Assets, materials: MapMaterials, seed: number): MapMesh {
   const random = seeded(map.pieces.length);
   const fixed = map.pieces.filter(isFixed);
-  const hidden = new HiddenFaces(fixed, map.ground !== null);
+  const hidden = new HiddenFaces(fixed, map.ground !== null, poolsOf(map.pieces));
   const away = facesAway(map);
   const skip: ConstructorParameters<typeof Mesher>[0]['skip'] = (a, b, c, n) => away(a, n) || hidden.isHidden(a, b, c, n);
   const rejects: number[] = [];
