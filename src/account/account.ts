@@ -157,7 +157,6 @@ export class Account {
     this.photo = showcase?.photo ?? null;
     this.shown = showcase?.achievements.join(',') ?? '';
     this.onProfileChange();
-    this.onChange();
   }
 
   private async publishAchievements(): Promise<void> {
