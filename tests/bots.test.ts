@@ -77,7 +77,7 @@ describe('bots em FFA', () => {
     const bot = host['seats'].get(1)!;
     let sides: (string | number)[] = [];
     host['consult'](bot, (_tick, around) => {
-      sides = around.fighters.map(({ id, team }) => id === bot.member.id ? team : team);
+      sides = around.fighters.map(({ team }) => team);
       return { pitch: 0, input: IDLE_INPUT };
     }, bot.state!);
     expect(sides).toContain(bot.member.id);
