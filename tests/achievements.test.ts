@@ -29,6 +29,16 @@ describe('conquistas', () => {
     }
   });
 
+  it('não conta progresso fora de uma partida humana elegível', () => {
+    const won: string[] = [];
+    const tracker = new Tracker((one) => won.push(one.id));
+    tracker.kill({ killer: 0, victim: 1, weapon: 0, head: false }, session(), 5);
+    expect(won).toEqual([]);
+    tracker.setEnabled(true);
+    tracker.kill({ killer: 0, victim: 1, weapon: 0, head: false }, session(), 5);
+    expect(won).toEqual(['primeira']);
+  });
+
   it('a primeira morte conta uma vez só, e a própria não vale', () => {
     const { won, tracker, game } = started();
     const kill = { killer: 0, victim: 1, weapon: 0, head: false };
