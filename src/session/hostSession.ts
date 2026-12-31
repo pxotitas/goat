@@ -75,6 +75,8 @@ export interface Surroundings {
   world: World;
   snacksTaken: number;
   fighters: readonly BotFighter[];
+  mode: MatchMode | null;
+  potatoHolder: number;
 }
 
 /** Decide as teclas de um bot. */
@@ -509,7 +511,7 @@ export class HostSession implements Session {
     seat.seen = this.tickCount;
     seat.queue.push({
       seq: this.tickCount,
-      ...brain(this.tickCount, { id, team: sideOf(this.rules?.mode, { id, team }), yaw, body, combat, map: this.map, world: this.world, snacksTaken: this.snacksTaken, fighters: this.handlers().map((fighter) => ({ ...fighter, team: sideOf(this.rules?.mode, fighter) })) }),
+      ...brain(this.tickCount, { id, team: sideOf(this.rules?.mode, { id, team }), yaw, body, combat, map: this.map, world: this.world, snacksTaken: this.snacksTaken, fighters: this.handlers().map((fighter) => ({ ...fighter, team: sideOf(this.rules?.mode, fighter) })), mode: this.rules?.mode ?? null, potatoHolder: this.objective?.potato?.holder ?? -1 }),
     });
   }
 
