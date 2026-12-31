@@ -49,7 +49,7 @@ describe('água', () => {
   });
 
   it('piscinas profundas chegam perto da altura da cabeça', () => {
-    expect(createWorld(egito).water.some(({ top }) => top >= 1.6)).toBe(true);
+    expect(createWorld(egito).water?.some(({ top }) => top >= 1.6) ?? false).toBe(true);
   });
 
   it('lago congelado não é água', () => {
