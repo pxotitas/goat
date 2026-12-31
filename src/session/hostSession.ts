@@ -101,6 +101,7 @@ interface Seat {
   /** Atirando, e dando ré: no kart é o que solta o item, e pra que lado. */
   firing: boolean;
   backing: boolean;
+  climbing: boolean;
   /** A e D, pra quem vai dirigindo o rojão. */
   turning: number;
 }
@@ -278,6 +279,7 @@ export class HostSession implements Session {
       using: false,
       firing: false,
       backing: false,
+      climbing: false,
       turning: 0,
       carry: null,
     };
@@ -650,11 +652,12 @@ export class HostSession implements Session {
   private noteKeys(seat: Seat, { fire, forward, right }: PlayerInput): void {
     seat.firing = fire;
     seat.backing = forward < 0;
+    seat.climbing = forward > 0;
     seat.turning = right;
   }
 
-  private fighterOf({ member, combat, history, shieldUntil, state, brain, turning, backing }: Seat): Fighter {
-    const helm = brain ? undefined : { turn: turning, dive: backing };
+  private fighterOf({ member, combat, history, shieldUntil, state, brain, turning, backing, climbing }: Seat): Fighter {
+    const helm = brain ? undefined : { turn: turning, dive: backing, climb: climbing };
     return { helm, id: member.id, team: sideOf(this.rules?.mode, member), combat, history, shieldUntil, body: state ?? undefined, armor: this.casual?.armorOf(member.id) };
   }
 
