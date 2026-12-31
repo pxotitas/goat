@@ -175,7 +175,6 @@ async function start(): Promise<void> {
     joining.setAccount(account.name);
     match.setAccount(account.name);
     accountPanel.show();
-    app?.reloadChoices();
     if (accountBlocked) {
       app?.leaveRoom();
       app?.leave();
@@ -183,6 +182,7 @@ async function start(): Promise<void> {
       accountPanel.say(account.sessionMessage);
     }
   };
+  account.onProfileChange = () => accountPanel.show();
   account.onSettings = () => {
     form.reload(loadSettings());
     keys.refresh();
