@@ -52,11 +52,13 @@ async function start(): Promise<void> {
   let app: App | null = null;
   let accountBlocked = false;
   let wanted = findMap(mapFromLink() ?? MAPS[0].id);
-  let pending: ReturnType<typeof setTimeout>;
+  let loadedMap = wanted.id;
 
   const menu = new Menu(
     () => {
-      if (!accountBlocked) void app?.play();
+      if (accountBlocked || !app) return;
+      if (loadedMap !== wanted.id) app.loadMap(wanted);
+      void app.play();
     },
     () => app?.leave(),
   );
@@ -64,21 +66,12 @@ async function start(): Promise<void> {
   bindCorner(menu);
   new Tutorial(menu);
 
-  /** Espera um instante pra imagem de fundo trocar antes de montar o mapa. */
-  const prepare = () => {
-    menu.setBusy(true);
-    clearTimeout(pending);
-    pending = setTimeout(() => {
-      app!.loadMap(wanted);
-      menu.setBusy(false);
-    }, 60);
-  };
   const match = new MatchForm(wanted);
   const maps = bindMapPicker([...MAPS, ...mapsFor('kart')], wanted, (map) => {
     wanted = map;
     match.setMap(map);
     rememberMap(map.id);
-    if (app) prepare();
+    if (app && inRoom) app.loadMap(map);
   });
 
   const toast = new Toast();
@@ -207,6 +200,7 @@ async function start(): Promise<void> {
       panel.setMatch(mode ? `${mode} em ${wanted.name}` : `mapa: ${wanted.name}`);
     },
     onMap(map) {
+      loadedMap = map.id;
       wanted = map;
       match.setMap(map);
       maps.show(map);
