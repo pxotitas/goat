@@ -1,6 +1,6 @@
 import type { KillEvent } from '../combat/events';
 import { BOT_KITS } from '../bots/arms';
-import { BOTS } from '../bots/config';
+import { distributeBots } from './botTeams';
 import type { Navigator } from '../bots/navigator';
 import { Squad } from '../bots/squad';
 import { findMap, mapsFor } from '../map';
@@ -190,12 +190,18 @@ class HostRoom implements Room {
     if (!this.rules.bots) return;
     const ids = this.rules.mode === 'kart'
       ? addRaceBots(session, this.rules.botLevel)
-      : CREW.slice(0, BOTS.count).map((bot, i) => {
-        const hostTeam = session.members.find(({ id }) => id === session.selfId)!.team;
-        const botTeam = hostTeam === 'blue' ? 'red' : 'blue';
-        session.addDummy(bot.name, botTeam, bot.look, this.squad!.brain(i), BOT_KITS[i]);
-        return session.members.at(-1)!.id;
-      });
+      : (() => {
+        const humans = session.members.filter(({ id }) => !this.botIds.has(id));
+        const teams = distributeBots(
+          humans.filter(({ team }) => team === 'blue').length,
+          humans.filter(({ team }) => team === 'red').length,
+          this.rules.botCount,
+        );
+        return CREW.slice(0, this.rules.botCount).map((bot, i) => {
+          session.addDummy(bot.name, teams[i], bot.look, this.squad!.brain(i), BOT_KITS[i]);
+          return session.members.at(-1)!.id;
+        });
+      })();
     this.botIds = new Set(ids);
   }
 
@@ -279,7 +285,6 @@ class HostRoom implements Room {
       return;
     }
     const member = this.session.addMember(account?.name ?? hello.name, hello.character, account !== null, account?.tags ?? [], account?.photo ?? null);
-    if (this.rules.bots) member.team = this.session.members.find(({ id }) => id === this.session.selfId)!.team;
     const { id } = member;
     this.ids.set(guest, { id, heardAt: Date.now(), switchedAt: 0, second: 0, received: 0, said: [] });
     const { epoch, map, seed, members } = this.session;
@@ -355,12 +360,17 @@ class HostRoom implements Room {
 
   switchTeam(): void {
     this.session.switchTeam(this.session.selfId);
-    if (this.rules.bots) {
-      const hostTeam = this.session.members.find(({ id }) => id === this.session.selfId)!.team;
-      for (const member of this.session.members) {
-        const wanted = this.botIds.has(member.id) ? (hostTeam === 'blue' ? 'red' : 'blue') : hostTeam;
-        if (member.id !== this.session.selfId && member.team !== wanted) this.session.switchTeam(member.id);
-      }
+    if (this.rules.bots && this.botIds.size > 0) {
+      const humans = this.session.members.filter(({ id }) => !this.botIds.has(id));
+      const teams = distributeBots(
+        humans.filter(({ team }) => team === 'blue').length,
+        humans.filter(({ team }) => team === 'red').length,
+        this.botIds.size,
+      );
+      [...this.botIds].forEach((id, index) => {
+        const member = this.session.members.find((one) => one.id === id);
+        if (member && member.team !== teams[index]) this.session.switchTeam(id);
+      });
     }
     this.shareMembers();
   }
