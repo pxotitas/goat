@@ -22,10 +22,11 @@ const PACES: Record<BotLevel, readonly [slowest: number, fastest: number]> = { p
 const DRIFTS: Record<BotLevel, number> = { parado: 9, fácil: 0.6, normal: 0.42, difícil: 0.3 };
 
 /** Corrida contra sete bots. A dificuldade é a mesma das opções. */
-export function addRaceBots(session: HostSession, level: BotLevel): number[] {
+export function addRaceBots(session: HostSession, level: BotLevel, count = CREW.length): number[] {
   const [slowest, fastest] = PACES[level];
-  return CREW.map(([name, look], i) => {
-    const spread = i / (CREW.length - 1);
+  const crew = CREW.slice(0, Math.max(0, Math.min(CREW.length, count)));
+  return crew.map(([name, look], i) => {
+    const spread = crew.length > 1 ? i / (crew.length - 1) : 0;
     const pilot = new KartPilot({ pace: fastest - (fastest - slowest) * spread, lane: ((i * 3) % 7) / 3 - 1, drifts: DRIFTS[level], patience: 130 + i * 47 });
     session.addDummy(name, i % 2 ? 'blue' : 'red', CHARACTERS.indexOf(look), (tick, { body, world }) => pilot.drive(tick, body, world.track!));
     return session.members.at(-1)!.id;
