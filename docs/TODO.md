@@ -182,3 +182,12 @@ nenhum por enquanto. se achar um, anota aqui o que você fez, o que aconteceu, o
 - [ ] animação das armas brancas só aparece em primeira pessoa
 - [ ] dois testes já falhavam antes: troca de lado no casual e bhop
 - [ ] criar a tag `v0.2.0` depois do merge
+
+## água funda, golpes, modos e tutorial
+
+- [x] poças, praia e chafariz com água de volume
+- [x] golpes e animações paradas iguais em todas as câmeras, luva de boxe em par, linguiça girando na frente do punho
+- [x] modos batata quente e escadinha ffa
+- [x] tutorial na primeira visita
+- [ ] jogo em inglês: falta decidir se troca o português ou vira opção de idioma
+- [ ] testar no navegador e numa sala
