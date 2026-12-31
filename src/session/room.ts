@@ -203,6 +203,22 @@ class HostRoom implements Room {
         });
       })();
     this.botIds = new Set(ids);
+    this.balanceBots();
+  }
+
+  /** Recalcula os times dos bots quando alguém entra, sai ou troca de lado. */
+  private balanceBots(): void {
+    if (!this.rules.bots || this.botIds.size === 0) return;
+    const humans = this.session.members.filter(({ id }) => !this.botIds.has(id));
+    const teams = distributeBots(
+      humans.filter(({ team }) => team === 'blue').length,
+      humans.filter(({ team }) => team === 'red').length,
+      this.botIds.size,
+    );
+    [...this.botIds].forEach((id, index) => {
+      const member = this.session.members.find((one) => one.id === id);
+      if (member && member.team !== teams[index]) this.session.switchTeam(id);
+    });
   }
 
   private nextMap(): GameMap {
@@ -287,6 +303,7 @@ class HostRoom implements Room {
     const member = this.session.addMember(account?.name ?? hello.name, hello.character, account !== null, account?.tags ?? [], account?.photo ?? null);
     const { id } = member;
     this.ids.set(guest, { id, heardAt: Date.now(), switchedAt: 0, second: 0, received: 0, said: [] });
+    this.balanceBots();
     const { epoch, map, seed, members } = this.session;
     this.sentProfiles.set(guest, new Set(members.map((member) => member.id)));
     this.tell(guest, { type: 'welcome', id, epoch, map: map.id, seed, members });
@@ -315,6 +332,7 @@ class HostRoom implements Room {
     this.ids.delete(guest);
     this.sentProfiles.delete(guest);
     this.session.removeMember(entry.id);
+    this.balanceBots();
     this.shareMembers();
     this.gate.changed();
   }
@@ -360,18 +378,7 @@ class HostRoom implements Room {
 
   switchTeam(): void {
     this.session.switchTeam(this.session.selfId);
-    if (this.rules.bots && this.botIds.size > 0) {
-      const humans = this.session.members.filter(({ id }) => !this.botIds.has(id));
-      const teams = distributeBots(
-        humans.filter(({ team }) => team === 'blue').length,
-        humans.filter(({ team }) => team === 'red').length,
-        this.botIds.size,
-      );
-      [...this.botIds].forEach((id, index) => {
-        const member = this.session.members.find((one) => one.id === id);
-        if (member && member.team !== teams[index]) this.session.switchTeam(id);
-      });
-    }
+    this.balanceBots();
     this.shareMembers();
   }
 
