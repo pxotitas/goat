@@ -5,9 +5,11 @@ import { BOT_LEVELS, type BotLevel } from '../bots/skills';
 import { FRAME_LIMITS, type FrameLimit } from '../loop';
 import { GRAPHICS, type Graphics } from '../render/quality';
 import { isResolution, type Resolution } from '../render/resolution';
+import type { DayNightLock } from '../sim/daylight';
 
 export interface Settings {
   graphics: Graphics;
+  dayNight: DayNightLock;
   /** Filtro de imagem de CD pirata. */
   pirate: boolean;
   sensitivity: number;
@@ -36,6 +38,7 @@ export type ToggleSetting = KeysOf<boolean>;
 const KEY = 'settings';
 const DEFAULTS: Settings = {
   graphics: isTouch ? 'baixo' : 'médio',
+  dayNight: 'normal',
   pirate: false,
   sensitivity: 1,
   volume: 0.6,
@@ -62,6 +65,7 @@ export function loadSettings(): Settings {
   }
   const settings = { ...DEFAULTS, ...saved, mix: cleanMix(saved.mix) };
   if (!isResolution(settings.resolution)) settings.resolution = DEFAULTS.resolution;
+  if (!['normal', 'dia', 'noite'].includes(settings.dayNight)) settings.dayNight = DEFAULTS.dayNight;
   if (!GRAPHICS.includes(settings.graphics)) settings.graphics = DEFAULTS.graphics;
   if (!BOT_LEVELS.includes(settings.bots)) settings.bots = DEFAULTS.bots;
   if (!FRAME_LIMITS.includes(settings.fps)) settings.fps = DEFAULTS.fps;
