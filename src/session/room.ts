@@ -47,6 +47,25 @@ const MAX_STATE_RATE = 150;
 /** Conversa: até tantas mensagens a cada tanto tempo, por pessoa. */
 const CHAT_BURST = 5;
 const CHAT_WINDOW_MS = 6000;
+const GLOBAL_CHAT_BURST = 2;
+const GLOBAL_CHAT_WINDOW_MS = 5000;
+const GLOBAL_CHAT_GAP_MS = 1000;
+type ChatRate = { global: number[]; team: number[]; globalAt: number };
+const newChatRate = (): ChatRate => ({ global: [], team: [], globalAt: 0 });
+
+function allowChat(rate: ChatRate, team: boolean, now: number): boolean {
+  if (team) {
+    rate.team = rate.team.filter((at) => now - at < CHAT_WINDOW_MS);
+    if (rate.team.length >= CHAT_BURST) return false;
+    rate.team.push(now);
+    return true;
+  }
+  rate.global = rate.global.filter((at) => now - at < GLOBAL_CHAT_WINDOW_MS);
+  if (rate.global.length >= GLOBAL_CHAT_BURST || now - rate.globalAt < GLOBAL_CHAT_GAP_MS) return false;
+  rate.global.push(now);
+  rate.globalAt = now;
+  return true;
+}
 
 export interface Identity {
   name: string;
@@ -117,7 +136,8 @@ class HostRoom implements Room {
   private transport!: HostTransport;
   /** Já mandaram oi e esperam a resposta do servidor de contas. */
   private readonly waiting = new Set<Guest>();
-  private readonly ids = new Map<Guest, { id: number; heardAt: number; switchedAt: number; second: number; received: number; said: number[] }>();
+  private readonly ids = new Map<Guest, { id: number; heardAt: number; switchedAt: number; second: number; received: number; said: ChatRate }>();
+  private readonly localChat = newChatRate();
   private readonly sentProfiles = new Map<Guest, Set<number>>();
   private squad: Squad | null = null;
   private botIds = new Set<number>();
@@ -261,11 +281,10 @@ class HostRoom implements Room {
     }
     if (event?.type === 'chat') {
       const now = Date.now();
-      entry.said = entry.said.filter((at) => now - at < CHAT_WINDOW_MS);
+      const team = event.team === true;
       const text = cleanChat(event.text);
-      if (!text || entry.said.length >= CHAT_BURST) return;
-      entry.said.push(now);
-      this.spread(entry.id, text, event.team === true);
+      if (!text || !allowChat(entry.said, team, now)) return;
+      this.spread(entry.id, text, team);
       return;
     }
     if (event?.type !== 'team' || Date.now() - entry.switchedAt < SWITCH_MS) return;
@@ -284,7 +303,7 @@ class HostRoom implements Room {
 
   say(text: string, team: boolean): void {
     const clean = cleanChat(text);
-    if (clean) this.spread(this.session.selfId, clean, team);
+    if (clean && allowChat(this.localChat, team, Date.now())) this.spread(this.session.selfId, clean, team);
   }
 
   private async greet(guest: Guest, data: unknown): Promise<void> {
@@ -303,7 +322,7 @@ class HostRoom implements Room {
     }
     const member = this.session.addMember(account?.name ?? hello.name, hello.character, account !== null, account?.tags ?? [], account?.photo ?? null);
     const { id } = member;
-    this.ids.set(guest, { id, heardAt: Date.now(), switchedAt: 0, second: 0, received: 0, said: [] });
+    this.ids.set(guest, { id, heardAt: Date.now(), switchedAt: 0, second: 0, received: 0, said: newChatRate() });
     const { epoch, map, seed, members } = this.session;
     this.sentProfiles.set(guest, new Set(members.map((member) => member.id)));
     this.tell(guest, { type: 'welcome', id, epoch, map: map.id, seed, members });
