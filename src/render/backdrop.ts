@@ -108,11 +108,11 @@ export class Backdrop {
   }
 
   /** 0 é dia, 1 é noite. Um afunda enquanto o outro sobe. */
-  setNight(night: number): void {
+  setNight(night: number, showMoon = true): void {
     const { uniforms } = this.mesh.material;
     uniforms.night.value = night;
     uniforms.sunAt.value.copy(skyBodyAt(0, night));
-    uniforms.moonAt.value.copy(skyBodyAt(1, night));
+    uniforms.moonAt.value.copy(showMoon ? skyBodyAt(1, night) : { x: 0, y: -1, z: 0 });
   }
 
   /** rage de 0 a 1: a figura incha e fica vermelha. */
