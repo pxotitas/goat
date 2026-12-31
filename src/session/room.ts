@@ -208,7 +208,7 @@ class HostRoom implements Room {
 
   /** Recalcula os times dos bots quando alguém entra, sai ou troca de lado. */
   private balanceBots(): void {
-    if (!this.rules.bots || this.botIds.size === 0) return;
+    if (!this.rules.bots || this.rules.mode === 'kart' || this.botIds.size === 0) return;
     const humans = this.session.members.filter(({ id }) => !this.botIds.has(id));
     const teams = distributeBots(
       humans.filter(({ team }) => team === 'blue').length,
