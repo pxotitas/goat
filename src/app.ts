@@ -658,6 +658,7 @@ export async function createApp(settings: Settings, menu: Menu, audio: GameAudio
       autoScale.reset();
       stage.setResolution(resolution(), settings.crisp);
       stage.setLook(settings);
+      stage.setDayNightLock(settings.dayNight);
       stage.setViewDistance(settings.viewDistance >= 170 ? Infinity : settings.viewDistance);
       loop.setLimit(settings.fps);
       hud.apply(settings);
