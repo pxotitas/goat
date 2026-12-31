@@ -3,7 +3,7 @@ import type { BotLevel } from '../bots/skills';
 import { loadText, saveText } from '../browser/storage';
 import { mapsFor } from '../map';
 import type { GameMap } from '../map/types';
-import { cleanRules, DEFAULT_RULES, type MatchMode, type MatchRules } from '../session/match';
+import { cleanRules, DEFAULT_RULES, modeName, type MatchMode, type MatchRules } from '../session/match';
 import { find } from './dom';
 import { modeCards } from './modeCards';
 
@@ -190,6 +190,6 @@ export class MatchForm {
     find<HTMLElement>('#create-who').hidden = this.inRoom;
     this.submit.disabled = locked || this.busy;
     this.submit.textContent = this.inRoom ? 'trocar e recomeçar' : 'criar partida';
-    this.summary.textContent = `${mode} em ${this.map.name}, ${racing ? `${rounds} ${rounds === 1 ? 'volta' : 'voltas'}` : `${rounds} ${rounds === 1 ? 'round' : 'rounds'} de ${minutes} min`}${this.inRoom ? '' : `, sala ${NAMES[this.visibility]}`}${bots ? `, ${botCount} bots ${botLevel}` : ''}`;
+    this.summary.textContent = `${modeName(mode)} em ${this.map.name}, ${racing ? `${rounds} ${rounds === 1 ? 'volta' : 'voltas'}` : `${rounds} ${rounds === 1 ? 'round' : 'rounds'} de ${minutes} min`}${this.inRoom ? '' : `, sala ${NAMES[this.visibility]}`}${bots ? `, ${botCount} bots ${botLevel}` : ''}`;
   }
 }
