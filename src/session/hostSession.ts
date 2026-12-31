@@ -435,7 +435,7 @@ export class HostSession implements Session {
     const alive = [...this.seats.values()].filter((other) => other !== seat && other.state && other.combat.health > 0);
     const bodies = (list: readonly Seat[]) => list.map(({ state }) => state!);
     if (!midRound) return pickSpawn(this.map, this.rules?.mode === FREE_FOR_ALL ? null : team, bodies(alive), this.world.parked);
-    const spawn = pickRespawn(this.map, team, {
+    const spawn = pickRespawn(this.map, this.rules?.mode === FREE_FOR_ALL ? null : team, {
       world: this.world,
       enemies: bodies(alive.filter(({ member }) => sideOf(this.rules?.mode, member) !== sideOf(this.rules?.mode, { ...seat.member, team }))),
       friends: bodies(alive.filter(({ member }) => sideOf(this.rules?.mode, member) === sideOf(this.rules?.mode, { ...seat.member, team }))),
