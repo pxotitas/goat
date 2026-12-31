@@ -137,6 +137,7 @@ export function bindSettings(settings: Settings, audio: GameAudio): SettingsForm
   customWidth.addEventListener('change', setCustomResolution);
   customHeight.addEventListener('change', setCustomResolution);
   bindChoice('fps', FRAME_LIMITS, FPS_LABELS);
+  bindChoice('dayNight', ['normal', 'dia', 'noite'], { normal: 'normal (ciclo do jogo)', dia: 'sempre de dia', noite: 'sempre de noite' });
   bindChoice('bots', BOT_LEVELS, BOT_LABELS);
   bindChoice('graphics', GRAPHICS, GRAPHICS_LABELS, (level) => Object.assign(settings, PRESETS[level]));
 
