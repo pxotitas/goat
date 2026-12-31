@@ -117,7 +117,6 @@ export class Bot {
         this.pilot.go(this.goal, body, navigator, tick);
         heading = this.pilot.step(body, tick);
       }
-      const eyes = eyesOf(body);
       const away = Math.atan2(body.x - holder.body.x, body.z - holder.body.z);
       this.aim.turn(away, 0, 4.5);
     }
