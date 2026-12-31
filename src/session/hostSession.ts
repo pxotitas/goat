@@ -1,4 +1,4 @@
-import { sideOf } from '../sim/sides';
+import { FREE_FOR_ALL, sideOf } from '../sim/sides';
 import type { HitEvent, HurtEvent, KillEvent, ShotEvent } from '../combat/events';
 import { Arena } from '../combat/arena';
 import type { Point } from '../combat/blast';
@@ -60,6 +60,10 @@ const SHREDS = weaponIndex('cacos');
 const FISH_WEAPON = weaponIndex('peixada');
 
 /** O que um bot recebe da partida a cada tick. Enxergar através da parede é por conta dele não fazer. */
+export interface BotFighter extends Omit<Handler, 'team'> {
+  team: Team | number;
+}
+
 export interface Surroundings {
   id: number;
   team: Team | number;
@@ -69,7 +73,7 @@ export interface Surroundings {
   map: GameMap;
   world: World;
   snacksTaken: number;
-  fighters: readonly Handler[];
+  fighters: readonly BotFighter[];
 }
 
 /** Decide as teclas de um bot. */
@@ -430,7 +434,7 @@ export class HostSession implements Session {
     const team = this.casual?.sideOf(seat.member.team) ?? seat.member.team;
     const alive = [...this.seats.values()].filter((other) => other !== seat && other.state && other.combat.health > 0);
     const bodies = (list: readonly Seat[]) => list.map(({ state }) => state!);
-    if (!midRound) return pickSpawn(this.map, team, bodies(alive), this.world.parked);
+    if (!midRound) return pickSpawn(this.map, this.rules?.mode === FREE_FOR_ALL ? null : team, bodies(alive), this.world.parked);
     const spawn = pickRespawn(this.map, team, {
       world: this.world,
       enemies: bodies(alive.filter(({ member }) => sideOf(this.rules?.mode, member) !== sideOf(this.rules?.mode, { ...seat.member, team }))),
@@ -504,7 +508,7 @@ export class HostSession implements Session {
     seat.seen = this.tickCount;
     seat.queue.push({
       seq: this.tickCount,
-      ...brain(this.tickCount, { id, team: sideOf(this.rules?.mode, { id, team }), yaw, body, combat, map: this.map, world: this.world, snacksTaken: this.snacksTaken, fighters: this.handlers() }),
+      ...brain(this.tickCount, { id, team: sideOf(this.rules?.mode, { id, team }), yaw, body, combat, map: this.map, world: this.world, snacksTaken: this.snacksTaken, fighters: this.handlers().map((fighter) => ({ ...fighter, team: sideOf(this.rules?.mode, fighter) })) }),
     });
   }
 
