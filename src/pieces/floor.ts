@@ -8,14 +8,18 @@ export interface Floor extends Placement {
   size: readonly [width: number, depth: number];
   material: SolidMaterial;
   layer?: number;
+  /** Água com volume, que cobre as pernas. Sem isso é só pintura no chão. */
+  deep?: boolean;
 }
+
+const WATER_SURFACE = 0.45;
 
 export const floor: PieceKind<Floor> = {
   colliders: () => [],
-  water: ({ size: [w, d], material }) => (material === 'water' ? { x: 0, z: 0, top: 0.1, halfX: w / 2, halfZ: d / 2, bank: 0.75 } : null),
-  build: ({ at, size: [w, d], material, layer = 1 }) => {
+  water: ({ size: [w, d], deep }) => (deep ? { x: 0, z: 0, top: WATER_SURFACE, halfX: w / 2, halfZ: d / 2, bank: 0.75 } : null),
+  build: ({ at, size: [w, d], material, layer = 1, deep }) => {
     const random = seeded(at[0], at[2], w, d);
-    const top = 0.012 * layer;
+    const top = deep ? WATER_SURFACE : 0.012 * layer;
     const cut = () => 0.25 + random() * 0.6;
     const corners = [
       [-1, -1],

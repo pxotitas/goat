@@ -24,6 +24,7 @@ import { JoinPage } from './ui/joinPage';
 import { KeysForm } from './ui/keysForm';
 import { bindMapPicker } from './ui/mapPicker';
 import { Menu } from './ui/menu';
+import { Tutorial } from './ui/tutorial';
 import { MatchForm } from './ui/matchForm';
 import { RoomPanel } from './ui/roomPanel';
 import { loadSettings } from './ui/settings';
@@ -61,6 +62,7 @@ async function start(): Promise<void> {
   );
 
   bindCorner(menu);
+  new Tutorial(menu);
 
   /** Espera um instante pra imagem de fundo trocar antes de montar o mapa. */
   const prepare = () => {

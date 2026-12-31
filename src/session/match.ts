@@ -1,12 +1,12 @@
-import { FREE_FOR_ALL } from '../sim/sides';
+import { isSolo } from '../sim/sides';
 import { BOT_LEVELS, type BotLevel } from '../bots/skills';
 import type { Team } from '../map/types';
 import { SHOP, TICK_RATE } from '../sim/config';
 
 /** A posição na lista é o número que viaja pela rede. */
-export const MODES = ['mata-mata', 'eliminação', 'casual', 'rouba-bandeira', 'escadinha', 'kart', 'cada um por si'] as const;
+export const MODES = ['mata-mata', 'eliminação', 'casual', 'rouba-bandeira', 'escadinha', 'kart', 'cada um por si', 'batata quente', 'escadinha ffa'] as const;
 export type MatchMode = (typeof MODES)[number];
-const RESPAWNS: Record<MatchMode, boolean> = { 'mata-mata': true, eliminação: false, casual: false, 'rouba-bandeira': true, escadinha: true, kart: true, 'cada um por si': true };
+const RESPAWNS: Record<MatchMode, boolean> = { 'mata-mata': true, eliminação: false, casual: false, 'rouba-bandeira': true, escadinha: true, kart: true, 'cada um por si': true, 'batata quente': true, 'escadinha ffa': true };
 export const respawnsIn = (mode: number) => RESPAWNS[MODES[mode] ?? 'mata-mata'];
 
 export interface MatchRules {
@@ -71,6 +71,8 @@ export interface Call {
   winner: Team | null;
   onTime: Team | null;
   reason: Reason;
+  /** Alguém sozinho fechou o round. */
+  over?: boolean;
 }
 
 /** restart: todo mundo renasce. finish: acabou a partida, hora de trocar de mapa ou zerar. */
@@ -137,6 +139,11 @@ export class Match {
     if (this.playing) this.points[team] = Math.max(this.points[team], step);
   }
 
+  /** Nos modos sem time os pontos carregam quem está em destaque e um número. */
+  mark(first: number, second: number): void {
+    if (this.playing) this.points = { blue: first, red: second };
+  }
+
   /** Devolve true no tick em que a espera acaba e o round começa. */
   thaw(tick: number): boolean {
     if (!this.frozen || tick < this.endsAt) return false;
@@ -149,13 +156,14 @@ export class Match {
     if (this.phase === PHASE.playing) {
       const winner = call && (call.winner ?? (tick >= this.endsAt ? call.onTime : null));
       if (winner) this.finishRound(winner === 'blue' ? -1 : 1, tick, call.winner ? call.reason : 'tempo');
+      if (call?.over) this.finishRound(0, tick, call.reason);
       if (call) return null;
       const alive = (team: Team) => entrants.filter((one) => one.team === team && one.alive).length;
       const both = (['blue', 'red'] as const).every((team) => entrants.some((one) => one.team === team));
       const wiped = !this.respawns && both && (alive('blue') === 0 || alive('red') === 0);
       if (!wiped && tick < this.endsAt) return null;
       const score = this.respawns ? this.points : { blue: alive('blue'), red: alive('red') };
-      this.finishRound(this.rules.mode === FREE_FOR_ALL ? 0 : Math.sign(score.red - score.blue), tick, wiped ? 'eliminação' : 'tempo');
+      this.finishRound(isSolo(this.rules.mode) ? 0 : Math.sign(score.red - score.blue), tick, wiped ? 'eliminação' : 'tempo');
       return null;
     }
     if (this.frozen || tick < this.endsAt) return null;

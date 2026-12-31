@@ -17,7 +17,7 @@ import type { PlayerState } from '../sim/types';
 import type { ShotSound, WeaponKind } from '../sim/weapons';
 import { applyLook, type Look } from './blockMaterial';
 import { armGeometry } from './characterModel';
-import { idle, strike, twirl } from './meleeMoves';
+import { idle, strike, SWING_TIME, twirl, whirlAngle } from './meleeMoves';
 import { sightOf } from './sights';
 import { modelOf, pairOffset, weaponGeometry } from './weaponMesh';
 
@@ -36,7 +36,8 @@ const REST: Record<WeaponKind, Pose> = {
   cenário: [0, 0, 0],
 };
 const FLASH_TIME = 0.045;
-const SWING_TIME = 0.28;
+/** Parte do giro do golpe que o braço acompanha; o resto é só a arma, senão aparece o toco do braço. */
+const ARM_SHARE = 0.45;
 /** Distância do olho até a alça ao mirar. */
 const EYE_RELIEF = -0.3;
 /** O arco não tem alça: deita um pouco e a flecha aponta o alvo. */
@@ -57,6 +58,7 @@ export class ViewModel {
   private readonly leftHand = new Group();
   private readonly gun: Mesh;
   private readonly offGun: Mesh;
+  private readonly whirl: Mesh;
   private readonly right: Mesh;
   private readonly left: Mesh;
   private readonly sight: Mesh;
@@ -86,7 +88,8 @@ export class ViewModel {
     this.gun = new Mesh(undefined, material);
     this.offGun = new Mesh(undefined, material);
     this.sight = new Mesh(undefined, material);
-    this.gun.add(this.sight);
+    this.whirl = new Mesh(undefined, material);
+    this.gun.add(this.sight, this.whirl);
     this.right = new Mesh(arm, skin);
     this.left = new Mesh(arm, skin);
     this.left.scale.x = -1;
@@ -118,7 +121,7 @@ export class ViewModel {
     (left ? this.offGun : this.gun).add(this.flash);
     const melee = WEAPONS[weapon].slot >= MELEE;
     this.swing = melee ? SWING_TIME : 0;
-    this.backhand = melee && !this.backhand && modelOf(weapon).support !== null;
+    this.backhand = melee && !this.backhand && pairOffset(weapon) === null && modelOf(weapon).support !== null;
     this.recoil = melee ? 0 : 1;
     this.flashFor = melee ? 0 : FLASH_TIME;
     this.flash.rotation.z = Math.random() * Math.PI;
@@ -148,6 +151,12 @@ export class ViewModel {
     this.leftTurn = false;
     this.striking = this.rightHand;
     this.backhand = false;
+    const { whirl } = modelOf(weapon);
+    this.whirl.visible = whirl !== undefined;
+    if (whirl) {
+      this.whirl.geometry = weaponGeometry(weapon, 'whirl');
+      this.whirl.position.set(0, ...whirl.pivot);
+    }
     const [y, z] = modelOf(weapon).muzzle;
     this.flash.position.set(0, y, z - 0.03);
     const sight = sightOf(weapon);
@@ -220,7 +229,9 @@ export class ViewModel {
     for (const hand of [this.rightHand, this.leftHand]) hand.rotation.set(0, 0, 0);
     acting.position.z += this.recoil * 0.055;
     acting.rotation.x += this.recoil * 0.07 * loose;
-    this.animateMelee(weapon.kind === 'faca' ? weapon.id : null, acting);
+    // Golpe de uma mão só mexe só ela: girando o corpo todo, o braço livre ia junto.
+    const oneHanded = offset === null && modelOf(this.weapon).support === null;
+    this.animateMelee(weapon.kind === 'faca' ? weapon.id : null, oneHanded ? this.rightHand : acting);
 
     this.right.position.set(0.004, -0.028, 0.03);
     this.right.rotation.set(0.28, 0.22, 0);
@@ -232,15 +243,18 @@ export class ViewModel {
     if (id === null) return;
     const time = performance.now() / 1000;
     const spin = twirl(id, time);
-    this.gun.rotation.set(spin.rx, spin.ry, spin.rz);
+    this.whirl.rotation.z = whirlAngle(time);
     const side = acting === this.leftHand || this.backhand ? -1 : 1;
     const { x, y, z, rx, ry, rz } = this.swing > 0 ? strike(id, 1 - this.swing / SWING_TIME, side) : idle(id, time);
     acting.position.x += x;
     acting.position.y += y;
     acting.position.z += z;
-    acting.rotation.x += rx;
-    acting.rotation.y += ry;
-    acting.rotation.z += rz;
+    acting.rotation.x += rx * ARM_SHARE;
+    acting.rotation.y += ry * ARM_SHARE;
+    acting.rotation.z += rz * ARM_SHARE;
+    const gun = acting === this.leftHand ? this.offGun : this.gun;
+    this.offGun.rotation.set(0, 0, 0);
+    gun.rotation.set(spin.rx + rx * (1 - ARM_SHARE), spin.ry + ry * (1 - ARM_SHARE), spin.rz + rz * (1 - ARM_SHARE));
   }
 
   private poseLeft(reload: number, step: number): void {

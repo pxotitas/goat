@@ -17,7 +17,7 @@ import type { Dress } from './weaponParts';
 const PIXELS = 7;
 const MODELS: Record<string, WeaponModel> = { ...WEAPON_MODELS, ...ODD_MODELS, ...HANDGUNS, ...LONG_GUNS, ...LAUNCHERS, ...TOOLS, ...BRAWL, ...GIZMOS };
 /** O par inteiro, pra ícone e chão, ou só a arma de uma das mãos. */
-type Part = 'whole' | 'right' | 'left';
+type Part = 'whole' | 'right' | 'left' | 'whirl';
 const cache = new Map<string, BufferGeometry>();
 
 export function modelOf(weapon: number): WeaponModel {
@@ -32,8 +32,13 @@ export function pairOffset(weapon: number): number | null {
 }
 
 function dressOf(weapon: number, part: Part): Dress[] {
-  const { parts, offHand } = modelOf(weapon);
+  const { parts, offHand, whirl } = modelOf(weapon);
   const offset = pairOffset(weapon);
+  if (part === 'whirl') return whirl?.parts() ?? [];
+  if (whirl && part === 'whole') {
+    const [y, z] = whirl.pivot;
+    return [...parts(), ...whirl.parts().map(([material, tint, ...shapes]): Dress => [material, tint, ...shapes.map((shape) => shape.translate(0, y, z))])];
+  }
   if (!offHand || offset === null || part === 'right') return parts();
   if (part === 'left') return offHand();
   const moved = offHand().map(([material, tint, ...shapes]): Dress => [material, tint, ...shapes.map((shape) => shape.translate(offset, 0, 0))]);

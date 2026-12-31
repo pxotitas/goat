@@ -34,7 +34,7 @@ export const praia = plan({
     { kind: 'prop', model: 'boia', at: [-13.4, 0, 1.5] },
     ...at('barrel', [-7.4, 12], [19.6, 18.6], [12, 26], [-25, 24.4], [9, 7.4]),
     ...crates([-12.6, 10.6, 1.1], [20, 10.6, 1.3], [4, 12.4, 1.2], [-3, 19, 1.1]),
-    { kind: 'floor', at: [-20, 0, 1.5], size: [18, 3], material: 'water' },
+    { kind: 'floor', at: [-20, 0, 1.5], size: [18, 3], material: 'water', deep: true },
   ],
   center: [{ kind: 'deck', at: [0, 0, 0], size: [5, 1.4, 4] }],
   snacks: [

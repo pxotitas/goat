@@ -7,6 +7,7 @@ import { CORE, deathPose, type Death, type DeathPose } from './deathPose';
 import { BODY, ELBOW } from './body';
 import { Flair } from './flair';
 import { Gait, THIGH, type Steps } from './gait';
+import { idle, strike, SWING_TIME } from './meleeMoves';
 import { bendArm } from './limbs';
 import { modelOf, pairOffset } from './weaponMesh';
 
@@ -41,9 +42,9 @@ const CARRY = { from: 1.06, to: 1.25, drop: 0.12, back: 0.06, pitch: -0.5, yaw: 
 const BREATH = { pace: 1.7, lift: 0.006 };
 /** Recarga, em segundos: a arma inclina e a mão de apoio vai ao cinto buscar o pente. */
 const RELOAD = { cycle: 1.15, roll: 0.45, nose: 0.32, belt: [-0.16, 0.06, -0.14] as Place };
-/** Lâmina inclinada pra cima, e quanto o golpe desce e avança. */
+/** Lâmina inclinada pra cima, e o quanto o golpe é maior no corpo que na tela, pra ler de longe. */
 const BLADE_TILT = 0.5;
-const SLASH = { turn: 1.5, reach: 0.22 };
+const SWING_SCALE = 1.4;
 const CROUCH_HIP = BODY.hip - (PLAYER.height - PLAYER.crouchHeight) * 0.84;
 /** Pra que lado cai o cotovelo: pra baixo e pra fora. */
 const ELBOW_OUT = { gun: 0.55, free: 0.25 };
@@ -99,6 +100,9 @@ export class AvatarRig {
   private wasDead = false;
   private kick = 0;
   private leftKick = 0;
+  private swing = 0;
+  private leftSwing = 0;
+  private backhand = false;
   private leftTurn = false;
   private held = -1;
 
@@ -135,9 +139,19 @@ export class AvatarRig {
   fire(): boolean {
     const left = this.leftTurn && this.held >= 0 && pairOffset(this.held) !== null;
     this.leftTurn = !left;
-    if (left) this.leftKick = 1;
+    if (this.held >= 0 && WEAPONS[this.held].kind === 'faca') {
+      const pair = pairOffset(this.held) !== null;
+      this.backhand = !pair && !this.backhand && modelOf(this.held).support !== null;
+      if (left) this.leftSwing = SWING_TIME;
+      else this.swing = SWING_TIME;
+    } else if (left) this.leftKick = 1;
     else this.kick = 1;
     return left;
+  }
+
+  /** Relógio das animações paradas. */
+  get time(): number {
+    return this.idle;
   }
 
   /** Como vai cair. Pode chegar um pouco antes ou depois da notícia de que morreu. */
@@ -163,9 +177,13 @@ export class AvatarRig {
     this.wasDead = dead;
     this.kick *= Math.exp(-14 * dt);
     this.leftKick *= Math.exp(-14 * dt);
+    this.swing = Math.max(0, this.swing - dt);
+    this.leftSwing = Math.max(0, this.leftSwing - dt);
     if (weapon !== this.held) {
       this.held = weapon;
       this.leftTurn = false;
+      this.backhand = false;
+      this.swing = this.leftSwing = 0;
     }
     const climb = this.lastY === null || dt <= 0 ? 0 : (y - this.lastY) / dt;
     this.lastY = y;
@@ -189,7 +207,7 @@ export class AvatarRig {
     const { kind } = WEAPONS[weapon];
     const armed = hands === 'gun' || hands === 'window';
     const sprinting = grounded && !crouched && armed ? Math.max(0, Math.min(1, (pace - CARRY.from) / (CARRY.to - CARRY.from))) : 0;
-    this.carry += (sprinting * (1 - Math.min(1, this.kick * 3)) - this.carry) * ease(10);
+    this.carry += (sprinting * (this.swing > 0 ? 0 : 1 - Math.min(1, this.kick * 3)) - this.carry) * ease(10);
     this.bladed += (Number(armed && SHOULDERED.has(kind)) * (1 - this.carry) - this.bladed) * ease(10);
     this.loadedFor = view.reloading ? this.loadedFor + dt : 0;
     this.loading += (Number(view.reloading) - this.loading) * ease(12);
@@ -283,27 +301,30 @@ export class AvatarRig {
     // A volta do pente: 0 com a mão na arma, 1 com ela no cinto.
     const fetch = loading * Math.sin(Math.min(1, (this.loadedFor % RELOAD.cycle) / (RELOAD.cycle * 0.8)) * Math.PI) ** 0.8;
     const breath = Math.sin(this.idle * BREATH.pace) * BREATH.lift * (1 - run);
-    const hold = (joint: Object3D, kick: number, offset: number) => {
+    const { id } = WEAPONS[weapon];
+    const hold = (joint: Object3D, kick: number, offset: number, swing: number, side: number) => {
+      const move = !blade ? null : swing > 0 ? strike(id, 1 - swing / SWING_TIME, side) : idle(id, this.idle);
       const grip = new Vector3(...HOLD[kind]).sub(shoulder);
       grip.x += offset * GUN_SCALE + sway * run * 0.018 - carry * 0.05;
       grip.y += breath + Math.abs(sway) * run * 0.016 - carry * CARRY.drop - loading * 0.03 + air * rise * -0.03;
-      grip.z += kick * (blade ? -SLASH.reach : 0.085) + carry * CARRY.back;
+      grip.z += kick * 0.085 + carry * CARRY.back;
+      if (move) grip.add(new Vector3(move.x, move.y, move.z).multiplyScalar(SWING_SCALE));
       grip.applyAxisAngle(RIGHT, tilt * (1 - carry * 0.6)).applyAxisAngle(UP, -twist).add(shoulder);
       joint.position.copy(grip);
       joint.rotation.set(
-        tilt * (1 - carry * 0.6) + (blade ? BLADE_TILT - kick * SLASH.turn : kick * 0.16) + carry * (blade ? 0.3 : CARRY.pitch) + loading * RELOAD.nose * (blade ? 0 : 1),
-        -twist + carry * (support ? CARRY.yaw : 0.1),
-        loading * RELOAD.roll + sway * run * 0.03,
+        tilt * (1 - carry * 0.6) + (blade ? BLADE_TILT + (move?.rx ?? 0) : kick * 0.16) + carry * (blade ? 0.3 : CARRY.pitch) + loading * RELOAD.nose * (blade ? 0 : 1),
+        -twist + carry * (support ? CARRY.yaw : 0.1) + (move?.ry ?? 0),
+        loading * RELOAD.roll + sway * run * 0.03 + (move?.rz ?? 0),
       );
       return grip;
     };
-    const grip = hold(this.weapon, this.kick, 0);
+    const grip = hold(this.weapon, this.kick, 0, this.swing, this.backhand ? -1 : 1);
     const onGun = (joint: Object3D, at: Vector3, x: number, y: number, z: number) => new Vector3(x, y, z).applyEuler(joint.rotation).add(at);
 
     this.reach(1, onGun(this.weapon, grip, 0.02, -0.05, 0.02), ELBOW_OUT.gun);
     const offset = pairOffset(weapon);
     if (offset !== null) {
-      const other = hold(this.offWeapon, this.leftKick, offset);
+      const other = hold(this.offWeapon, this.leftKick, offset, this.leftSwing, -1);
       this.reach(-1, onGun(this.offWeapon, other, -0.02, -0.05, 0.02), ELBOW_OUT.gun);
     } else if (support) {
       const [x, y, z] = support;

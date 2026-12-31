@@ -195,3 +195,6 @@ export const BARREL = {
   dropTicks: 25 * TICK_RATE,
   dropHeal: 35,
 };
+
+/** Segundos até a batata estourar, e sem poder passar de novo. */
+export const POTATO = { fuse: 15, retag: 0.8 } as const;

@@ -38,6 +38,16 @@ export const MODE_INFO: Record<MatchMode, ModeInfo> = {
     death: 'renasce em 3 segundos',
     icon: ['M4 4h6v6H4z', 'M14 4h6v6h-6z', 'M4 14h6v6H4z', 'M14 14h6v6h-6z'],
   },
+  'batata quente': {
+    win: 'quem tá com a frigideira bate em alguém pra passar, antes de estourar. estourou na mão de outro, o abate é seu.',
+    death: 'renasce em 3 segundos',
+    icon: ['M7 5h8l5 6-2 8-7 3-7-5-1-7z', 'M11 1h3v3h-3z'],
+  },
+  'escadinha ffa': {
+    win: 'escadinha sem time: cada morte dá a próxima arma, e o primeiro a fechar com a faca leva.',
+    death: 'renasce em 3 segundos',
+    icon: ['M2 22v-6h5v-5h5V6h5V2h5v20z', 'M2 2h6v6H2z'],
+  },
   kart: {
     win: 'corrida com item, turbo e galinha teleguiada. são dez pistas só dele.',
     death: 'caiu? volta pra pista',

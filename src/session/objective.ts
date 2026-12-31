@@ -6,6 +6,8 @@ import type { GameMap, Team } from '../map/types';
 import { BOMB, FLAGS } from '../sim/config';
 import type { World } from '../sim/types';
 import type { Loadout } from '../sim/weapons';
+import { isSolo } from '../sim/sides';
+import { HotPotato } from './hotPotato';
 import { Ladder } from './ladder';
 import type { Call, Match, MatchMode } from './match';
 
@@ -16,6 +18,10 @@ const other = (team: Team): Team => (team === 'blue' ? 'red' : 'blue');
 export class Objective {
   private bomb: Bomb | null = null;
   private ladder: Ladder | null = null;
+  potato: HotPotato | null = null;
+  /** Na escadinha sem time, quem está mais alto. */
+  leader = { id: -1, step: 0 };
+  private finisher = false;
   private flags: Flags | null = null;
   private captures: Record<Team, number> = { blue: 0, red: 0 };
   /** Quem já fechou o round antes do tempo. */
@@ -27,26 +33,36 @@ export class Objective {
 
   restart(attackers: Team): void {
     this.champion = null;
+    this.finisher = false;
+    this.leader = { id: -1, step: 0 };
     this.captures = { blue: 0, red: 0 };
     if (this.mode === 'rouba-bandeira') this.flags = new Flags(basesOf(this.map), this.world);
-    if (this.mode === 'escadinha') this.ladder = new Ladder();
+    if (this.mode === 'escadinha' || this.mode === 'escadinha ffa') this.ladder = new Ladder();
+    if (this.mode === 'batata quente') this.potato = new HotPotato();
     if (this.mode === 'casual') this.bomb = new Bomb(attackers, sitesOf(this.map), this.world, this.map.spawns.find(({ team }) => team === ATTACK_SIDE)!);
   }
 
   /** As armas que o modo obriga, ou null se cada um usa as suas. */
   loadoutOf(id: number): Loadout | null {
-    return this.ladder?.loadoutOf(id) ?? null;
+    return this.potato?.loadoutOf(id) ?? this.ladder?.loadoutOf(id) ?? null;
   }
 
   /** Devolve true se quem matou subiu de degrau e precisa trocar de arma. */
   killed(killer: { id: number; team: Team }, weapon: number, match: Match): boolean {
+    if (this.potato) return false;
     if (!this.ladder) {
       if (!this.flags) match.count(killer.team);
       return false;
     }
     if (!match.playing || !this.ladder.climb(killer.id, weapon)) return false;
-    match.reach(killer.team, this.ladder.stepOf(killer.id));
-    if (this.ladder.finished(killer.id)) this.champion = killer.team;
+    const step = this.ladder.stepOf(killer.id);
+    if (isSolo(this.mode)) {
+      if (step > this.leader.step) this.leader = { id: killer.id, step };
+      this.finisher ||= this.ladder.finished(killer.id);
+    } else {
+      match.reach(killer.team, step);
+      if (this.ladder.finished(killer.id)) this.champion = killer.team;
+    }
     return true;
   }
 
@@ -62,6 +78,7 @@ export class Objective {
 
   call(players: readonly Handler[]): Call | undefined {
     if (this.champion) return { winner: this.champion, onTime: null, reason: 'eliminação' };
+    if (this.finisher) return { winner: null, onTime: null, reason: 'eliminação', over: true };
     if (!this.bomb) return undefined;
     const { attackers, armed, winner } = this.bomb;
     const defenders = other(attackers);

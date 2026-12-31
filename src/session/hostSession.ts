@@ -41,6 +41,7 @@ import { DEFAULT_LOADOUT, MELEE, weaponIndex, WEAPONS, type Loadout } from '../s
 import { TickClock } from './clock';
 import { Match, type MatchRules } from './match';
 import type { LocalInput, LooseThings, Session, SessionHooks } from './session';
+import type { Burnt } from './hotPotato';
 import { bombDamage, Objective } from './objective';
 import { Casual, type Deal, type Trooper } from './casual';
 import { pickRespawn, pickSpawn } from './spawns';
@@ -576,6 +577,7 @@ export class HostSession implements Session {
     const blown = this.rounds.playing || this.rounds.frozen ? this.objective!.step(this.tickCount, players, this.rounds) : null;
     if (this.casual) this.stepCasual(this.casual, planter, defuser);
     if (blown) this.blowBomb(blown);
+    this.stepSolo(players);
     const going = this.rounds.result === null;
     const event = this.rounds.step(this.tickCount, players, this.objective!.call(players));
     const { result, attackers } = this.rounds;
@@ -599,6 +601,31 @@ export class HostSession implements Session {
     this.casual?.open(this.rounds.attackers, this.tickCount);
     this.world.held = this.rounds.frozen;
     for (const seat of this.seats.values()) if (seat.state) this.spawn(seat, false, resetGear || seat.combat.health <= 0 ? null : seat.combat);
+  }
+
+  /** Batata quente e escadinha sem time: o que o placar precisa e quem troca de arma. */
+  private stepSolo(players: readonly Handler[]): void {
+    const { potato, leader } = this.objective!;
+    if (this.rules?.mode === 'escadinha ffa') this.rounds!.mark(leader.id + 1, leader.step);
+    if (!potato || !this.rounds!.playing) return;
+    const { rearm, burnt } = potato.step(this.tickCount, players);
+    for (const id of rearm) this.rearmId(id);
+    if (burnt) this.burn(burnt);
+    this.rounds!.mark(potato.holder + 1, potato.secondsLeft(this.tickCount));
+  }
+
+  private burn({ victim, by }: Burnt): void {
+    const fighter = this.fighters().find(({ id }) => id === victim);
+    if (!fighter?.body) return;
+    this.arena.announce(fighter.body, BOMB_WEAPON, this.tickCount);
+    const outcome: Pick<Verdict, 'hits' | 'kills'> = { hits: [], kills: [] };
+    this.referee.hurt(outcome, by, { ...fighter, shieldUntil: 0, armor: undefined }, COMBAT.health * 10, BOMB_WEAPON, false, this.tickCount);
+    this.settle(outcome);
+  }
+
+  private rearmId(id: number): void {
+    const seat = this.seats.get(id);
+    if (seat) this.rearm(seat);
   }
 
   private stepCasual(casual: Casual, planter: number, defuser: number): void {
@@ -658,7 +685,7 @@ export class HostSession implements Session {
 
   private fighterOf({ member, combat, history, shieldUntil, state, brain, turning, backing, climbing }: Seat): Fighter {
     const helm = brain ? undefined : { turn: turning, dive: backing, climb: climbing };
-    return { helm, id: member.id, team: sideOf(this.rules?.mode, member), combat, history, shieldUntil, body: state ?? undefined, armor: this.casual?.armorOf(member.id) };
+    return { helm, id: member.id, team: sideOf(this.rules?.mode, member), combat, history, shieldUntil, body: state ?? undefined, armor: this.casual?.armorOf(member.id), tagOnly: this.rules?.mode === 'batata quente' };
   }
 
   private fighters(): Fighter[] {
@@ -698,6 +725,10 @@ export class HostSession implements Session {
   /** Avisa quem bateu e quem apanhou, e conta as mortes. */
   private settle({ hits, kills }: Pick<Verdict, 'hits' | 'kills'>): void {
     this.frame.hits.push(...hits);
+    const potato = this.objective?.potato;
+    for (const { attacker, victim } of hits) {
+      if (potato?.pass(attacker, victim, this.tickCount)) [attacker, victim].forEach((id) => this.rearmId(id));
+    }
     for (const hit of hits) {
       if (hit.attacker === this.selfId && hit.victim !== this.selfId) this.hooks.onHit(hit);
       if (hit.victim === this.selfId) this.hooks.onHurt(hit);
