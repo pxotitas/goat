@@ -1,4 +1,4 @@
-import { sideOf } from '../sim/sides';
+import { isSolo, sideOf } from '../sim/sides';
 import type { HitEvent, HurtEvent, KillEvent, ShotEvent } from '../combat/events';
 import { Arena } from '../combat/arena';
 import type { Point } from '../combat/blast';
@@ -39,7 +39,7 @@ import { stepSoldier } from '../sim/soldier';
 import type { PlayerInput, PlayerState, World } from '../sim/types';
 import { DEFAULT_LOADOUT, MELEE, weaponIndex, WEAPONS, type Loadout } from '../sim/weapons';
 import { TickClock } from './clock';
-import { Match, type MatchRules } from './match';
+import { Match, type MatchMode, type MatchRules } from './match';
 import type { LocalInput, LooseThings, Session, SessionHooks } from './session';
 import type { Burnt } from './hotPotato';
 import { bombDamage, Objective } from './objective';
@@ -61,6 +61,10 @@ const SHREDS = weaponIndex('cacos');
 const FISH_WEAPON = weaponIndex('peixada');
 
 /** O que um bot recebe da partida a cada tick. Enxergar através da parede é por conta dele não fazer. */
+export interface BotFighter extends Omit<Handler, 'team'> {
+  team: Team | number;
+}
+
 export interface Surroundings {
   id: number;
   team: Team | number;
@@ -70,7 +74,9 @@ export interface Surroundings {
   map: GameMap;
   world: World;
   snacksTaken: number;
-  fighters: readonly Handler[];
+  fighters: readonly BotFighter[];
+  mode: MatchMode | null;
+  potatoHolder: number;
 }
 
 /** Decide as teclas de um bot. */
@@ -431,8 +437,8 @@ export class HostSession implements Session {
     const team = this.casual?.sideOf(seat.member.team) ?? seat.member.team;
     const alive = [...this.seats.values()].filter((other) => other !== seat && other.state && other.combat.health > 0);
     const bodies = (list: readonly Seat[]) => list.map(({ state }) => state!);
-    if (!midRound) return pickSpawn(this.map, team, bodies(alive), this.world.parked);
-    const spawn = pickRespawn(this.map, team, {
+    if (!midRound) return pickSpawn(this.map, isSolo(this.rules?.mode) ? null : team, bodies(alive), this.world.parked);
+    const spawn = pickRespawn(this.map, isSolo(this.rules?.mode) ? null : team, {
       world: this.world,
       enemies: bodies(alive.filter(({ member }) => sideOf(this.rules?.mode, member) !== sideOf(this.rules?.mode, { ...seat.member, team }))),
       friends: bodies(alive.filter(({ member }) => sideOf(this.rules?.mode, member) === sideOf(this.rules?.mode, { ...seat.member, team }))),
@@ -505,7 +511,7 @@ export class HostSession implements Session {
     seat.seen = this.tickCount;
     seat.queue.push({
       seq: this.tickCount,
-      ...brain(this.tickCount, { id, team: sideOf(this.rules?.mode, { id, team }), yaw, body, combat, map: this.map, world: this.world, snacksTaken: this.snacksTaken, fighters: this.handlers() }),
+      ...brain(this.tickCount, { id, team: sideOf(this.rules?.mode, { id, team }), yaw, body, combat, map: this.map, world: this.world, snacksTaken: this.snacksTaken, fighters: this.handlers().map((fighter) => ({ ...fighter, team: sideOf(this.rules?.mode, fighter) })), mode: this.rules?.mode ?? null, potatoHolder: this.objective?.potato?.holder ?? -1 }),
     });
   }
 

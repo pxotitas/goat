@@ -6,6 +6,7 @@ import { SHOP, TICK_RATE } from '../sim/config';
 /** A posição na lista é o número que viaja pela rede. */
 export const MODES = ['mata-mata', 'eliminação', 'casual', 'rouba-bandeira', 'escadinha', 'kart', 'cada um por si', 'batata quente', 'escadinha ffa'] as const;
 export type MatchMode = (typeof MODES)[number];
+export const modeName = (mode: MatchMode): string => mode === 'escadinha ffa' ? 'escadinha: cada um por si' : mode;
 const RESPAWNS: Record<MatchMode, boolean> = { 'mata-mata': true, eliminação: false, casual: false, 'rouba-bandeira': true, escadinha: true, kart: true, 'cada um por si': true, 'batata quente': true, 'escadinha ffa': true };
 export const respawnsIn = (mode: number) => RESPAWNS[MODES[mode] ?? 'mata-mata'];
 
@@ -22,10 +23,11 @@ export interface MatchRules {
   /** Bots controlados pelo host. */
   bots: boolean;
   botLevel: Exclude<BotLevel, 'parado'>;
+  botCount: number;
 }
 
 /** No kart, rounds é a quantidade de voltas, e o tempo não conta. */
-export const DEFAULT_RULES: MatchRules = { mode: 'mata-mata', rounds: 3, minutes: 5, changeMap: true, spawnShield: 2, maps: [], bots: false, botLevel: 'normal' };
+export const DEFAULT_RULES: MatchRules = { mode: 'mata-mata', rounds: 3, minutes: 5, changeMap: true, spawnShield: 2, maps: [], bots: false, botLevel: 'normal', botCount: 4 };
 const MAX_MAPS = 40;
 const LIMITS = { rounds: [1, 24], minutes: [1, 20] } as const;
 
@@ -44,6 +46,7 @@ export function cleanRules(data: unknown): MatchRules {
     maps: Array.isArray(saved.maps) ? saved.maps.filter((id) => typeof id === 'string').slice(0, MAX_MAPS) : [],
     bots: saved.bots === true,
     botLevel: (BOT_LEVELS.find((level) => level !== 'parado' && level === saved.botLevel) ?? DEFAULT_RULES.botLevel) as Exclude<BotLevel, 'parado'>,
+    botCount: Number.isFinite(Number(saved.botCount)) ? Math.min(4, Math.max(0, Math.round(Number(saved.botCount)))) : DEFAULT_RULES.botCount,
   };
 }
 

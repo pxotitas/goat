@@ -24,6 +24,21 @@ describe('renascer', () => {
     }
   });
 
+  it('FFA escolhe entre os spawns dos dois lados e afasta os jogadores', () => {
+    const map = {
+      ...vila,
+      spawns: [
+        { team: 'blue' as const, x: 0, y: 0, z: 0, yaw: 0 },
+        { team: 'blue' as const, x: 1, y: 0, z: 0, yaw: 0 },
+        { team: 'red' as const, x: 10, y: 0, z: 0, yaw: Math.PI },
+        { team: 'red' as const, x: 11, y: 0, z: 0, yaw: Math.PI },
+      ],
+    };
+    const spawn = pickSpawn(map, null, [createPlayer(0, 0, 0)]);
+    expect(spawn.team).toBe('red');
+    expect(gap(spawn, { x: 0, z: 0 })).toBeGreaterThan(10);
+  });
+
   it('nunca na cara de um inimigo', () => {
     for (const { x, y, z } of hideoutsOf(vila)) {
       const enemy = createPlayer(x, y, z);

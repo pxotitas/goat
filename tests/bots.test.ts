@@ -13,6 +13,7 @@ import { vila } from '../src/map/vila';
 import { createWorld } from '../src/map/world';
 import { box } from '../src/pieces/geometry';
 import { HostSession } from '../src/session/hostSession';
+import { DEFAULT_RULES } from '../src/session/match';
 import type { SessionHooks } from '../src/session/session';
 import { TICK } from '../src/sim/config';
 import { createPlayer } from '../src/sim/player';
@@ -56,6 +57,32 @@ describe('caminho dos bots', () => {
       expect(Math.hypot(end.x - red[i].x, end.z - red[i].z)).toBeLessThan(1);
     });
   }, 20000);
+});
+
+describe('bots em FFA', () => {
+  it('enxerga cada jogador como um lado separado, sem confundir o próprio bot com inimigo', () => {
+    const hooks: SessionHooks = { onRespawn() {}, onStep() {}, onBlast() {}, onHurt() {}, onHit() {}, onKill() {}, onShot() {} };
+    const host = new HostSession(
+      vila,
+      1,
+      { name: 'você', character: 0 },
+      { read: () => ({ input: IDLE_INPUT, pitch: 0 }) },
+      hooks,
+      undefined,
+      false,
+      { ...DEFAULT_RULES, mode: 'escadinha ffa' },
+    );
+    host.addDummy('bot', 'red', 0, () => ({ pitch: 0, input: IDLE_INPUT }));
+    host.enter();
+    const bot = host['seats'].get(1)!;
+    let sides: (string | number)[] = [];
+    host['consult'](bot, (_tick, around) => {
+      sides = around.fighters.map(({ team }) => team);
+      return { pitch: 0, input: IDLE_INPUT };
+    }, bot.state!);
+    expect(sides).toContain(bot.member.id);
+    expect(sides.filter((team) => team === bot.member.id)).toHaveLength(1);
+  });
 });
 
 describe('olhos dos bots', () => {

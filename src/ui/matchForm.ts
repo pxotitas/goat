@@ -3,7 +3,7 @@ import type { BotLevel } from '../bots/skills';
 import { loadText, saveText } from '../browser/storage';
 import { mapsFor } from '../map';
 import type { GameMap } from '../map/types';
-import { cleanRules, DEFAULT_RULES, type MatchMode, type MatchRules } from '../session/match';
+import { cleanRules, DEFAULT_RULES, modeName, type MatchMode, type MatchRules } from '../session/match';
 import { find } from './dom';
 import { modeCards } from './modeCards';
 
@@ -66,6 +66,7 @@ export class MatchForm {
       this.chip('bots', 'sim', () => this.change({ bots: true }), 'true'),
       this.chip('bots', 'não', () => this.change({ bots: false }), 'false'),
     );
+    find('#create-bot-count').append(...[0, 1, 2, 3, 4].map((count) => this.chip('bot-count', String(count), () => this.change({ botCount: count }))));
     find('#create-bot-level').append(...ROOM_BOT_LEVELS.map((level) => this.chip('bot-level', level, () => this.change({ botLevel: level }))));
     this.submit.addEventListener('click', () => this.onSubmit({ map: this.map, rules: this.rules, visibility: this.visibility }));
     find('#create-back').addEventListener('click', () => this.onBack());
@@ -162,7 +163,7 @@ export class MatchForm {
   private show(): void {
     this.offerMaps();
     this.offerRounds();
-    const { mode, rounds, minutes, changeMap, spawnShield, maps, bots, botLevel } = this.rules;
+    const { mode, rounds, minutes, changeMap, spawnShield, maps, bots, botLevel, botCount } = this.rules;
     const racing = mode === 'kart';
     const check = (name: string, value: string) => {
       for (const input of this.root.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`)) input.checked = input.value === value;
@@ -176,6 +177,8 @@ export class MatchForm {
     check('create-spawn-shield', String(spawnShield));
     check('create-bots', String(bots));
     check('create-bot-level', botLevel);
+    check('create-bot-count', String(botCount));
+    find<HTMLElement>('#create-bot-count-row').hidden = !bots;
     find<HTMLElement>('#create-shield-row').hidden = racing;
     find<HTMLElement>('#create-bot-level-row').hidden = !bots;
     this.rotation.hidden = !changeMap || racing;
@@ -187,6 +190,6 @@ export class MatchForm {
     find<HTMLElement>('#create-who').hidden = this.inRoom;
     this.submit.disabled = locked || this.busy;
     this.submit.textContent = this.inRoom ? 'trocar e recomeçar' : 'criar partida';
-    this.summary.textContent = `${mode} em ${this.map.name}, ${racing ? `${rounds} ${rounds === 1 ? 'volta' : 'voltas'}` : `${rounds} ${rounds === 1 ? 'round' : 'rounds'} de ${minutes} min`}${this.inRoom ? '' : `, sala ${NAMES[this.visibility]}`}${bots ? `, bots ${botLevel}` : ''}`;
+    this.summary.textContent = `${modeName(mode)} em ${this.map.name}, ${racing ? `${rounds} ${rounds === 1 ? 'volta' : 'voltas'}` : `${rounds} ${rounds === 1 ? 'round' : 'rounds'} de ${minutes} min`}${this.inRoom ? '' : `, sala ${NAMES[this.visibility]}`}${bots ? `, ${botCount} bots ${botLevel}` : ''}`;
   }
 }

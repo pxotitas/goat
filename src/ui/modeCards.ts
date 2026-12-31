@@ -1,4 +1,4 @@
-import { MODES, type MatchMode } from '../session/match';
+import { MODES, modeName, type MatchMode } from '../session/match';
 
 interface ModeInfo {
   win: string;
@@ -78,7 +78,7 @@ export function modeCards(onPick: (mode: MatchMode) => void): HTMLLabelElement[]
     card.append(
       input,
       modeIcon(mode),
-      Object.assign(document.createElement('strong'), { textContent: mode }),
+      Object.assign(document.createElement('strong'), { textContent: modeName(mode) }),
       Object.assign(document.createElement('p'), { textContent: MODE_INFO[mode].win }),
       Object.assign(document.createElement('small'), { textContent: `morreu? ${MODE_INFO[mode].death}` }),
     );

@@ -44,6 +44,7 @@ export class Bot {
   private lob: { at: Point; until: number } | null = null;
   private lobAgainAt = 0;
   private aimHigh = false;
+  private potatoHolder = -2;
 
   constructor(private readonly squad: Squad, private readonly index: number) {
     this.memory = new Memory(squad);
@@ -54,6 +55,7 @@ export class Bot {
     if (level === 'parado') return this.pose(tick, around);
     const { body, combat } = around;
     if (body !== this.body) this.wakeUp(tick, around);
+    if (around.mode === 'batata quente') return this.playPotato(tick, around);
     const { navigator } = this.squad;
     if (combat.health <= 0 || !navigator) {
       this.squad.stepBack(around.id);
@@ -63,6 +65,66 @@ export class Bot {
     if ((tick + this.index * 2) % LOOK === 0) this.memory.look(tick, around, this.aim.yaw, skill);
     if ((tick + this.index * 4) % THINK === 0) this.decide(tick, around, navigator, skill);
     return this.act(tick, around, navigator, skill);
+  }
+
+  /** Na batata quente, quem está com a frigideira caça alguém; os outros fogem dele. */
+  private playPotato(tick: number, around: Surroundings): Omit<Command, 'seq'> {
+    const { body, combat, fighters, potatoHolder, id } = around;
+    const navigator = this.squad.navigator;
+    const input: PlayerInput = { ...IDLE_INPUT };
+    const holder = fighters.find((fighter) => fighter.id === potatoHolder && fighter.body);
+    const carrying = potatoHolder === id;
+    if (this.potatoHolder !== potatoHolder) {
+      this.potatoHolder = potatoHolder;
+      this.goal = null;
+      this.pilot.stop();
+    }
+    if (!navigator || !holder?.body || combat.health <= 0) {
+      this.pilot.stop();
+      return { pitch: this.aim.pitch, input: { ...input, yaw: this.aim.yaw } };
+    }
+
+    let heading: Heading | null = null;
+    if (carrying) {
+      const target = fighters
+        .filter((fighter) => fighter.id !== id && fighter.body && fighter.alive)
+        .sort((a, b) => flatGap(body, a.body!) - flatGap(body, b.body!))[0];
+      if (target?.body) {
+        const eyes = eyesOf(body);
+        const spot = chestOf(target.body);
+        const gap = flatGap(eyes, spot);
+        const weapon = currentWeapon(combat);
+        const left = this.aim.turn(yawTo(eyes, spot), pitchTo(eyes, spot), 7);
+        if (gap > (weapon.range ?? 2.1) * 0.82) {
+          this.goal = target.body;
+          this.pilot.go(target.body, body, navigator, tick);
+          heading = this.pilot.step(body, tick);
+        } else {
+          this.pilot.stop();
+          if (left < 0.12 && combat.wait === 0) input.fire = true;
+        }
+      }
+    } else {
+      if (!this.goal || !this.pilot.moving) {
+        this.goal = navigator.spots
+          .filter((spot) => navigator.stands(spot))
+          .sort((a, b) =>
+            (flatGap(b, holder.body!) - flatGap(b, body) * 0.35) -
+            (flatGap(a, holder.body!) - flatGap(a, body) * 0.35),
+          )[0] ?? null;
+      }
+      if (this.goal) {
+        this.pilot.go(this.goal, body, navigator, tick);
+        heading = this.pilot.step(body, tick);
+      }
+      const eyes = eyesOf(body);
+      const away = Math.atan2(body.x - holder.body.x, body.z - holder.body.z);
+      this.aim.turn(away, 0, 4.5);
+    }
+
+    this.steer(input, body, heading, false);
+    input.yaw = this.aim.yaw;
+    return { pitch: this.aim.pitch, input };
   }
 
   /** Boneco de treino: para, anda de lado e agacha. Nunca atira. */

@@ -14,8 +14,8 @@ function clearOf(spawns: readonly Spawn[], parked: World['parked']): readonly Sp
 }
 
 /** O começo do round: o time nasce junto, cada um no lugar mais longe de quem já está em pé por perto. */
-export function pickSpawn(map: GameMap, team: Team, players: readonly PlayerState[], parked?: World['parked']): Spawn {
-  const spawns = clearOf(map.spawns.filter((spawn) => spawn.team === team), parked);
+export function pickSpawn(map: GameMap, team: Team | null, players: readonly PlayerState[], parked?: World['parked']): Spawn {
+  const spawns = clearOf(map.spawns.filter((spawn) => team === null || spawn.team === team), parked);
   const room = (spawn: Spawn) => Math.min(Infinity, ...players.map((p) => apart(p, spawn)));
   return spawns.reduce((best, spawn) => (room(spawn) > room(best) + 0.01 ? spawn : best));
 }
@@ -48,9 +48,9 @@ function sees(world: World, from: PlayerState, spawn: Spawn): boolean {
 }
 
 /** Renascer no meio da partida: longe de inimigo, fora da vista dele e num lugar diferente do último. */
-export function pickRespawn(map: GameMap, team: Team, { world, enemies, friends, recent, wholeMap, random }: Scene): Spawn {
+export function pickRespawn(map: GameMap, team: Team | null, { world, enemies, friends, recent, wholeMap, random }: Scene): Spawn {
   const hideouts = hideoutsOf(map).filter((spawn) => wholeMap || spawn.team === team);
-  const options = clearOf([...map.spawns.filter((spawn) => spawn.team === team), ...hideouts], world.parked);
+  const options = clearOf([...map.spawns.filter((spawn) => team === null || spawn.team === team), ...hideouts], world.parked);
   const taken = [...enemies, ...friends];
   const score = (spawn: Spawn) =>
     Math.min(FAR, ...enemies.map((enemy) => apart(enemy, spawn))) -
