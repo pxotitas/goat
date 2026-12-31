@@ -122,6 +122,7 @@ export class Bot {
     }
 
     this.steer(input, body, heading, false);
+    input.sprint = Boolean(heading && !heading.slow && input.forward > Math.abs(input.right) && body.stamina > 0.25);
     input.yaw = this.aim.yaw;
     return { pitch: this.aim.pitch, input };
   }
