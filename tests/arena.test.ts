@@ -49,7 +49,7 @@ function setup(barrels: readonly number[] = []) {
 }
 
 describe('projéteis', () => {
-  it('rocket jump: atirar no chão joga pra cima, com pouco dano', () => {
+  it('rocket jump: atirar no chão joga pra cima sem machucar quem atirou', () => {
     const { world, fighter, run, launch } = setup();
     const self = fighter(1, 'blue', 0, 0);
     self.body.vy = 6;
@@ -57,7 +57,7 @@ describe('projéteis', () => {
     launch(self, 'rojao', 0, -Math.PI / 2 + 0.01);
     run(0.1, [self]);
     expect(self.body.vy).toBeGreaterThan(12);
-    expect(self.combat.health).toBeGreaterThan(55);
+    expect(self.combat.health).toBe(COMBAT.health);
     let top = 0;
     for (let i = 0; i < 2 / TICK; i++) {
       stepPlayer(self.body, IDLE_INPUT, world, TICK);
