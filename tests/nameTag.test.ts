@@ -11,6 +11,13 @@ describe('nomes dos jogadores', () => {
     expect(shouldShowNameTag(enemy, 'blue', own)).toBe(true);
   });
 
+  it('esconde nomes de todos os outros nos modos sem time', () => {
+    for (const mode of ['cada um por si', 'escadinha ffa', 'batata quente']) {
+      expect(shouldShowNameTag(enemy, 'blue', own, mode)).toBe(false);
+      expect(shouldShowNameTag({ ...enemy, ride: KART }, 'blue', own, mode)).toBe(false);
+    }
+  });
+
   it('mantém os nomes dos adversários no kart', () => {
     expect(shouldShowNameTag({ ...enemy, ride: KART }, 'red', own)).toBe(true);
   });
