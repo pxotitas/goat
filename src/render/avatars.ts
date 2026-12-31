@@ -103,7 +103,7 @@ export class Avatars {
     for (const id of [...this.avatars.keys()]) this.remove(id);
   }
 
-  update(views: readonly RemoteView[], members: readonly Member[], own: { id: number; team: Team }, dt: number, spots: readonly SitSpot[] = [], hidden: ReadonlySet<number> = new Set(), rides: Pick<RideMeshes, 'leanOf' | 'riderOf'> | null = null): void {
+  update(views: readonly RemoteView[], members: readonly Member[], own: { id: number; team: Team }, dt: number, spots: readonly SitSpot[] = [], hidden: ReadonlySet<number> = new Set(), rides: Pick<RideMeshes, 'leanOf' | 'riderOf'> | null = null, mode: string | null = null): void {
     const present = new Set(views.map((view) => view.id));
     for (const id of [...this.avatars.keys()]) if (!present.has(id)) this.remove(id);
 
