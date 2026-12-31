@@ -11,6 +11,12 @@ export interface MapPicker {
 export function bindMapPicker(maps: readonly GameMap[], selected: GameMap, onPick: (map: GameMap) => void): MapPicker {
   const list = find<HTMLFieldSetElement>('#maps');
   const art = find<HTMLElement>('#art');
+  art.addEventListener('transitionend', (event) => {
+    const image = event.target;
+    if (event.propertyName === 'opacity' && image instanceof HTMLImageElement && !image.classList.contains('on')) {
+      image.removeAttribute('src');
+    }
+  });
   const show = (map: GameMap) => {
     find('#map-name').textContent = map.name;
     find('#map-about').textContent = map.about;
@@ -23,7 +29,7 @@ export function bindMapPicker(maps: readonly GameMap[], selected: GameMap, onPic
   };
   for (const map of maps) {
     if (map.track && !list.querySelector('h3')) list.append(Object.assign(document.createElement('h3'), { textContent: 'pistas de kart' }));
-    const scene = Object.assign(document.createElement('img'), { alt: '' });
+    const scene = Object.assign(document.createElement('img'), { alt: '', decoding: 'async' as const });
     scene.dataset.map = map.id;
     art.append(scene);
 
