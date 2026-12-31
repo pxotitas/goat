@@ -38,6 +38,7 @@ interface Blast extends Point {
 }
 
 const BARREL_WEAPON = weaponIndex('barril');
+const ROCKET_WEAPON = weaponIndex('rojao');
 const CRUMBLE = weaponIndex('cacos');
 const healthOf = (piece: Piece) => breakOf(piece)!.health;
 /** O que esconde coisa dentro, e a chance. */
@@ -278,6 +279,7 @@ export class Arena {
     // Recém-nascido nem é empurrado, mas o próprio pulo de rojão continua valendo.
     const exposed = fighters.filter((fighter) => fighter.id === owner || tick >= fighter.shieldUntil);
     for (const hit of blast(this.world, at, projectile!, damage, source, exposed)) {
+      if (weapon === ROCKET_WEAPON && hit.fighter.id === owner) continue;
       this.referee.hurt(outcome, owner, hit.fighter, hit.damage, weapon, false, tick);
     }
     if (damage > 0) this.damageAt(at, projectile!.radius * 0.8, damage, owner, tick, (to) => {
