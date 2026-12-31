@@ -1,3 +1,5 @@
+export type DayNightLock = 'normal' | 'dia' | 'noite';
+
 /** Duração do dia e da noite, em segundos de verdade. */
 const HALF = 300;
 const FADE = 20;
