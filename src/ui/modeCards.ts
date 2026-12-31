@@ -78,7 +78,7 @@ export function modeCards(onPick: (mode: MatchMode) => void): HTMLLabelElement[]
     card.append(
       input,
       modeIcon(mode),
-      Object.assign(document.createElement('strong'), { textContent: mode }),
+      Object.assign(document.createElement('strong'), { textContent: mode === 'escadinha ffa' ? 'escadinha: cada um por si' : mode }),
       Object.assign(document.createElement('p'), { textContent: MODE_INFO[mode].win }),
       Object.assign(document.createElement('small'), { textContent: `morreu? ${MODE_INFO[mode].death}` }),
     );
