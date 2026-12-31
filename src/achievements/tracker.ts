@@ -23,8 +23,16 @@ export class Tracker {
   private savedAt = performance.now();
   private over = false;
   private finished = false;
+  private enabled = false;
 
   constructor(private readonly onUnlock: (achievement: Achievement) => void) {}
+
+  setEnabled(enabled: boolean): void {
+    if (this.enabled === enabled) return;
+    this.enabled = enabled;
+    this.last = null;
+    this.streak = 0;
+  }
 
   /** A conta trouxe progresso de outro lugar. */
   reload(): void {
@@ -53,6 +61,7 @@ export class Tracker {
   }
 
   kill({ killer, victim, weapon, head }: KillEvent, { selfId, player }: Session, distance: number): void {
+    if (!this.enabled) return;
     const { id, slot, projectile } = WEAPONS[weapon];
     if (victim === selfId) {
       this.add('deaths');
@@ -76,6 +85,7 @@ export class Tracker {
   }
 
   frame({ map, player, combat, match, race, selfId, members }: Session, dt: number): void {
+    if (!this.enabled) return;
     this.see('maps', map.id);
     const { x, z } = player;
     const moved = this.last && combat.health > 0 ? Math.hypot(x - this.last.x, z - this.last.z) : 0;
