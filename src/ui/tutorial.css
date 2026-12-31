@@ -1,0 +1,37 @@
+#tutorial {
+  position: fixed;
+  left: 50%;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  z-index: 30;
+  translate: -50% 0;
+  width: min(440px, calc(100vw - 24px));
+  padding: 14px 18px 16px;
+  background: var(--raised);
+  clip-path: var(--notch);
+}
+
+#tutorial[hidden] {
+  display: none;
+}
+
+#tutorial h2 {
+  margin: 0 0 4px;
+  color: var(--accent);
+}
+
+#tutorial p {
+  margin: 0 0 12px;
+}
+
+#tutorial footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+#tutorial small {
+  margin-right: auto;
+  color: var(--muted);
+}
