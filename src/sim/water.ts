@@ -1,4 +1,3 @@
-import { findFloor, isFree } from './collision';
 import { PLAYER } from './config';
 import type { PlayerState, World } from './types';
 
@@ -15,7 +14,7 @@ export interface WaterArea {
   bank: number;
 }
 
-const DEPTH = 1;
+const DEPTH = PLAYER.height;
 const TURNS = [0, 1, -1, 2, -2, 3, -3, 4].map((n) => (n * Math.PI) / 4);
 
 function covers({ x, z, halfX, halfZ, round }: WaterArea, px: number, pz: number): boolean {
