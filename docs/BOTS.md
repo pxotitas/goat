@@ -1,6 +1,6 @@
 # bots
 
-aparecem quando você joga sozinho: quatro no time vermelho. a dificuldade fica em opções, "bots de quando joga sozinho", e trocar vale na hora. `parado` são os bonecos de treino de antes, que não atiram.
+no treino solo aparecem quatro bots no time vermelho. em salas multiplayer, o host escolhe se quer bots, quantos (até quatro) e a dificuldade. os bots de sala são divididos entre os times pra deixar a partida equilibrada. em FFA cada jogador, inclusive bot, é um lado separado. a dificuldade do treino solo fica em opções, "bots de quando joga sozinho", e trocar vale na hora. `parado` são os bonecos de treino de antes, que não atiram.
 
 ## como funciona
 
