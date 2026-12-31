@@ -190,6 +190,6 @@ export class MatchForm {
     find<HTMLElement>('#create-who').hidden = this.inRoom;
     this.submit.disabled = locked || this.busy;
     this.submit.textContent = this.inRoom ? 'trocar e recomeçar' : 'criar partida';
-    this.summary.textContent = `${mode} em ${this.map.name}, ${racing ? `${rounds} ${rounds === 1 ? 'volta' : 'voltas'}` : `${rounds} ${rounds === 1 ? 'round' : 'rounds'} de ${minutes} min`}${this.inRoom ? '' : `, sala ${NAMES[this.visibility]}`}${bots ? `, bots ${botLevel}` : ''}`;
+    this.summary.textContent = `${mode} em ${this.map.name}, ${racing ? `${rounds} ${rounds === 1 ? 'volta' : 'voltas'}` : `${rounds} ${rounds === 1 ? 'round' : 'rounds'} de ${minutes} min`}${this.inRoom ? '' : `, sala ${NAMES[this.visibility]}`}${bots ? `, ${botCount} bots ${botLevel}` : ''}`;
   }
 }
