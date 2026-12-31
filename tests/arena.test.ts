@@ -12,7 +12,7 @@ import type { Piece } from '../src/pieces';
 import type { GameMap } from '../src/map/types';
 import { vila } from '../src/map/vila';
 import { createWorld } from '../src/map/world';
-import { cleanRules, DEFAULT_RULES, Match, PHASE } from '../src/session/match';
+import { cleanRules, DEFAULT_RULES, Match, modeName, PHASE } from '../src/session/match';
 import { isFree } from '../src/sim/collision';
 import { createCombat } from '../src/sim/combat';
 import { BARREL, COMBAT, PLAYER, TICK, TICK_RATE } from '../src/sim/config';
@@ -299,6 +299,7 @@ describe('partida', () => {
     expect(cleanRules({ bots: true, botLevel: 'parado' }).botLevel).toBe('normal');
     expect(cleanRules({ botCount: 99 }).botCount).toBe(4);
     expect(cleanRules({ botCount: -2 }).botCount).toBe(0);
+    expect(modeName('escadinha ffa')).toBe('escadinha: cada um por si');
   });
 });
 
