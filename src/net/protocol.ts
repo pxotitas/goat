@@ -18,7 +18,7 @@ import { cleanCharacter } from '../sim/characters';
 import { SLOTS, WEAPONS, type Loadout, type Slot } from '../sim/weapons';
 
 /** Aumente quando mudar mensagem, mapa ou física: versões diferentes não jogam juntas. */
-export const PROTOCOL_VERSION = 41;
+export const PROTOCOL_VERSION = 42;
 export const MAX_PLAYERS = 10;
 export const NAME_LENGTH = 16;
 /** Até esta quantidade de convidados, o host manda o estado a cada tick. Com mais gente, a cada dois, pra não encher a internet dele. */
@@ -44,6 +44,7 @@ export interface Member {
   ping: number;
   kills: number;
   deaths: number;
+  bot?: boolean;
   tags?: TagBadge[];
   photo?: string | null;
 }
@@ -357,6 +358,7 @@ function readMembers(data: unknown): Member[] | null {
     ping: count(m.ping),
     kills: count(m.kills),
     deaths: count(m.deaths),
+    bot: m.bot === true,
     tags: readTagBadges(m.tags),
     ...(typeof m.photo === 'string' && m.photo.length <= 20000 && /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/]+=*$/.test(m.photo) ? { photo: m.photo } : {}),
   }));
