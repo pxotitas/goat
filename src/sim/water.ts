@@ -35,34 +35,3 @@ export function soak(p: PlayerState, world: World): void {
   p.wet = wet;
 }
 
-/** Pontos secos em volta da água, do mais perto de onde a pessoa entrou pro mais longe. */
-function shores({ x, z, halfX, halfZ, round, bank }: WaterArea, fromX: number, fromZ: number): [x: number, z: number][] {
-  if (round) {
-    const angle = Math.atan2(fromZ - z, fromX - x);
-    const reach = halfX + bank;
-    return TURNS.map((turn) => [x + Math.cos(angle + turn) * reach, z + Math.sin(angle + turn) * reach]);
-  }
-  const alongX = Math.min(x + halfX, Math.max(x - halfX, fromX));
-  const alongZ = Math.min(z + halfZ, Math.max(z - halfZ, fromZ));
-  const sides: [number, number][] = [
-    [x - halfX - bank, alongZ],
-    [x + halfX + bank, alongZ],
-    [alongX, z - halfZ - bank],
-    [alongX, z + halfZ + bank],
-  ];
-  const gap = ([sx, sz]: [number, number]) => Math.hypot(sx - fromX, sz - fromZ);
-  return sides.sort((a, b) => gap(a) - gap(b));
-}
-
-/** Devolve false se não tem água em volta ou nenhum lugar livre pra sair. */
-export function climbOut(p: PlayerState, world: World): boolean {
-  const area = areaAround(p, world);
-  if (!area) return false;
-  for (const [x, z] of shores(area, p.entryX, p.entryZ)) {
-    const y = findFloor(world.solid, x, z, area.top + PLAYER.stepHeight, area.top - DEPTH);
-    if (y === null || !isFree(world.solid, x, y, z, PLAYER.height)) continue;
-    Object.assign(p, { x, y, z, vx: 0, vy: 0, vz: 0, grounded: true, crouched: false, wet: false });
-    return true;
-  }
-  return false;
-}
