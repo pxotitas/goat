@@ -1,3 +1,4 @@
+import { testMap } from '../map/testMap';
 import type { KillEvent } from '../combat/events';
 import { BOT_KITS } from '../bots/arms';
 import { distributeBots } from './botTeams';
@@ -303,6 +304,8 @@ class HostRoom implements Room {
 
   say(text: string, team: boolean): void {
     const clean = cleanChat(text);
+    // Comando secreto do dono: não vai pro chat.
+    if (!team && clean === '/test') return this.restart(testMap, { ...this.rules, mode: 'mata-mata' });
     if (clean && allowChat(this.localChat, team, Date.now())) this.spread(this.session.selfId, clean, team);
   }
 

@@ -197,7 +197,7 @@ export function stepPlayer(p: PlayerState, input: PlayerInput, world: World, dt:
       else moveInAir(p, dirX, dirZ, dt);
     }
     p.vy -= MOVE.gravity * (world.gravity ?? 1) * dt;
-    slideOnSurf(near.surf, p);
+    slideOnSurf(world.surf, p, dirX, dirZ);
   }
   limitSpeed(p);
 

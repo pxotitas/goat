@@ -8,6 +8,7 @@ import type { World } from '../sim/types';
 import type { Loadout } from '../sim/weapons';
 import { isSolo } from '../sim/sides';
 import { HotPotato } from './hotPotato';
+import { weaponIndex } from '../sim/weapons';
 import { Ladder } from './ladder';
 import type { Call, Match, MatchMode } from './match';
 
@@ -15,6 +16,8 @@ const TEAMS: readonly Team[] = ['blue', 'red'];
 const other = (team: Team): Team => (team === 'blue' ? 'red' : 'blue');
 
 /** O que se faz no round além de matar: plantar e desarmar, levar bandeira ou subir a escadinha. Recomeça a cada round. */
+const KNIFE = weaponIndex('canivete');
+
 export class Objective {
   private bomb: Bomb | null = null;
   private ladder: Ladder | null = null;
@@ -44,6 +47,7 @@ export class Objective {
 
   /** As armas que o modo obriga, ou null se cada um usa as suas. */
   loadoutOf(id: number): Loadout | null {
+    if (this.mode === 'surf') return [KNIFE, KNIFE, KNIFE, KNIFE, KNIFE];
     return this.potato?.loadoutOf(id) ?? this.ladder?.loadoutOf(id) ?? null;
   }
 

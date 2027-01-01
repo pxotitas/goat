@@ -191,3 +191,11 @@ nenhum por enquanto. se achar um, anota aqui o que você fez, o que aconteceu, o
 - [x] tutorial na primeira visita
 - [ ] jogo em inglês: falta decidir se troca o português ou vira opção de idioma
 - [ ] testar no navegador e numa sala
+
+## surf e teste
+
+- [x] segurar A ou D mantém na rampa; modo surf com rampas, cascata e serpente
+- [x] pedras saltadas nos chãos de pedra
+- [x] /test do dono da sala abre o mapa de teste
+- [ ] jogo em inglês como opção de idioma
+- [ ] miniaturas próprias de cascata e serpente

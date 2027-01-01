@@ -58,4 +58,6 @@ export interface GameMap {
   track?: TrackPlan;
   /** Fração da gravidade normal. */
   gravity?: number;
+  /** Onde o surf termina: abaixo de y, a até halfZ do meio. */
+  finish?: { y: number; halfZ: number };
 }
