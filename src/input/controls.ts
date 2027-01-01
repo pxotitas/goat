@@ -75,11 +75,14 @@ export class Controls implements LocalInput {
     addEventListener('keyup', (e) => this.keys.delete(e.code));
     document.addEventListener('mousedown', (e) => {
       if (!this.locked) return;
-      // Sem isto o clique tiraria o foco da caixa de texto.
-      if (this.typing) e.preventDefault();
-      else this.press(`mouse${e.button}`);
+      // Sem isto o clique tira o foco da caixa de texto, e os botões laterais voltam a página.
+      e.preventDefault();
+      if (!this.typing) this.press(`mouse${e.button}`);
     });
-    document.addEventListener('mouseup', (e) => this.keys.delete(`mouse${e.button}`));
+    document.addEventListener('mouseup', (e) => {
+      if (this.locked) e.preventDefault();
+      this.keys.delete(`mouse${e.button}`);
+    });
     document.addEventListener('contextmenu', (e) => {
       if (this.locked) e.preventDefault();
     });

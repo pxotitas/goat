@@ -1,0 +1,34 @@
+#bindings li {
+  flex-wrap: wrap;
+}
+
+#bindings li > span {
+  flex: 1;
+  min-width: 140px;
+}
+
+#bindings li.group {
+  margin-top: 14px;
+  color: var(--accent);
+}
+
+#bindings button {
+  justify-content: center;
+  width: 118px;
+}
+
+#bindings .empty kbd {
+  opacity: 0.45;
+}
+
+#bindings button:focus-visible {
+  outline: 2px solid var(--accent);
+}
+
+#keys-hint {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 4px 0;
+  background: var(--panel, var(--ground));
+}

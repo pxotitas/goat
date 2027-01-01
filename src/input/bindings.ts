@@ -35,7 +35,9 @@ export const ACTIONS = {
 export type Action = keyof typeof ACTIONS;
 export type Bindings = Record<Action, readonly string[]>;
 export const ACTION_NAMES = Object.keys(ACTIONS) as Action[];
-const MAX_KEYS = 2;
+export const SLOTS_PER_ACTION = 2;
+/** Valem enquanto segura, e a roda não segura. */
+const HELD = new Set<Action>(['forward', 'back', 'left', 'right', 'crouch', 'walk', 'aim', 'scoreboard']);
 /** O navegador ou o próprio jogo já usam estas. */
 const RESERVED = new Set(['Escape', 'F5', 'F11', 'F12', 'F3', 'MetaLeft', 'MetaRight']);
 
@@ -48,7 +50,7 @@ export function cleanBindings(data: unknown): Bindings {
   const bindings = defaultBindings();
   for (const action of ACTION_NAMES) {
     const keys = saved[action];
-    if (Array.isArray(keys) && keys.every((key) => typeof key === 'string' && !RESERVED.has(key))) bindings[action] = keys.slice(0, MAX_KEYS);
+    if (Array.isArray(keys) && keys.every((key) => typeof key === 'string' && !RESERVED.has(key))) bindings[action] = keys.slice(0, SLOTS_PER_ACTION);
   }
   return bindings;
 }
@@ -65,13 +67,19 @@ export function saveBindings(bindings: Bindings): void {
   saveText(KEY, JSON.stringify(bindings));
 }
 
-/** Põe a tecla na ação e tira de quem a usava. A tecla nova entra na frente. Devolve null se ela não pode ser usada. */
-export function rebind(bindings: Bindings, action: Action, key: string): Bindings | null {
-  if (RESERVED.has(key)) return null;
+/**
+ * Troca a tecla de um dos espaços da ação, ou apaga com null. A tecla sai de quem a usava.
+ * Devolve null se ela não pode ser usada.
+ */
+export function assign(bindings: Bindings, action: Action, slot: number, key: string | null): { bindings: Bindings; stolen: Action[] } | null {
+  if (key !== null && (RESERVED.has(key) || (key === 'wheel' && HELD.has(action)))) return null;
   const next = { ...bindings };
-  for (const other of ACTION_NAMES) next[other] = next[other].filter((used) => used !== key);
-  next[action] = [key, ...next[action]].slice(0, MAX_KEYS);
-  return next;
+  const stolen = ACTION_NAMES.filter((other) => other !== action && key !== null && next[other].includes(key));
+  for (const other of stolen) next[other] = next[other].filter((used) => used !== key);
+  const keys: (string | null)[] = next[action].map((used) => (used === key ? null : used));
+  keys[slot] = key;
+  next[action] = keys.filter((used): used is string => !!used);
+  return { bindings: next, stolen };
 }
 
 const NAMES: Record<string, string> = {

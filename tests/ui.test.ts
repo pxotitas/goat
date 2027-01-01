@@ -2,18 +2,27 @@ import { cleanCrosshair, DEFAULT_CROSSHAIR, fromCode, toCode } from '../src/ui/c
 import { describe, expect, it } from 'vitest';
 import { cleanMix, defaultMix, groupOf } from '../src/audio/mix';
 import { ShuffleBag } from '../src/audio/shuffleBag';
-import { cleanBindings, defaultBindings, rebind } from '../src/input/bindings';
+import { assign, cleanBindings, defaultBindings } from '../src/input/bindings';
 import { nightAt } from '../src/sim/daylight';
 
 describe('teclas', () => {
-  it('a tecla nova sai de quem a usava', () => {
-    const next = rebind(defaultBindings(), 'reload', 'KeyC')!;
-    expect(next.reload).toEqual(['KeyC', 'KeyR']);
-    expect(next.crouch).toEqual([]);
+  it('troca só o espaço escolhido, e avisa de quem a tecla saiu', () => {
+    const { bindings, stolen } = assign(defaultBindings(), 'reload', 0, 'KeyC')!;
+    expect(bindings.reload).toEqual(['KeyC']);
+    expect(bindings.crouch).toEqual([]);
+    expect(stolen).toEqual(['crouch']);
   });
 
-  it('não deixa usar tecla do navegador nem lixo salvo', () => {
-    expect(rebind(defaultBindings(), 'jump', 'Escape')).toBeNull();
+  it('põe reserva, apaga e não repete a mesma tecla', () => {
+    const two = assign(defaultBindings(), 'use', 1, 'KeyV')!.bindings;
+    expect(two.use).toEqual(['KeyE', 'KeyV']);
+    expect(assign(two, 'use', 0, null)!.bindings.use).toEqual(['KeyV']);
+    expect(assign(two, 'use', 1, 'KeyE')!.bindings.use).toEqual(['KeyE']);
+  });
+
+  it('não deixa usar tecla do navegador, roda em ação de segurar nem lixo salvo', () => {
+    expect(assign(defaultBindings(), 'jump', 0, 'Escape')).toBeNull();
+    expect(assign(defaultBindings(), 'crouch', 0, 'wheel')).toBeNull();
     expect(cleanBindings({ jump: ['Escape'], fire: 3, crouch: ['KeyV'] })).toEqual({ ...defaultBindings(), crouch: ['KeyV'] });
   });
 });
