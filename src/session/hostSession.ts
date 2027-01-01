@@ -388,12 +388,30 @@ export class HostSession implements Session {
     if (seat) seat.member.character = character;
   }
 
+  /** Só vale no mapa de teste. */
+  readonly debug = { god: true, ammo: true };
+
+  give(weapon: number): void {
+    const seat = this.seats.get(this.selfId);
+    if (!seat || this.map.id !== 'teste') return;
+    this.setLoadout(this.selfId, [weapon, ...seat.loadout.slice(1)] as unknown as Loadout);
+  }
+
+  private pamper(seat: Seat): void {
+    if (this.map.id !== 'teste' || seat.combat.health <= 0) return;
+    if (this.debug.god) seat.combat.health = COMBAT.health;
+    if (!this.debug.ammo) return;
+    const { loadout } = seat.combat;
+    seat.combat.ammo = loadout.map((weapon) => WEAPONS[weapon].mag);
+    seat.combat.reserve = loadout.map((weapon) => WEAPONS[weapon].reserve);
+  }
+
   setLoadout(id: number, loadout: Loadout): void {
     const seat = this.seats.get(id);
     if (!seat) return;
     seat.loadout = loadout;
     if (this.casual || this.objective?.loadoutOf(id)) return;
-    const inTime = this.practice || this.tickCount - seat.spawnedAt < COMBAT.armoryTime * TICK_RATE;
+    const inTime = this.map.id === 'teste' || this.practice || this.tickCount - seat.spawnedAt < COMBAT.armoryTime * TICK_RATE;
     if (!seat.state || seat.combat.health <= 0 || !inTime) return;
     const { health, shots } = seat.combat;
     seat.combat = { ...createCombat(loadout), health, shots };
@@ -485,6 +503,7 @@ export class HostSession implements Session {
       if (seat.member.id === 0) this.stepLocal(seat, seat.state);
       else this.stepRemote(seat, seat.state);
       this.garage.follow(seat.member.id, seat.state, this.tickCount);
+      this.pamper(seat);
       seat.combat.health = this.shelf.eat(seat.state, seat.combat.health, this.tickCount);
       seat.history.record(this.tickCount, seat.state);
       const gone = seat.combat.health <= 0 && this.tickCount >= seat.respawnAt;

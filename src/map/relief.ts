@@ -11,7 +11,7 @@ const HILLS = 6;
 const ROCKS = 14;
 const TRIES = 400;
 /** Corredor apertado ou pontos já contados: morro atrapalha. */
-const FLAT = new Set(['labirinto', 'lua', 'construcao']);
+const FLAT = new Set(['teste', 'labirinto', 'lua', 'construcao']);
 /** Folga em volta do que já existe e dos pontos do jogo, pra não fechar passagem. */
 const GAP = 2;
 const KEEP_CLEAR = 6;

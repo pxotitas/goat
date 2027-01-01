@@ -33,6 +33,7 @@ import { PLAYER } from './sim/config';
 import { heightOf } from './sim/player';
 import type { World } from './sim/types';
 import { createSolo } from './session/solo';
+import { TestMenu } from './ui/testMenu';
 import { canSee } from './sight';
 import { NextbotPresenter } from './nextbotPresenter';
 import { RacePresenter } from './racePresenter';
@@ -446,9 +447,11 @@ export async function createApp(settings: Settings, menu: Menu, audio: GameAudio
 
   const solo = (map: GameMap) => map.track ? createSoloRace(map, controls, hooks, wardrobe.character, settings.bots) : createSolo(map, controls, hooks, wardrobe.character, () => settings.bots, navigate);
 
+  const testMenu = new TestMenu();
   function useSession(next: Session): void {
     const changed = session?.map !== next.map || session?.seed !== next.seed;
     session = next;
+    testMenu.bind(next);
     tracker.setEnabled(eligibleMatch());
     advancedAt = performance.now();
     others = [];
