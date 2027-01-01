@@ -5,6 +5,10 @@ import type { Collider, PlayerState, World } from './types';
 const TOUCH = 0.03;
 /** Perto do topo, quem vem do outro lado passa por cima da quina em vez de bater nela. */
 const RIDGE = 0.35;
+/** Quanto a tecla precisa apontar pra rampa, e a velocidade mínima do deslize. */
+const GRIP = 0.5;
+const GLIDE = 10;
+const APPROACH = 4;
 
 /** Direção pra fora da rampa: side no eixo da inclinação, up na vertical. */
 function normalOf(c: Collider): { alongX: boolean; side: number; up: number } {
@@ -47,10 +51,43 @@ export function isSurfing(surf: readonly Collider[], p: PlayerState): boolean {
 }
 
 /** Antes de andar: se já está encostado numa rampa, desliza nela. */
-export function slideOnSurf(surf: readonly Collider[], p: PlayerState): void {
+export function slideOnSurf(surf: readonly Collider[], p: PlayerState, dirX: number, dirZ: number): void {
   for (const c of surf) {
-    if (touches(c, p)) clipVelocity(p, c);
+    const holding = grips(c, dirX, dirZ);
+    if (touches(c, p)) {
+      if (holding) glide(p, c, dirX, dirZ);
+      else clipVelocity(p, c);
+    } else if (holding && arriving(c, p)) {
+      // Sem isto a tecla jogava a pessoa por cima da crista no vão entre uma rampa e outra.
+      if (normalOf(c).alongX) p.vx = 0;
+      else p.vz = 0;
+    }
   }
+}
+
+/** No ar, em cima da rampa ou quase chegando nela. */
+function arriving(c: Collider, p: PlayerState): boolean {
+  const { alongX } = normalOf(c);
+  const [across, along] = alongX ? [p.x, p.z] : [p.z, p.x];
+  const [from, to, start, end] = alongX ? [c.minX, c.maxX, c.minZ, c.maxZ] : [c.minZ, c.maxZ, c.minX, c.maxX];
+  return across >= from && across <= to && along >= start - APPROACH && along <= end + APPROACH && p.y > topAt(c, p.x, p.z);
+}
+
+/** A tecla empurra rampa acima. */
+function grips(c: Collider, dirX: number, dirZ: number): boolean {
+  const { alongX, side } = normalOf(c);
+  return (alongX ? dirX : dirZ) * Math.sign(side) < -GRIP;
+}
+
+/** Como no CS: segurando contra a rampa a pessoa não sobe nem desce, só segue deslizando. */
+function glide(p: PlayerState, c: Collider, dirX: number, dirZ: number): void {
+  const { alongX } = normalOf(c);
+  const speed = alongX ? p.vz : p.vx;
+  const heading = Math.sign(speed || (alongX ? dirZ : dirX)) || 1;
+  const pace = heading * Math.max(Math.abs(speed), GLIDE);
+  p.vx = alongX ? 0 : pace;
+  p.vz = alongX ? pace : 0;
+  p.vy = 0;
 }
 
 /** Depois de andar: resolve quem entrou numa rampa, pela face certa. */
