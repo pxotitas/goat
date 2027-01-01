@@ -4,10 +4,10 @@ import type { Team } from '../map/types';
 import { SHOP, TICK_RATE } from '../sim/config';
 
 /** A posição na lista é o número que viaja pela rede. */
-export const MODES = ['mata-mata', 'eliminação', 'casual', 'rouba-bandeira', 'escadinha', 'kart', 'cada um por si', 'batata quente', 'escadinha ffa'] as const;
+export const MODES = ['mata-mata', 'eliminação', 'casual', 'rouba-bandeira', 'escadinha', 'kart', 'cada um por si', 'batata quente', 'escadinha ffa', 'surf'] as const;
 export type MatchMode = (typeof MODES)[number];
 export const modeName = (mode: MatchMode): string => mode === 'escadinha ffa' ? 'escadinha: cada um por si' : mode;
-const RESPAWNS: Record<MatchMode, boolean> = { 'mata-mata': true, eliminação: false, casual: false, 'rouba-bandeira': true, escadinha: true, kart: true, 'cada um por si': true, 'batata quente': true, 'escadinha ffa': true };
+const RESPAWNS: Record<MatchMode, boolean> = { 'mata-mata': true, eliminação: false, casual: false, 'rouba-bandeira': true, escadinha: true, kart: true, 'cada um por si': true, 'batata quente': true, 'escadinha ffa': true, surf: true };
 export const respawnsIn = (mode: number) => RESPAWNS[MODES[mode] ?? 'mata-mata'];
 
 export interface MatchRules {

@@ -445,7 +445,7 @@ export class HostSession implements Session {
       friends: bodies(alive.filter(({ member }) => sideOf(this.rules?.mode, member) === sideOf(this.rules?.mode, { ...seat.member, team }))),
       recent: this.recentSpawns,
       // Com bandeira pra defender, cada time volta na sua metade.
-      wholeMap: this.rules?.mode !== 'rouba-bandeira',
+      wholeMap: this.rules?.mode !== 'rouba-bandeira' && this.rules?.mode !== 'surf',
       random: Math.random,
     });
     this.recentSpawns = [spawn, ...this.recentSpawns].slice(0, RECENT_SPAWNS);
@@ -585,6 +585,7 @@ export class HostSession implements Session {
     if (this.casual) this.stepCasual(this.casual, planter, defuser);
     if (blown) this.blowBomb(blown);
     this.stepSolo(players);
+    if (this.rules?.mode === 'surf') this.stepSurf();
     const going = this.rounds.result === null;
     const event = this.rounds.step(this.tickCount, players, this.objective!.call(players));
     const { result, attackers } = this.rounds;
@@ -619,6 +620,18 @@ export class HostSession implements Session {
     for (const id of rearm) this.rearmId(id);
     if (burnt) this.burn(burnt);
     this.rounds!.mark(potato.holder + 1, potato.secondsLeft(this.tickCount));
+  }
+
+  /** Chegou lá embaixo: conta uma descida e volta pro topo. */
+  private stepSurf(): void {
+    const { finish } = this.map;
+    if (!finish || !this.rounds!.playing) return;
+    for (const seat of this.seats.values()) {
+      const body = seat.state;
+      if (!body?.grounded || body.y > finish.y || Math.abs(body.z) > finish.halfZ) continue;
+      seat.member.kills++;
+      this.spawn(seat, true);
+    }
   }
 
   private burn({ victim, by }: Burnt): void {
@@ -692,7 +705,7 @@ export class HostSession implements Session {
 
   private fighterOf({ member, combat, history, shieldUntil, state, brain, turning, backing, climbing }: Seat): Fighter {
     const helm = brain ? undefined : { turn: turning, dive: backing, climb: climbing };
-    return { helm, id: member.id, team: sideOf(this.rules?.mode, member), combat, history, shieldUntil, body: state ?? undefined, armor: this.casual?.armorOf(member.id), tagOnly: this.rules?.mode === 'batata quente' };
+    return { helm, id: member.id, team: sideOf(this.rules?.mode, member), combat, history, shieldUntil, body: state ?? undefined, armor: this.casual?.armorOf(member.id), tagOnly: this.rules?.mode === 'batata quente' || this.rules?.mode === 'surf' };
   }
 
   private fighters(): Fighter[] {

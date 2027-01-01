@@ -48,6 +48,11 @@ export const MODE_INFO: Record<MatchMode, ModeInfo> = {
     death: 'renasce em 3 segundos',
     icon: ['M2 22v-6h5v-5h5V6h5V2h5v20z', 'M2 2h6v6H2z'],
   },
+  surf: {
+    win: 'segure A ou D contra a rampa e desça. cada chegada embaixo vale um ponto; ganha quem descer mais.',
+    death: 'caiu, volta pro topo',
+    icon: ['M2 4l20 14v3H2z', 'M13 5h4v4h-4z'],
+  },
   kart: {
     win: 'corrida com item, turbo e galinha teleguiada. são dez pistas só dele.',
     death: 'caiu? volta pra pista',

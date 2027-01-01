@@ -17,6 +17,7 @@ import { neve } from './neve';
 import { pista } from './pista';
 import { praia } from './praia';
 import { rampas } from './rampas';
+import { SURF_MAPS } from './surfMaps';
 import { telhados } from './telhados';
 import { torres } from './torres';
 import type { GameMap } from './types';
@@ -28,8 +29,8 @@ export const MAPS: readonly GameMap[] = [
 ];
 
 /** Cada modo tem os seus mapas: kart só corre em pista, e o resto não passa nela. */
-export const mapsFor = (mode: string): readonly GameMap[] => (mode === 'kart' ? TRACKS : MAPS);
+export const mapsFor = (mode: string): readonly GameMap[] => (mode === 'kart' ? TRACKS : mode === 'surf' ? SURF_MAPS : MAPS);
 
 export function findMap(id: string | null): GameMap {
-  return [...MAPS, ...TRACKS].find((map) => map.id === id) ?? vila;
+  return [...SURF_MAPS, ...MAPS, ...TRACKS].find((map) => map.id === id) ?? vila;
 }
